@@ -114,20 +114,57 @@
   <!-- Toast Notification -->
   <div id="toastBox" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
 
-  <!-- ==================== 1. หน้าล็อกอินเจ้าหน้าที่ (Admin / Kiosk Gate) ==================== -->
+  <!-- ==================== 1. หน้าแรก: แยกชัดเจน ผู้เข้าอบรม vs เจ้าหน้าที่ (v20 UX) ==================== -->
   <section id="viewLogin" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-900">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8">
-      <div class="text-center mb-6">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-100 text-blue-900 flex items-center justify-center text-3xl font-bold mb-3">🎓</div>
-        <h1 class="text-lg font-bold text-slate-900">ระบบลงทะเบียนอบรมด้วยใบหน้า &amp; Dynamic QR</h1>
-        <p id="loginProjectName" class="text-sm text-slate-500 mt-1">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</p>
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-7">
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-100 text-blue-900 flex items-center justify-center text-3xl font-bold mb-2.5">🎓</div>
+        <h1 class="text-lg font-bold text-slate-900">ระบบลงทะเบียนอบรมด้วยใบหน้า &amp; QR</h1>
+        <p id="loginProjectName" class="text-xs sm:text-sm text-slate-500 mt-1">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</p>
       </div>
 
       <div id="initWarningBox" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs leading-relaxed">
-        <b>ยังไม่พบแท็บฐานข้อมูลครบ 6 แท็บ:</b> กรุณาเปิด Apps Script Editor แล้วกดรันฟังก์ชัน <code>setupSheet()</code> 1 ครั้ง จากนั้นรีเฟรชหน้านี้
+        <b>ยังไม่พบแท็บฐานข้อมูลครบ:</b> กรุณาเปิด Apps Script Editor แล้วกดรันฟังก์ชัน <code>setupSheet()</code> 1 ครั้ง จากนั้นรีเฟรชหน้านี้
       </div>
 
-      <form id="loginForm" class="space-y-4">
+      <!-- แท็บแยกฝั่งผู้เข้าอบรม กับ ฝั่งเจ้าหน้าที่ชัดเจนด้านบนสุด -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 mb-5 text-xs sm:text-sm font-bold">
+        <button id="loginRoleBtnTrainee" type="button" onclick="switchLoginRoleTab('trainee')"
+                class="min-h-[42px] py-2 px-3 rounded-lg bg-blue-900 text-white shadow-sm transition">
+          👤 สำหรับผู้เข้าอบรม
+        </button>
+        <button id="loginRoleBtnStaff" type="button" onclick="switchLoginRoleTab('staff')"
+                class="min-h-[42px] py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 transition">
+          🔐 สำหรับเจ้าหน้าที่
+        </button>
+      </div>
+
+      <!-- Panel A: สำหรับผู้เข้าอบรม (ค่าเริ่มต้น ป้องกันผู้เข้าอบรม 108 คนสับสนหน้ากรอก PIN) -->
+      <div id="loginPanelTrainee" class="space-y-3">
+        <button id="btnLoginTraineePortal" type="button" onclick="switchPublicView('trainee')"
+                class="w-full min-h-[52px] py-3 px-4 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
+          <span>🎓 เปิดศูนย์รวมผู้เข้าอบรม (5 เมนูในที่เดียว)</span>
+        </button>
+        <p class="text-[11px] text-slate-500 text-center">ดูชั่วโมงอบรม การลา กลุ่มหลัก เวรภารกิจ บัตร QR และลงทะเบียนใบหน้าของตัวเอง</p>
+
+        <div class="grid grid-cols-1 gap-2 pt-1">
+          <button type="button" onclick="switchPublicView('enroll')"
+                  class="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs sm:text-sm font-semibold border border-indigo-200 transition">
+            🤳 ลงทะเบียนใบหน้าด้วยตนเอง
+          </button>
+          <button id="btnLoginMyQr" type="button" onclick="switchPublicView('myqr')"
+                  class="hidden w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs sm:text-sm font-semibold border border-teal-200 transition">
+            🪪 เปิดบัตร QR ประจำตัวของฉัน (เปลี่ยนทุก <span id="loginQrRotateSec">30</span> วินาที)
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs leading-relaxed text-center">
+          📱 <b>เช็คชื่อเข้าห้องอบรม:</b> ใช้กล้องมือถือสแกน <b>QR เช็คชื่อ</b> บนจอหน้าห้องได้เลย (ไม่ต้องกรอกรหัสเจ้าหน้าที่)
+        </div>
+      </div>
+
+      <!-- Panel B: สำหรับเจ้าหน้าที่ (กรอก PIN 6 หลัก) -->
+      <form id="loginForm" class="hidden space-y-4">
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">เลือกบัญชีเจ้าหน้าที่</label>
           <select id="loginStaffSelect" onchange="clearLoginError()"
@@ -140,28 +177,14 @@
           <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" oninput="clearLoginError()"
                  placeholder="กรอก PIN 6 หลัก"
                  class="w-full px-4 py-3 text-center text-2xl tracking-[0.4em] border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none" required />
-          <p class="text-xs text-slate-400 mt-1.5 text-center">กรอกรหัส PIN 6 หลักที่ได้รับจากผู้ดูแลระบบ</p>
+          <p class="text-xs text-slate-400 mt-1.5 text-center">เฉพาะเจ้าหน้าที่โครงการ (กรอกผิดเกิน 5 ครั้ง ระบบจะล็อกชั่วคราว 15 นาที)</p>
           <div id="loginErrorBox" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center"></div>
         </div>
         <button id="loginBtn" type="submit"
-                class="w-full py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold transition">
-          เข้าสู่ระบบเจ้าหน้าที่ / Kiosk
+                class="w-full min-h-[48px] py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold transition">
+          เข้าสู่ระบบเจ้าหน้าที่ / จุดสแกนหน้าห้อง
         </button>
       </form>
-
-      <div class="mt-6 pt-5 border-t border-slate-200 space-y-2.5">
-        <button type="button" onclick="switchPublicView('enroll')"
-                class="w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-semibold border border-indigo-200 transition">
-          🤳 ลงทะเบียนใบหน้าเอง (สำหรับผู้เข้าอบรม)
-        </button>
-        <button id="btnLoginMyQr" type="button" onclick="switchPublicView('myqr')"
-                class="hidden w-full py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs sm:text-sm font-semibold border border-teal-200 transition">
-          🪪 เปิด QR Code ประจำตัวของฉัน (เปลี่ยนทุก 20–30 วิ)
-        </button>
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs leading-relaxed text-center">
-          📱 <b>เช็คชื่อเข้าห้องอบรม:</b> ผู้เข้าอบรมใช้แอปกล้องมือถือสแกน <b>Dynamic QR Code</b> บนจอหน้าห้องได้เลย (ไม่ต้องเข้าสู่ระบบ)
-        </div>
-      </div>
     </div>
   </section>
 
@@ -184,7 +207,12 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openTraineePortalShareModal()"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition inline-flex items-center gap-1.5 whitespace-nowrap"
+                  title="คัดลอกลิงก์หรือเปิด QR ศูนย์รวมผู้เข้าอบรมส่งเข้ากลุ่ม LINE">
+            <span>🔗 ลิงก์ผู้เข้าอบรม</span>
+          </button>
           <button id="syncQueueBtn" type="button" onclick="flushOfflineQueue(true)"
                   class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition inline-flex items-center gap-1.5">
             <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
@@ -192,9 +220,9 @@
             <span id="queueCountBadge" class="px-1.5 py-0.5 rounded-full bg-slate-950/20 text-[11px]">0</span>
           </button>
           <button type="button" onclick="toggleKioskMode()"
-                  class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition inline-flex items-center gap-1.5">
+                  class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition inline-flex items-center gap-1.5 whitespace-nowrap">
             <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            <span>Kiosk</span>
+            <span>โหมดเต็มจอ</span>
           </button>
           <button type="button" onclick="logoutAdmin()"
                   class="px-3 py-1.5 rounded-lg bg-rose-500/80 hover:bg-rose-500 text-xs font-medium transition">
@@ -203,11 +231,11 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs (8 แท็บตาม Blueprint v19) -->
+      <!-- Navigation Tabs (8 แท็บ — v20 ปรับภาษาให้เข้าใจง่าย) -->
       <nav class="bg-white border-b border-slate-200 text-slate-700 overflow-x-auto">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 whitespace-nowrap">
           <button class="tab-btn active px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition" data-tab="scan" onclick="openAdminTab('scan')">1. จุดสแกนเช็คชื่อ</button>
-          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย Dynamic QR</button>
+          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย QR เช็คชื่อ</button>
           <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="enroll" onclick="openAdminTab('enroll')">3. ลงทะเบียนใบหน้า (<span id="tabFaceProgress">0/0</span>)</button>
           <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="participants" onclick="openAdminTab('participants')">4. รายชื่อผู้เข้าอบรม (<span id="tabPartCount">0</span>)</button>
           <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="sessions" onclick="openAdminTab('sessions')">5. ตารางวันอบรม (<span id="tabSessCount">0</span>)</button>
@@ -230,10 +258,10 @@
               <select id="activeSessionSelect" onchange="onSessionChange()"
                       class="flex-1 min-w-0 w-full truncate px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none"></select>
               <select id="activeCheckInType" onchange="onCheckInTypeChange('activeCheckInType')"
-                      class="shrink-0 sm:w-48 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none">
-                <option value="FULL_DAY" selected>เต็มวัน (FULL_DAY)</option>
-                <option value="MORNING">รอบเช้า (MORNING)</option>
-                <option value="AFTERNOON">รอบบ่าย (AFTERNOON)</option>
+                      class="shrink-0 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none">
+                <option value="FULL_DAY" selected>เต็มวัน</option>
+                <option value="MORNING">รอบเช้า</option>
+                <option value="AFTERNOON">รอบบ่าย</option>
               </select>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -252,23 +280,23 @@
             </div>
           </div>
 
-          <!-- Quick Late Cutoff Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-            <div class="inline-flex items-center gap-2 text-slate-600">
+          <!-- Quick Late Cutoff Bar (แยกปุ่มปรับเวลามาสายออกจากปุ่มเช็คชื่อทุกคนชัดเจน ป้องกันกดพลาด) -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+            <div class="flex flex-wrap items-center gap-2 text-slate-600">
               <svg class="svg-ico text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>เกณฑ์มาสายรอบปัจจุบัน:</span>
+              <span>เกณฑ์มาสายรอบนี้:</span>
               <span id="currentLateCutoffBadge" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">-</span>
+              <button type="button" onclick="openLateSettingsModal()"
+                      class="min-h-[36px] px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>ปรับเวลามาสายรอบนี้</span>
+              </button>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-2 sm:pl-3 sm:border-l sm:border-slate-200">
               <button id="btnBulkQuickTab1" type="button" onclick="openBulkQuickCheckInModal()"
                       class="hidden min-h-[38px] px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap shadow-sm">
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 <span>เช็คชื่อทุกคนพร้อมกัน</span>
-              </button>
-              <button type="button" onclick="openLateSettingsModal()"
-                      class="min-h-[38px] px-3 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap">
-                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>ปรับเวลามาสายรอบนี้</span>
               </button>
             </div>
           </div>
@@ -281,24 +309,24 @@
             <div id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
           </div>
           <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 shadow-sm">
-            <div class="text-xs text-emerald-700">ตรงเวลา (PRESENT)</div>
+            <div class="text-xs text-emerald-700">มาตรงเวลา</div>
             <div id="kpiPresent" class="text-2xl font-bold text-emerald-800 mt-1">0</div>
           </div>
           <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 shadow-sm">
-            <div class="text-xs text-amber-700">มาสาย (LATE)</div>
+            <div class="text-xs text-amber-700">มาสาย</div>
             <div id="kpiLate" class="text-2xl font-bold text-amber-800 mt-1">0</div>
           </div>
           <button type="button" onclick="openAdvanceLeaveModal({ tab: 'list', sessionId: state.activeSessionId })"
                   class="text-left bg-violet-50 hover:bg-violet-100 rounded-2xl p-4 border border-violet-200 shadow-sm transition cursor-pointer"
                   title="คลิกเพื่อดูหรือจัดการรายการวันลาล่วงหน้า">
             <div class="text-xs text-violet-700 flex items-center justify-between gap-1">
-              <span>ลาล่วงหน้า (LEAVE)</span>
+              <span>ลาล่วงหน้า</span>
               <span class="text-[10px] underline">ดูรายชื่อ</span>
             </div>
             <div id="kpiLeave" class="text-2xl font-bold text-violet-800 mt-1">0</div>
           </button>
           <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200 shadow-sm">
-            <div class="text-xs text-rose-700">ยังไม่เช็คชื่อ (ขาด)</div>
+            <div class="text-xs text-rose-700">ยังไม่เช็คชื่อ</div>
             <div id="kpiRemaining" class="text-2xl font-bold text-rose-800 mt-1">0</div>
           </div>
         </div>
@@ -356,12 +384,12 @@
           <div id="todayDutyList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </div>
 
-        <!-- Scanner Card (ขยายใหญ่เต็มความกว้าง + รองรับโหมดเต็มจอ 100%) -->
+        <!-- Scanner Card (ลดความลายตาตามรีวิว UX: แถบหลัก 3 ปุ่มสำคัญ + เมนูตั้งค่ากล้องพับเก็บได้) -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div>
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="font-bold text-slate-900 text-base sm:text-lg">จุดสแกนใบหน้า Hybrid (AI 128-D / Offline)</h2>
+                <h2 class="font-bold text-slate-900 text-base sm:text-lg">จุดสแกนใบหน้าเช็คชื่ออัตโนมัติ</h2>
                 <span id="kioskLivenessHeaderChip"
                       class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200 whitespace-nowrap"
                       title="ระดับระบบป้องกันการใช้ภาพถ่ายบน iPad/มือถือ (ปรับได้ในแท็บ 7 ตั้งค่า)">
@@ -370,64 +398,69 @@
               </div>
               <p id="aiStatusText" class="text-xs text-slate-500">พร้อมเปิดกล้อง (รองรับจับใบหน้าพร้อมกัน 2–4 คน และกดปุ่ม "กดสแกนทันที" เองได้ตลอดเวลา)</p>
             </div>
+            <!-- แถบปุ่มหลัก 3 ปุ่ม + เมนูตั้งค่ากล้องพับเก็บ -->
             <div class="flex flex-wrap items-center gap-2">
               <button id="btnToggleCamera" type="button" onclick="toggleKioskCamera()"
-                      class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap">
+                      class="min-h-[42px] px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap">
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                 <span>เปิดกล้องสแกนใบหน้า</span>
               </button>
-              <button id="btnFaceMultiMode" type="button" onclick="toggleFaceMultiMode()"
-                      class="btn-face-multi-toggle px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-                      title="สลับโหมดจับใบหน้าพร้อมกัน 2–4 คน หรือทีละ 1 คน (เหมาะสำหรับเครื่องสเปกเบา)"
-                      aria-pressed="true">
-                <span>👥 หลายคน (2–4 คน)</span>
-              </button>
               <button id="btnTogglePersonalQrMode" type="button" onclick="togglePersonalQrScannerPanel()"
-                      class="hidden px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap">
+                      class="hidden min-h-[42px] px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap">
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h6"/></svg>
                 <span>สแกน QR ประจำตัว</span>
               </button>
               <button id="btnKioskCamFullscreen" type="button" onclick="toggleKioskCameraFullscreen()"
-                      class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap"
+                      class="min-h-[42px] px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap"
                       title="ขยายจอกล้องเต็มหน้าจอ 100% (กด Esc เพื่อออก)">
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                 <span>ขยายเต็มจอ</span>
               </button>
-              <button type="button" onclick="toggleCameraMirror()"
-                      class="btn-mirror-toggle px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
-                      title="สลับภาพกล้องซ้าย-ขวา (โหมดกระจก)">
-                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 3"/></svg>
-                <span>สลับซ้าย-ขวา: เปิด</span>
-              </button>
-              <label class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-fuchsia-50 border border-fuchsia-200 cursor-pointer select-none whitespace-nowrap">
-                <input id="funModeToggle" type="checkbox" class="accent-fuchsia-600 w-4 h-4" onchange="onFunModeToggle()" />
-                <span class="text-xs sm:text-sm font-semibold text-fuchsia-800">โหมดสนุก</span>
-              </label>
-              <button type="button" onclick="openBirthdayCalendarModal()"
-                      class="px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1 whitespace-nowrap"
-                      title="เปิดดูปฏิทินวันเกิดผู้เข้าอบรมรายเดือน (ม.ค.–ธ.ค.)">
-                <span>🎂 ปฏิทินวันเกิด</span>
+              <button id="btnToggleCameraSettings" type="button" onclick="toggleKioskCameraSettingsDrawer()"
+                      class="min-h-[42px] px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap"
+                      aria-expanded="false">
+                <span>⚙️ ตั้งค่ากล้อง ▾</span>
               </button>
             </div>
           </div>
 
-          <!-- Camera Device Selector Bar (รองรับเว็บแคม USB + iPad หน้า/หลัง) -->
-          <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <span class="font-semibold text-slate-700 whitespace-nowrap">🎥 เลือกกล้องสแกนใบหน้า:</span>
-            <select id="kioskCamSelect" onchange="selectCameraDevice('face', this.value)"
-                    class="flex-1 min-w-[180px] max-w-md px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 font-medium">
-              <option value="">อัตโนมัติ (กล้องเริ่มต้น / หน้า-หลัง)</option>
-            </select>
-            <button type="button" onclick="refreshCameraDevices(true)"
-                    class="min-h-[34px] px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold whitespace-nowrap"
-                    title="รีเฟรชรายชื่อเว็บแคม USB / กล้อง iPad">
-              ↻ รีเฟรชกล้อง
-            </button>
-            <button type="button" onclick="toggleCameraFacing('face')"
-                    class="min-h-[34px] px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-semibold whitespace-nowrap"
-                    title="สลับกล้องหน้า/หลัง (เหมาะสำหรับ iPad และมือถือ)">
-              🔄 สลับหน้า/หลัง
-            </button>
+          <!-- ลิ้นชักตั้งค่ากล้องพับเก็บได้ (รวม: โหมดหลายคน, สลับซ้าย-ขวา, โหมดสนุก, เลือกกล้อง/สลับหน้า-หลัง) -->
+          <div id="kioskCameraSettingsDrawer" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnFaceMultiMode" type="button" onclick="toggleFaceMultiMode()"
+                      class="btn-face-multi-toggle min-h-[38px] px-3.5 py-2 rounded-xl border text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      title="สลับโหมดจับใบหน้าพร้อมกัน 2–4 คน หรือทีละ 1 คน (เหมาะสำหรับเครื่องสเปกเบา)"
+                      aria-pressed="true">
+                <span>👥 หลายคน (2–4 คน)</span>
+              </button>
+              <button type="button" onclick="toggleCameraMirror()"
+                      class="btn-mirror-toggle min-h-[38px] px-3 py-2 rounded-xl border text-xs font-semibold transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      title="สลับภาพกล้องซ้าย-ขวา (โหมดกระจก)">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 3"/></svg>
+                <span>สลับซ้าย-ขวา: เปิด</span>
+              </button>
+              <label class="min-h-[38px] inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-fuchsia-50 border border-fuchsia-200 cursor-pointer select-none whitespace-nowrap">
+                <input id="funModeToggle" type="checkbox" class="accent-fuchsia-600 w-4 h-4" onchange="onFunModeToggle()" />
+                <span class="text-xs font-semibold text-fuchsia-800">โหมดสนุก</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80 text-xs">
+              <span class="font-semibold text-slate-700 whitespace-nowrap">🎥 เลือกกล้อง:</span>
+              <select id="kioskCamSelect" onchange="selectCameraDevice('face', this.value)"
+                      class="flex-1 min-w-[180px] max-w-md px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 font-medium">
+                <option value="">อัตโนมัติ (กล้องเริ่มต้น / หน้า-หลัง)</option>
+              </select>
+              <button type="button" onclick="refreshCameraDevices(true)"
+                      class="min-h-[36px] px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold whitespace-nowrap"
+                      title="รีเฟรชรายชื่อเว็บแคม USB / กล้อง iPad">
+                ↻ รีเฟรชกล้อง
+              </button>
+              <button type="button" onclick="toggleCameraFacing('face')"
+                      class="min-h-[36px] px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-semibold whitespace-nowrap"
+                      title="สลับกล้องหน้า/หลัง (เหมาะสำหรับ iPad และมือถือ)">
+                🔄 สลับหน้า/หลัง
+              </button>
+            </div>
           </div>
 
           <!-- Fun Mode Mission Controls -->
@@ -727,10 +760,10 @@
             <select id="qrSessionSelect" onchange="onQrTabSessionChange()"
                     class="flex-1 min-w-0 w-full truncate px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none"></select>
             <select id="qrCheckInType" onchange="onCheckInTypeChange('qrCheckInType')"
-                    class="shrink-0 sm:w-48 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none">
-              <option value="FULL_DAY" selected>เต็มวัน (FULL_DAY)</option>
-              <option value="MORNING">รอบเช้า (MORNING)</option>
-              <option value="AFTERNOON">รอบบ่าย (AFTERNOON)</option>
+                    class="shrink-0 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none">
+              <option value="FULL_DAY" selected>เต็มวัน</option>
+              <option value="MORNING">รอบเช้า</option>
+              <option value="AFTERNOON">รอบบ่าย</option>
             </select>
           </div>
         </div>
@@ -739,14 +772,14 @@
           <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2 text-left">
               <div>
-                <h2 class="font-bold text-lg text-slate-900">ฉาย Dynamic QR เปลี่ยนรหัสอัตโนมัติ (กันส่งไลน์ทุจริต)</h2>
+                <h2 class="font-bold text-lg text-slate-900">ฉาย QR เช็คชื่อเปลี่ยนรหัสอัตโนมัติ (กันส่งไลน์ทุจริต)</h2>
                 <p id="qrSessionInfo" class="text-xs text-slate-500"></p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button id="btnStartStopQr" type="button" onclick="toggleDynamicQrLoop()"
                         class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
                   <svg class="svg-ico" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                  <span>เริ่มฉาย Dynamic QR</span>
+                  <span>เริ่มฉาย QR เช็คชื่อ</span>
                 </button>
                 <button type="button" onclick="openQrProjector()"
                         class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -782,7 +815,7 @@
                 <div id="qrProgressBar" class="h-full bg-blue-800 transition-all duration-500" style="width:0%"></div>
               </div>
               <div class="flex flex-wrap justify-center gap-1.5 pt-1 text-[11px] text-slate-500">
-                <span class="px-2 py-0.5 rounded-full bg-slate-100">🔒 ลายเซ็น HMAC หมดอายุไว</span>
+                <span class="px-2 py-0.5 rounded-full bg-slate-100">🔒 รหัสปลอดภัยเปลี่ยนอัตโนมัติ</span>
                 <span class="px-2 py-0.5 rounded-full bg-slate-100">📱 ล็อก 1 เครื่อง/คน</span>
                 <span id="qrGpsStatusBadge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">📍 ตรวจ GPS (200 ม.)</span>
               </div>
@@ -905,7 +938,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-slate-900">ความคืบหน้าการลงทะเบียนใบหน้าแยกตามกลุ่ม</h2>
-              <p class="text-xs text-slate-500">รองรับทั้งลงทะเบียนผ่านมือถือเอง (?page=enroll) และลงทะเบียนหน้างานที่เครื่อง Kiosk</p>
+              <p class="text-xs text-slate-500">รองรับทั้งลงทะเบียนผ่านมือถือเองและลงทะเบียนหน้างานที่จุดสแกน</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="copyMissingFacesForLine()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -920,6 +953,14 @@
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                 <span>พิมพ์โปสเตอร์ A4</span>
               </button>
+            </div>
+          </div>
+          <!-- กล่องคัดลอกลิงก์ลงทะเบียนใบหน้าย้ายมาอยู่ในแท็บ 3 โดยตรงตามรีวิว UX -->
+          <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-col sm:flex-row sm:items-center gap-2">
+            <span class="text-xs font-bold text-indigo-950 whitespace-nowrap">🔗 ลิงก์ส่งให้ผู้เข้าอบรมลงทะเบียนใบหน้าเอง:</span>
+            <div class="flex flex-1 gap-2 min-w-0">
+              <input id="selfEnrollUrlInputTab3" type="text" readonly class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-indigo-200 text-xs font-mono text-slate-700" />
+              <button type="button" onclick="copyInputValue('selfEnrollUrlInputTab3')" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold whitespace-nowrap">คัดลอกลิงก์</button>
             </div>
           </div>
           <div id="faceGroupProgressBox" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -1053,27 +1094,47 @@
         </div>
       </div>
 
-      <!-- ===== TAB 4: รายชื่อผู้เข้าอบรม (ครบ 107 คนในหน้าเดียว) ===== -->
+      <!-- ===== TAB 4: รายชื่อผู้เข้าอบรม (ปรับจัดวาง 2 แถวไม่ล้น + ปุ่มแตะง่าย 44px — v20 UX) ===== -->
       <div id="tab-participants" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row gap-3 justify-between">
-          <div class="flex flex-wrap gap-2 flex-1">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <!-- แถว 1: ค้นหากว้างเต็ม + ปุ่มหลัก -->
+          <div class="flex flex-col lg:flex-row gap-2.5 lg:items-center justify-between">
             <input id="partSearchInput" type="text" oninput="renderParticipantsTable()"
-                   placeholder="ค้นหารหัส, ชื่อ-นามสกุล, ชื่อเล่น, สังกัด, ตำแหน่ง, วันเกิด (เช่น ต.ค., 2535), เบอร์โทร..."
-                   class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                   placeholder="ค้นหารหัส, ชื่อ-นามสกุล, ชื่อเล่น, สังกัด, ตำแหน่ง, วันเกิด (เช่น ต.ค.), เบอร์โทร..."
+                   class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="btnBulkQuickTab4" type="button" onclick="openBulkQuickCheckInModal()"
+                      class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>เช็คชื่อทุกคนพร้อมกัน</span>
+              </button>
+              <button type="button" onclick="openAdvanceLeaveModal({ tab: 'form' })"
+                      class="min-h-[42px] px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+                <span>ระบุวันลาล่วงหน้า</span>
+              </button>
+              <button type="button" onclick="openParticipantModal(null, false)"
+                      class="min-h-[42px] px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold whitespace-nowrap">
+                + เพิ่มผู้เข้าอบรม
+              </button>
+            </div>
+          </div>
+          <!-- แถว 2: ตัวกรอง 5 ช่องเรียงสมดุลไม่ตกบรรทัดเดี่ยว -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
             <select id="partGroupFilter" onchange="renderParticipantsTable()"
-                    class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
-              <option value="">ทุกกลุ่ม/รุ่น</option>
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+              <option value="">ทุกกลุ่มอบรม</option>
             </select>
             <select id="partTeamGroupFilter" onchange="renderParticipantsTable()"
-                    class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50/40 text-sm max-w-[220px]">
-              <option value="">ทุกกลุ่มกิจกรรม</option>
+                    class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50/40 text-xs sm:text-sm">
+              <option value="">ทุกกลุ่มหลัก</option>
             </select>
             <select id="partPositionFilter" onchange="renderParticipantsTable()"
-                    class="px-3 py-2 rounded-xl border border-slate-300 text-sm max-w-[230px]">
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
               <option value="">ทุกตำแหน่ง</option>
             </select>
             <select id="partGenderFilter" onchange="renderParticipantsTable()"
-                    class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
               <option value="">ทุกเพศ</option>
               <option value="ชาย">ชาย</option>
               <option value="หญิง">หญิง</option>
@@ -1081,7 +1142,7 @@
               <option value="ไม่ระบุ">ไม่ระบุ</option>
             </select>
             <select id="partAgeGroupFilter" onchange="renderParticipantsTable()"
-                    class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white col-span-2 sm:col-span-1">
               <option value="">ทุกกลุ่มอายุ</option>
               <option value="ต่ำกว่า 25 ปี">ต่ำกว่า 25 ปี</option>
               <option value="25-29 ปี">25-29 ปี</option>
@@ -1091,36 +1152,20 @@
               <option value="ไม่ระบุ">ไม่ระบุ</option>
             </select>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button id="btnBulkQuickTab4" type="button" onclick="openBulkQuickCheckInModal()"
-                    class="hidden min-h-[40px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              <span>เช็คชื่อทุกคนพร้อมกัน</span>
-            </button>
-            <button type="button" onclick="openAdvanceLeaveModal({ tab: 'form' })"
-                    class="min-h-[40px] px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
-              <span>ระบุวันลาล่วงหน้า</span>
-            </button>
-            <button type="button" onclick="openParticipantModal(null, false)"
-                    class="min-h-[40px] px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold whitespace-nowrap">
-              + เพิ่มผู้เข้าอบรม
-            </button>
-          </div>
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700">
               <tr>
-                <th class="p-3">รหัส</th>
-                <th class="p-3">ชื่อ-นามสกุล (ชื่อเล่น)</th>
+                <th class="p-3 whitespace-nowrap">รหัส</th>
+                <th class="p-3 whitespace-nowrap">ชื่อ-นามสกุล (ชื่อเล่น)</th>
                 <th class="p-3 whitespace-nowrap">เพศ / อายุ / วันเกิด</th>
                 <th class="p-3 whitespace-nowrap">เบอร์โทร</th>
-                <th class="p-3">กลุ่ม / สังกัด / ตำแหน่ง</th>
-                <th class="p-3">ใบหน้า AI</th>
-                <th class="p-3">สถานะรอบนี้</th>
-                <th class="p-3 text-right">จัดการ</th>
+                <th class="p-3 whitespace-nowrap">กลุ่ม / สังกัด / ตำแหน่ง</th>
+                <th class="p-3 whitespace-nowrap">ใบหน้า</th>
+                <th class="p-3 whitespace-nowrap">สถานะรอบนี้</th>
+                <th class="p-3 text-right whitespace-nowrap">จัดการ</th>
               </tr>
             </thead>
             <tbody id="participantsTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1131,7 +1176,7 @@
       <!-- ===== TAB 5: ตารางวันอบรม (40 วัน) ===== -->
       <div id="tab-sessions" class="tab-panel hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-bold text-slate-900">ตารางวันอบรมทั้งหมด (แท็บ Sessions)</h2>
+          <h2 class="font-bold text-slate-900">ตารางวันอบรมทั้งหมด</h2>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openAdvanceLeaveModal({ tab: 'form' })"
                     class="min-h-[40px] px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold inline-flex items-center gap-1.5">
@@ -1232,7 +1277,7 @@
                    class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
             <select id="summaryGroupFilter" onchange="renderSummaryTable()"
                     class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm">
-              <option value="">ทุกกลุ่ม (ส่วนกลาง/ภูมิภาค)</option>
+              <option value="">ทุกกลุ่มอบรม</option>
             </select>
             <select id="summaryTeamGroupFilter" onchange="renderSummaryTable()"
                     class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50/40 text-xs sm:text-sm max-w-[230px]">
@@ -1367,14 +1412,35 @@
                     </select>
                   </div>
                 </div>
+                <!-- ลิงก์สำหรับผู้เข้าอบรม (Trainee Portal — v20) -->
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-2.5">
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <div>
+                      <div class="text-xs font-semibold text-blue-950 flex flex-wrap items-center gap-1.5">
+                        <span>🎓 เปิดใช้งานศูนย์รวมผู้เข้าอบรม (ลิงก์เดียวจบสำหรับผู้เข้าอบรม)</span>
+                        <span class="px-1.5 py-0.5 rounded bg-blue-800 text-white text-[10px] font-bold">v20</span>
+                      </div>
+                      <div class="text-[11px] text-blue-800/85 mt-0.5">ผู้เข้าอบรมเปิดลิงก์นี้แล้วเห็นเฉพาะ 5 เมนูของตัวเอง (ไม่มีหน้ากรอก PIN เจ้าหน้าที่)</div>
+                    </div>
+                    <input id="cfgTraineePortalEnabled" type="checkbox" checked class="w-4 h-4 accent-blue-700 shrink-0 ml-2" />
+                  </label>
+                  <div class="pt-2 border-t border-blue-200/70 space-y-1.5">
+                    <div class="text-[11px] font-medium text-blue-950">ลิงก์ส่งเข้ากลุ่ม LINE ให้ผู้เข้าอบรม</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <input id="traineePortalUrlInput" type="text" readonly class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-mono text-slate-700" />
+                      <button type="button" onclick="copyInputValue('traineePortalUrlInput')" class="min-h-[34px] px-3 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">คัดลอกลิงก์</button>
+                      <button type="button" onclick="openTraineePortalShareModal()" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">เปิด QR Code</button>
+                    </div>
+                  </div>
+                </div>
                 <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
                   <label class="flex items-center justify-between cursor-pointer">
                     <div>
                       <div class="text-xs font-semibold text-teal-950 flex flex-wrap items-center gap-1.5">
-                        <span>เปิดใช้งานการเช็คชื่อด้วย QR Code ประจำตัว (เปลี่ยนทุก 20–30 วิ)</span>
+                        <span>เปิดใช้งานการเช็คชื่อด้วยบัตร QR ประจำตัว (เปลี่ยนทุก <span id="cfgPersonalQrRotateSec">30</span> วินาที)</span>
                         <span class="px-1.5 py-0.5 rounded bg-teal-700 text-white text-[10px] font-bold">เฉพาะ ADMIN</span>
                       </div>
-                      <div id="cfgPersonalQrHint" class="text-[11px] text-teal-800/85 mt-0.5">ผู้เข้าอบรมเปิดหน้า ?page=myqr เพื่อแสดง QR เปลี่ยนรหัสอัตโนมัติ (ใช้รอบเวลาเปลี่ยน QR ด้านบนร่วมกัน)</div>
+                      <div id="cfgPersonalQrHint" class="text-[11px] text-teal-800/85 mt-0.5">ผู้เข้าอบรมเปิดหน้าบัตร QR เพื่อแสดงรหัสเปลี่ยนอัตโนมัติ (ใช้รอบเวลาเปลี่ยน QR ด้านบนร่วมกัน)</div>
                     </div>
                     <input id="cfgPersonalQrEnabled" type="checkbox" class="w-4 h-4 accent-teal-600 shrink-0 ml-2" />
                   </label>
@@ -1751,7 +1817,7 @@
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h1 class="text-lg font-bold text-blue-950">📱 เช็คชื่อผ่าน Dynamic QR</h1>
-        <button type="button" onclick="switchPublicView('admin')" class="text-xs text-slate-500 hover:underline">กลับหน้าหลัก</button>
+        <button id="btnMobQrBack" type="button" onclick="goBackFromPublicSubPage()" class="text-xs text-slate-600 hover:underline px-2.5 py-1.5 rounded-lg bg-slate-100">← หน้าหลัก</button>
       </div>
 
       <div id="mobQrSessionCard" class="hidden p-3.5 rounded-xl bg-blue-950 text-white space-y-1">
@@ -1813,7 +1879,7 @@
           <h1 class="text-lg font-bold text-indigo-950">🤳 ลงทะเบียนใบหน้า (4 ขั้นตอน)</h1>
           <p id="enrollProjectSub" class="text-[11px] text-slate-500">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</p>
         </div>
-        <button type="button" onclick="switchPublicView('admin')" class="text-xs text-slate-600 hover:text-indigo-700 hover:underline whitespace-nowrap shrink-0 px-2 py-1 rounded-lg bg-slate-100">← หน้าหลัก</button>
+        <button id="btnEnrollBack" type="button" onclick="goBackFromPublicSubPage()" class="text-xs text-slate-600 hover:text-indigo-700 hover:underline whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100">← หน้าหลัก</button>
       </div>
 
       <div id="selfEnrollClosedNotice" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm text-center">
@@ -1835,10 +1901,11 @@
             ค้นหาชื่อของคุณ แล้วกรอก <b>ชื่อเล่น</b> หรือ <b>เลขท้ายเบอร์โทร 4 หลัก</b> เพื่อยืนยันตัวตนก่อนเปิดกล้อง
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">ค้นหาชื่อ-นามสกุล หรือรหัส 5 หลัก</label>
+            <label class="block text-xs font-bold text-slate-800 mb-1">1. พิมพ์ชื่อหรือรหัสเพื่อกรองรายชื่อ (ระบบช่วยกรองให้อัตโนมัติ)</label>
             <input id="enrollSearchInput" type="text" oninput="filterMobileParticipantSelect('enrollSearchInput', 'enrollPidSelect', 'enrollQuickSuggest', 'enrollPickedBadge')"
-                   placeholder="พิมพ์ชื่อ หรือรหัส เช่น 69043..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-1.5" />
+                   placeholder="พิมพ์ชื่อ หรือรหัส 5 หลัก เช่น 69043..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-1.5" />
             <div id="enrollQuickSuggest" class="hidden mb-1.5 space-y-1 max-h-40 overflow-y-auto"></div>
+            <label class="block text-[11px] text-slate-500 mb-1">หรือแตะเลือกจากรายชื่อทั้งหมด</label>
             <select id="enrollPidSelect" onchange="onMobileSelectChanged('enrollPidSelect', 'enrollPickedBadge')" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"></select>
             <div id="enrollPickedBadge" class="hidden mt-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"></div>
           </div>
@@ -1977,7 +2044,7 @@
           <h1 class="text-lg font-bold text-teal-950">🪪 QR Code ประจำตัวของฉัน</h1>
           <p id="myQrProjectSub" class="text-[11px] text-slate-500">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</p>
         </div>
-        <button type="button" onclick="switchPublicView('admin')" class="text-xs text-slate-600 hover:text-teal-700 hover:underline whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100">← หน้าหลัก</button>
+        <button id="btnMyQrBack" type="button" onclick="goBackFromPublicSubPage()" class="text-xs text-slate-600 hover:text-teal-700 hover:underline whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-100">← หน้าหลัก</button>
       </div>
 
       <div id="myQrClosedNotice" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm text-center space-y-1.5">
@@ -1992,10 +2059,11 @@
             ค้นหาชื่อของคุณ แล้วกรอก <b>ชื่อเล่น</b> หรือ <b>เลขท้ายเบอร์โทร 4 หลัก</b> เพื่อเปิด <b>Dynamic QR ประจำตัว</b> (รหัสจะเปลี่ยนอัตโนมัติทุก <span id="myQrIntroSec">25</span> วินาที เพื่อป้องกันการแคปหน้าจอส่งต่อ)
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">ค้นหาชื่อ-นามสกุล หรือรหัส 5 หลัก</label>
+            <label class="block text-xs font-bold text-slate-800 mb-1">1. พิมพ์ชื่อหรือรหัสเพื่อกรองรายชื่อ (ระบบช่วยกรองให้อัตโนมัติ)</label>
             <input id="myQrSearchInput" type="text" oninput="filterMobileParticipantSelect('myQrSearchInput', 'myQrPidSelect', 'myQrQuickSuggest', 'myQrPickedBadge')"
-                   placeholder="พิมพ์ชื่อ หรือรหัส เช่น 69043..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-1.5" />
+                   placeholder="พิมพ์ชื่อ หรือรหัส 5 หลัก เช่น 69043..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm mb-1.5" />
             <div id="myQrQuickSuggest" class="hidden mb-1.5 space-y-1 max-h-40 overflow-y-auto"></div>
+            <label class="block text-[11px] text-slate-500 mb-1">หรือแตะเลือกจากรายชื่อทั้งหมด</label>
             <select id="myQrPidSelect" onchange="onMobileSelectChanged('myQrPidSelect', 'myQrPickedBadge')" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"></select>
             <div id="myQrPickedBadge" class="hidden mt-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"></div>
           </div>
@@ -2063,6 +2131,234 @@
       </div>
     </div>
   </section>
+
+  <!-- ==================== 6. หน้ามือถือ: ศูนย์รวมผู้เข้าอบรม (?page=trainee — Blueprint v20) ==================== -->
+  <section id="viewTraineePortal" class="hidden min-h-screen bg-gradient-to-b from-blue-950 via-slate-900 to-slate-950 p-3 sm:p-5">
+    <div class="max-w-lg mx-auto space-y-4 pb-8">
+      <!-- Header -->
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs text-blue-200 font-semibold">🎓 ศูนย์รวมผู้เข้าอบรม</div>
+          <h1 id="tpProjectName" class="text-sm sm:text-base font-bold truncate mt-0.5">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</h1>
+        </div>
+        <button id="btnTpLogout" type="button" onclick="logoutTraineePortal()"
+                class="hidden min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold whitespace-nowrap transition">
+          ออกจากระบบ
+        </button>
+      </div>
+
+      <!-- Notice when Trainee Portal is disabled -->
+      <div id="tpClosedNotice" class="hidden bg-white rounded-2xl shadow-xl p-6 text-center space-y-2">
+        <div class="text-3xl">🔒</div>
+        <div class="font-bold text-rose-800">ขณะนี้เจ้าหน้าที่ปิดการใช้งานหน้าศูนย์รวมผู้เข้าอบรมชั่วคราว</div>
+        <p class="text-xs text-slate-600">กรุณาติดต่อเจ้าหน้าที่โครงการ หรือสแกน QR เช็คชื่อบนจอหน้าห้องอบรมโดยตรง</p>
+      </div>
+
+      <!-- STEP 1: ยืนยันตัวตนครั้งเดียว (รหัส 5 หลัก + 4 ตัวท้ายเบอร์โทร) -->
+      <div id="tpLoginCard" class="bg-white rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">เข้าใช้งานสำหรับผู้เข้าอบรม</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">ยืนยันตัวตนเพียงครั้งเดียว ระบบจะจำเครื่องมือถือนี้ไว้ให้ ไม่ต้องกรอกซ้ำทุกวัน</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1.5">
+          <div class="font-bold">🔎 จำรหัส 5 หลักไม่ได้? พิมพ์ชื่อของคุณเพื่อดึงรหัสได้เลย</div>
+          <input id="tpQuickNameSearch" type="text" oninput="filterTraineeLoginNameHelper()"
+                 placeholder="พิมพ์ชื่อ-นามสกุลเพื่อช่วยเติมรหัส..."
+                 class="w-full px-3 py-2 rounded-xl border border-blue-200 bg-white text-sm text-slate-800" />
+          <div id="tpQuickNameSuggest" class="hidden space-y-1 max-h-36 overflow-y-auto pt-1"></div>
+        </div>
+
+        <form id="tpLoginForm" onsubmit="submitTraineeLogin(event)" class="space-y-3.5 text-sm">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผู้เข้าอบรม (5 หลัก)</label>
+            <input id="tpLoginPid" type="text" inputmode="numeric" autocomplete="off" required
+                   placeholder="เช่น 69043"
+                   class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base font-mono font-bold tracking-wider focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">เลขท้ายเบอร์โทรศัพท์ 4 หลัก</label>
+            <input id="tpLoginPhone4" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required
+                   placeholder="••••"
+                   class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-center text-xl font-mono tracking-[0.4em] focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+            <p class="text-[11px] text-slate-400 mt-1">ระบบป้องกันการเดารหัส: กรอกผิดเกิน 5 ครั้งจะล็อกชั่วคราว 10 นาที</p>
+          </div>
+          <div id="tpLoginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+          <button id="btnTpLoginSubmit" type="submit"
+                  class="w-full min-h-[48px] py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold shadow-md transition">
+            เข้าสู่หน้าผู้เข้าอบรม →
+          </button>
+        </form>
+      </div>
+
+      <!-- STEP 2: หน้าหลักผู้เข้าอบรม (5 เมนูใหญ่ กดง่ายบนมือถือ ไม่มีเมนูแอดมิน) -->
+      <div id="tpDashboardArea" class="hidden space-y-4">
+        <!-- Profile Banner -->
+        <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="tpMePid" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 font-mono text-xs font-bold">-</span>
+                <span id="tpMeTeamPill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold text-white">-</span>
+                <span id="tpMeFacePill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">-</span>
+              </div>
+              <div id="tpMeName" class="text-base sm:text-lg font-bold text-slate-900 mt-1.5">-</div>
+              <div id="tpMeMeta" class="text-xs text-slate-500 mt-0.5">-</div>
+            </div>
+            <button id="btnTpRefresh" type="button" onclick="loadTraineePortalSummary(true)"
+                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
+              ↻ อัปเดต
+            </button>
+          </div>
+
+          <!-- Compact Progress Strip -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">ชั่วโมงอบรมสะสมของฉัน</span>
+              <span id="tpMiniHoursText" class="font-bold text-blue-900">0 / 240 ชม. (0%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+              <div id="tpMiniHoursBar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-500" style="width:0%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
+              <span id="tpMiniRuleText">เกณฑ์ผ่าน 80% (192 ชม.) • นับเฉพาะการเข้าอบรมจริง</span>
+              <span id="tpMiniMakeupPill" class="font-semibold text-emerald-700">ไม่มีรายงานทดแทนค้างส่ง</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 ปุ่มใหญ่ กดง่ายบนมือถือ -->
+        <div class="grid grid-cols-1 gap-2.5">
+          <button type="button" onclick="openTraineeSubFeature('qr')"
+                  class="w-full min-h-[64px] p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">📷</span>
+              <div class="min-w-0">
+                <div class="font-bold text-sm sm:text-base">1. สแกน QR เช็คชื่อ</div>
+                <div class="text-xs text-emerald-100">เช็คชื่อเข้าห้องอบรมผ่าน QR หน้าห้อง</div>
+              </div>
+            </div>
+            <span class="text-lg font-bold shrink-0">→</span>
+          </button>
+
+          <button id="btnTpMenuMyQr" type="button" onclick="openTraineeSubFeature('myqr')"
+                  class="w-full min-h-[64px] p-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white shadow-lg flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🪪</span>
+              <div class="min-w-0">
+                <div class="font-bold text-sm sm:text-base">2. บัตร QR ประจำตัว</div>
+                <div id="tpMyQrSubDesc" class="text-xs text-teal-100">แสดง QR เปลี่ยนรหัสอัตโนมัติให้เจ้าหน้าที่สแกน</div>
+              </div>
+            </div>
+            <span class="text-lg font-bold shrink-0">→</span>
+          </button>
+
+          <button id="btnTpMenuEnroll" type="button" onclick="openTraineeSubFeature('enroll')"
+                  class="w-full min-h-[64px] p-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🤳</span>
+              <div class="min-w-0">
+                <div class="font-bold text-sm sm:text-base">3. ลงทะเบียนใบหน้า</div>
+                <div id="tpEnrollSubDesc" class="text-xs text-indigo-100">ดูสถานะใบหน้าและส่งรูปลงทะเบียนเอง</div>
+              </div>
+            </div>
+            <span class="text-lg font-bold shrink-0">→</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnTpSectionAttendance" type="button" onclick="switchTraineePortalSection('attendance')"
+                    class="min-h-[68px] p-3.5 rounded-2xl bg-white text-blue-950 border-2 border-blue-500 shadow-md flex flex-col justify-between text-left transition">
+              <span class="text-xl">📊</span>
+              <div>
+                <div class="font-bold text-xs sm:text-sm leading-tight">4. ชั่วโมงอบรม &amp; การลา</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">ประวัติ &amp; รายงานทดแทน</div>
+              </div>
+            </button>
+            <button id="btnTpSectionGroup" type="button" onclick="switchTraineePortalSection('group')"
+                    class="min-h-[68px] p-3.5 rounded-2xl bg-white/95 text-slate-800 border-2 border-transparent shadow-md flex flex-col justify-between text-left transition">
+              <span class="text-xl">👥</span>
+              <div>
+                <div class="font-bold text-xs sm:text-sm leading-tight">5. กลุ่มหลัก &amp; เวรของฉัน</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">เพื่อนร่วมกลุ่ม &amp; ตารางเวร</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 4: ชั่วโมงอบรม & การลาของฉัน -->
+        <div id="tpSectionAttendance" class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">📊 ชั่วโมงอบรม &amp; การลาของฉัน</h3>
+            <span class="text-[11px] text-slate-500">ดูอย่างเดียว</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] text-emerald-700">ตรงเวลา</div>
+              <div id="tpStatPresent" class="text-lg font-bold text-emerald-800">0 วัน</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-[11px] text-amber-700">มาสาย</div>
+              <div id="tpStatLate" class="text-lg font-bold text-amber-800">0 วัน</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-violet-50 border border-violet-200">
+              <div class="text-[11px] text-violet-700">วันลา</div>
+              <div id="tpStatLeave" class="text-lg font-bold text-violet-800">0 วัน</div>
+            </div>
+          </div>
+          <div id="tpMakeupBanner" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed"></div>
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-slate-700">ประวัติการเข้าอบรมและการลา</div>
+            <div id="tpAttendanceList" class="space-y-2 max-h-[380px] overflow-y-auto pr-0.5"></div>
+          </div>
+        </div>
+
+        <!-- Section 5: กลุ่มหลัก & เวรของฉัน + นัดอบรมถัดไป -->
+        <div id="tpSectionGroup" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">👥 กลุ่มหลักของฉัน</h3>
+            <div id="tpMyGroupBox" class="space-y-3 text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">📋 ตารางเวรภารกิจของกลุ่ม</h3>
+            <div id="tpMyDutiesList" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">📅 กำหนดการอบรมถัดไป</h3>
+            <div id="tpUpcomingSessionsList" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: แชร์ลิงก์ & QR ศูนย์รวมผู้เข้าอบรม (สำหรับเจ้าหน้าที่ส่งเข้ากลุ่ม LINE — v20) -->
+  <div id="modalTraineePortalShare" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">🔗 ลิงก์สำหรับผู้เข้าอบรม (Trainee Portal)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">กดเข้ามาแล้วเห็นเฉพาะ 5 เมนูผู้เข้าอบรม ไม่มีหน้ากรอก PIN เจ้าหน้าที่</p>
+        </div>
+        <button type="button" onclick="closeModal('modalTraineePortalShare')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <div class="flex justify-center">
+        <div id="tpShareQrBox" class="p-3 bg-white border-4 border-blue-900 rounded-2xl shadow-sm min-w-[210px] min-h-[210px] flex items-center justify-center"></div>
+      </div>
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold text-slate-700">ลิงก์ถาวรสำหรับส่งเข้ากลุ่ม LINE รุ่น</label>
+        <div class="flex gap-1.5">
+          <input id="tpShareUrlModalInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700" />
+          <button type="button" onclick="copyInputValue('tpShareUrlModalInput')" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">คัดลอกลิงก์</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="copyTraineePortalLineAnnouncement()" class="min-h-[42px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📋 คัดลอกข้อความส่ง LINE</button>
+        <button type="button" onclick="window.open(document.getElementById('tpShareUrlModalInput').value, '_blank')" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">↗ ทดลองเปิดหน้านี้</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== FULLSCREEN CLASSROOM DYNAMIC QR PROJECTOR OVERLAY ==================== -->
   <div id="qrProjectorOverlay" class="hidden fixed inset-0 z-50 safe-dvh-overlay bg-slate-950 text-white flex flex-col p-3 sm:p-5 overflow-y-auto">
@@ -2813,10 +3109,11 @@
       CAM_PQR_PREF: 'sao_2570_cam_pqr_device_id_v1',
       BDAY_DISMISSED: 'sao_2570_bday_dismissed_v1',
       PUBLIC_BOOT_CACHE: 'sao_2570_pub_boot_cache_v1',
-      FACE_MULTI_MODE: 'sao_2570_face_multi_mode_v1'
+      FACE_MULTI_MODE: 'sao_2570_face_multi_mode_v1',
+      TRAINEE_TOKEN: 'sao_2570_trainee_token_v1'
     };
     const PUBLIC_BOOT_CACHE_TTL_MS = 5 * 60 * 1000; // แคชรายชื่อ/ตั้งค่าฝั่งมือถือ 5 นาที (โหลดทันทีแม้เน็ตช้า)
-    const HTTPS_WEB_APP_URL = 'https://dynamic-qr-https-google-sheets-ai-code-nzytw5fa3h.openbot.site/';
+    const HTTPS_WEB_APP_URL = 'https://pawitchakornj-ux.github.io/sao-attendance-2570/';
 
     const FUN_MISSIONS = [
       'เต้นสเต็ป 112 BPM',
@@ -2918,6 +3215,14 @@
       myQrTimer: null,
       myQrRefreshing: false,
       myQrNextAutoRetryAt: 0,
+      traineeToken: (function () {
+        try { return localStorage.getItem(STORAGE_KEYS.TRAINEE_TOKEN) || ''; }
+        catch (_e) { return ''; }
+      })(),
+      traineeSummary: null,
+      traineeEnrollToken: '',
+      traineeSection: 'attendance',
+      returnToTraineePortal: false,
       myQrSubmitting: false,
       mobQrSubmitting: false,
       adminRenderTimer: null,
@@ -3051,8 +3356,16 @@
       if (enrollSub) enrollSub.textContent = projName;
       const myQrSub = document.getElementById('myQrProjectSub');
       if (myQrSub) myQrSub.textContent = projName;
+      const tpProj = document.getElementById('tpProjectName');
+      if (tpProj) tpProj.textContent = projName;
       const btnLoginMyQr = document.getElementById('btnLoginMyQr');
       if (btnLoginMyQr) btnLoginMyQr.classList.toggle('hidden', !Boolean(boot.personalQrEnabled));
+      const btnLoginTp = document.getElementById('btnLoginTraineePortal');
+      if (btnLoginTp) btnLoginTp.classList.toggle('hidden', boot.traineePortalEnabled === false);
+      ['loginQrRotateSec', 'myQrIntroSec', 'myQrWindowSecText', 'myQrWarnSec', 'cfgPersonalQrRotateSec', 'pqrRotateSecLabel'].forEach(function (elId) {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = String(state.qrWindowSec);
+      });
 
       if (!boot.initialized) {
         const warnEl = document.getElementById('initWarningBox');
@@ -3337,7 +3650,7 @@
       document.getElementById('mobDeviceIdText').textContent = getDeviceId();
 
       try {
-        const isHighConcurrencyPublicPage = (INIT_PARAMS.page === 'qr' || INIT_PARAMS.page === 'myqr');
+        const isHighConcurrencyPublicPage = (INIT_PARAMS.page === 'qr' || INIT_PARAMS.page === 'myqr' || INIT_PARAMS.page === 'trainee');
         const cachedBoot = readCachedPublicBootstrap();
 
         // ชั้นที่ 1 (ฝั่งมือถือ): หากมีแคชรายชื่อใน localStorage (< 5 นาที) เปิดหน้าใช้งานทันทีไม่ต้องรอเน็ต
@@ -3347,6 +3660,8 @@
             switchPublicView('qr');
             if (INIT_PARAMS.token) document.getElementById('mobQrToken').value = INIT_PARAMS.token;
             renderMobileQrSessionHeader();
+          } else if (INIT_PARAMS.page === 'trainee') {
+            switchPublicView('trainee');
           } else {
             switchPublicView('myqr');
           }
@@ -3395,6 +3710,10 @@
           switchPublicView('myqr');
           return;
         }
+        if (INIT_PARAMS.page === 'trainee') {
+          switchPublicView('trainee');
+          return;
+        }
 
         if (state.adminToken) {
           await loadAdminDashboard();
@@ -3403,7 +3722,7 @@
         }
       } catch (err) {
         const fallbackBoot = readCachedPublicBootstrap();
-        if (fallbackBoot && (INIT_PARAMS.page === 'qr' || INIT_PARAMS.page === 'myqr')) {
+        if (fallbackBoot && (INIT_PARAMS.page === 'qr' || INIT_PARAMS.page === 'myqr' || INIT_PARAMS.page === 'trainee')) {
           applyPublicBootstrap(fallbackBoot, false);
           switchPublicView(INIT_PARAMS.page);
           if (INIT_PARAMS.page === 'qr') {
@@ -3455,14 +3774,15 @@
         card.classList.add('hidden');
         return;
       }
-      const roundLabel = getCheckInTypeLabel(INIT_PARAMS.type, false);
+      const roundLabel = getCheckInTypeLabel(INIT_PARAMS.type, true);
       document.getElementById('mobQrSessionTitle').textContent = sess.SessionID + ' — ' + sess.Topic;
-      document.getElementById('mobQrSessionMeta').textContent = (sess.Date || '') + ' • ' + roundLabel + (sess.Location ? ' • ' + sess.Location : '');
+      const thaiSessDate = formatThaiShortDate(sess.Date) || (sess.Date || '');
+      document.getElementById('mobQrSessionMeta').textContent = thaiSessDate + ' • ' + roundLabel + (sess.Location ? ' • ' + sess.Location : '');
       card.classList.remove('hidden');
     }
 
     function showView(viewId) {
-      ['viewLogin', 'viewAdmin', 'viewMobileQr', 'viewMobileEnroll', 'viewMobileMyQr'].forEach(function (id) {
+      ['viewLogin', 'viewAdmin', 'viewMobileQr', 'viewMobileEnroll', 'viewMobileMyQr', 'viewTraineePortal'].forEach(function (id) {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', id !== viewId);
       });
@@ -3474,17 +3794,26 @@
       if (state.pqrFullscreen) togglePersonalQrFullscreen(false);
       stopPersonalQrCamera();
       if (page !== 'myqr') stopMyQrLoop();
+      if (page === 'trainee') {
+        state.returnToTraineePortal = false;
+        showView('viewTraineePortal');
+        initTraineePortalView();
+        return;
+      }
       if (page === 'qr') {
         showView('viewMobileQr');
+        updatePublicSubPageBackButtons();
         renderMobileQrSessionHeader();
       } else if (page === 'enroll') {
         showView('viewMobileEnroll');
+        updatePublicSubPageBackButtons();
         const open = state.publicBootstrap && state.publicBootstrap.selfEnrollOpen;
         document.getElementById('selfEnrollClosedNotice').classList.toggle('hidden', Boolean(open));
         document.getElementById('selfEnrollFormArea').classList.toggle('hidden', !open);
         if (open) resetSelfEnrollWizard();
       } else if (page === 'myqr') {
         showView('viewMobileMyQr');
+        updatePublicSubPageBackButtons();
         const open = state.publicBootstrap && state.publicBootstrap.personalQrEnabled;
         const closedEl = document.getElementById('myQrClosedNotice');
         const formEl = document.getElementById('myQrFormArea');
@@ -3685,11 +4014,16 @@
 
         const publicBase = getPublicBaseUrl();
         if (publicBase) {
-          document.getElementById('selfEnrollUrlInput').value = publicBase + '?page=enroll';
+          const enrollEl2 = document.getElementById('selfEnrollUrlInput');
+          if (enrollEl2) enrollEl2.value = publicBase + '?page=enroll';
+          const enrollEl3 = document.getElementById('selfEnrollUrlInputTab3');
+          if (enrollEl3) enrollEl3.value = publicBase + '?page=enroll';
           const myQrInp = document.getElementById('myQrUrlInput');
           if (myQrInp) myQrInp.value = publicBase + '?page=myqr';
           const myQrTab1 = document.getElementById('pqrShareUrlTab1');
           if (myQrTab1) myQrTab1.value = publicBase + '?page=myqr';
+          const tpUrlInp = document.getElementById('traineePortalUrlInput');
+          if (tpUrlInp) tpUrlInp.value = publicBase + '?page=trainee';
         }
 
         showView('viewAdmin');
@@ -3790,10 +4124,10 @@
 
     function getCheckInTypeLabel(type, shortOnly) {
       const t = String(type || 'FULL_DAY').trim().toUpperCase();
-      if (t === 'FULL_DAY') return shortOnly ? 'เต็มวัน' : 'เต็มวัน (FULL_DAY)';
-      if (t === 'AFTERNOON') return shortOnly ? 'รอบบ่าย' : 'รอบบ่าย (AFTERNOON)';
-      if (t === 'CHECKOUT') return shortOnly ? 'เช็คชื่อออก' : 'เช็คชื่อออก (CHECKOUT)';
-      return shortOnly ? 'รอบเช้า' : 'รอบเช้า (MORNING)';
+      if (t === 'FULL_DAY') return 'เต็มวัน';
+      if (t === 'AFTERNOON') return 'รอบบ่าย';
+      if (t === 'CHECKOUT') return 'เช็คชื่อออก';
+      return 'รอบเช้า';
     }
 
     function getAttendanceMapForCurrent() {
@@ -3835,8 +4169,9 @@
       const qrSel = document.getElementById('qrSessionSelect');
       const prev = state.activeSessionId;
       const optionsHtml = state.sessions.map(function (s) {
+        const thaiDt = formatThaiShortDate(s.Date) || s.Date;
         return '<option value="' + escHtml(s.SessionID) + '">' +
-          escHtml(s.SessionID + ' | ' + s.Date + ' | ' + s.Topic) + '</option>';
+          escHtml(s.SessionID + ' | ' + thaiDt + ' | ' + s.Topic) + '</option>';
       }).join('');
       if (sel) sel.innerHTML = optionsHtml;
       if (qrSel) qrSel.innerHTML = optionsHtml;
@@ -6966,7 +7301,7 @@
       const gf = document.getElementById('partGroupFilter');
       const curGroup = gf ? gf.value : '';
       if (gf) {
-        gf.innerHTML = '<option value="">ทุกกลุ่ม/รุ่น</option>' + groups.map(function (g) {
+        gf.innerHTML = '<option value="">ทุกกลุ่มอบรม</option>' + groups.map(function (g) {
           return '<option value="' + escHtml(g) + '">' + escHtml(g) + '</option>';
         }).join('');
         gf.value = curGroup;
@@ -7064,7 +7399,8 @@
         const isLate = hasCheckIn && rec.Status === 'LATE';
         let statusBadge = '<span class="text-slate-400 text-xs">-</span>';
         if (hasCheckIn) {
-          statusBadge = '<div class="flex flex-col items-start gap-1"><span class="px-2 py-0.5 rounded-full ' + (isLate ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') + ' text-[11px] font-bold whitespace-nowrap">' + escHtml(rec.Status + ' ' + String(rec.CheckInTime || '').slice(11, 16)) + '</span>' +
+          const statusLabelTh = isLate ? 'มาสาย' : 'ตรงเวลา';
+          statusBadge = '<div class="flex flex-col items-start gap-1"><span class="px-2 py-0.5 rounded-full ' + (isLate ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') + ' text-[11px] font-bold whitespace-nowrap">' + escHtml(statusLabelTh + ' ' + String(rec.CheckInTime || '').slice(11, 16)) + '</span>' +
             '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-next="' + (isLate ? 'PRESENT' : 'LATE') + '" data-name="' + escHtml(p.FullName) + '" onclick="toggleAttendanceStatusQuick(this.dataset.rid, this.dataset.next, this.dataset.name)" class="text-[10px] text-blue-700 hover:underline">' + (isLate ? 'แก้เป็นตรงเวลา' : 'แก้เป็นมาสาย') + '</button></div>';
         } else if (leaveRec) {
           const leaveRoundTxt = getCheckInTypeLabel(leaveRec.CheckInType, true);
@@ -7114,9 +7450,20 @@
               : '<span class="font-mono text-xs text-slate-700 whitespace-nowrap">' + escHtml(phoneDisplay) + '</span>')
           : '<span class="text-slate-400 text-xs">-</span>';
 
-        const clearBtn = hasCheckIn
-          ? '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-name="' + escHtml(p.FullName) + '" onclick="confirmClearAttendance(this.dataset.rid, this.dataset.name)" class="min-h-[36px] px-3 py-2 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200 text-xs font-semibold">เคลียร์การลงเวลา</button>'
-          : '<button type="button" disabled title="ยังไม่มีการลงเวลาในรอบปัจจุบัน" class="min-h-[36px] px-3 py-2 rounded-lg bg-slate-100 text-slate-400 text-xs cursor-not-allowed">เคลียร์การลงเวลา</button>';
+        const clearMenuBtn = hasCheckIn
+          ? '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-name="' + escHtml(p.FullName) + '" onclick="this.closest(\'details\').removeAttribute(\'open\'); confirmClearAttendance(this.dataset.rid, this.dataset.name)" class="w-full text-left px-3 py-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-50 rounded-lg">↺ เคลียร์การลงเวลารอบนี้</button>'
+          : '<div class="px-3 py-2 text-[11px] text-slate-400">ยังไม่มีการลงเวลารอบนี้</div>';
+        const resetFaceMenuBtn = fStatus !== 'NONE'
+          ? '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="this.closest(\'details\').removeAttribute(\'open\'); confirmResetSelectedFace(this.dataset.pid)" class="w-full text-left px-3 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 rounded-lg">🔄 รีเซ็ตข้อมูลใบหน้า</button>'
+          : '';
+        const moreMenuHtml = '<details class="relative inline-block text-left">' +
+          '<summary class="list-none cursor-pointer min-h-[44px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold inline-flex items-center select-none">เพิ่มเติม ▾</summary>' +
+          '<div class="absolute right-0 mt-1 w-48 rounded-xl bg-white shadow-xl border border-slate-200 p-1.5 z-30 space-y-1">' +
+          clearMenuBtn +
+          resetFaceMenuBtn +
+          '<div class="border-t border-slate-100 my-1"></div>' +
+          '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" data-name="' + escHtml(p.FullName) + '" onclick="this.closest(\'details\').removeAttribute(\'open\'); confirmDeleteParticipant(this.dataset.pid, this.dataset.name)" class="w-full text-left px-3 py-2.5 text-xs font-bold text-rose-700 hover:bg-rose-50 rounded-lg">🗑️ ลบรายชื่อนี้</button>' +
+          '</div></details>';
 
         const teamBadgeHtml = renderTeamGroupBadgeHtml(p.TeamGroupID, p.TeamRole, true);
         const makeupPillHtml = renderParticipantMakeupPillHtml(p.ParticipantID, makeupByPid[p.ParticipantID]);
@@ -7130,12 +7477,10 @@
           '<td class="p-3">' + faceBadge + '</td>' +
           '<td class="p-3">' + statusBadge + '</td>' +
           '<td class="p-3 text-right whitespace-nowrap"><div class="inline-flex items-center justify-end gap-1.5">' +
-          '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openAdvanceLeaveModal({ tab: \'form\', participantIds: [this.dataset.pid] })" class="min-h-[36px] px-3 py-2 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 text-xs font-semibold">วันลา</button>' +
-          '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openAdminFaceModal(this.dataset.pid)" class="min-h-[36px] px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-medium">ใบหน้า</button>' +
-          (fStatus !== 'NONE' ? '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="confirmResetSelectedFace(this.dataset.pid)" class="min-h-[36px] px-3 py-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs">รีเซ็ตหน้า</button>' : '') +
-          '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openParticipantModal(this.dataset.pid, false)" class="min-h-[36px] px-3 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium">แก้ไข</button>' +
-          clearBtn +
-          '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" data-name="' + escHtml(p.FullName) + '" onclick="confirmDeleteParticipant(this.dataset.pid, this.dataset.name)" class="ml-2 min-h-[36px] px-3 py-2 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-semibold">ลบ</button>' +
+          '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openAdvanceLeaveModal({ tab: \'form\', participantIds: [this.dataset.pid] })" class="min-h-[44px] px-3 py-2 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 text-xs font-semibold">วันลา</button>' +
+          '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openAdminFaceModal(this.dataset.pid)" class="min-h-[44px] px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-medium">ใบหน้า</button>' +
+          '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openParticipantModal(this.dataset.pid, false)" class="min-h-[44px] px-3 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium">แก้ไข</button>' +
+          moreMenuHtml +
           '</div></td></tr>';
       }).join('');
     }
@@ -7465,7 +7810,7 @@
         return '<tr class="' + rowCls + '">' +
           '<td class="p-3 font-mono font-semibold whitespace-nowrap">' + escHtml(s.SessionID) +
           (isActive ? ' <span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-blue-900 text-white text-[10px] font-sans">กำลังใช้งาน</span>' : '') + leavePill + '</td>' +
-          '<td class="p-3 whitespace-nowrap"><div>' + escHtml(thaiDate || s.Date) + '</div><div class="text-[11px] text-slate-500">' + escHtml(s.Date + ' • ' + s.Period) + '</div></td>' +
+          '<td class="p-3 whitespace-nowrap"><div>' + escHtml(thaiDate || s.Date) + '</div><div class="text-[11px] text-slate-500">' + escHtml(s.Period || 'เต็มวัน') + '</div></td>' +
           '<td class="p-3 font-medium"><div>' + escHtml(s.Topic) + '</div><div class="text-[11px] text-slate-500">' + escHtml(s.DressCode || '') + '</div>' + sessDutyBadges + '</td>' +
           '<td class="p-3 text-xs text-slate-600"><div>' + escHtml(s.Location) + '</div><div class="text-slate-400">' + escHtml(s.Speakers) + '</div></td>' +
           '<td class="p-3 text-xs whitespace-nowrap"><div>' + escHtml(s.RegWindow) + '</div><div class="text-[11px] text-amber-700">' + escHtml(lateText) + '</div></td>' +
@@ -7690,7 +8035,7 @@
       if (gf) {
         const curG = gf.value;
         const groups = Array.from(new Set(data.rows.map(function (r) { return r.Group; }).filter(function (v) { return v && v !== '-'; })));
-        gf.innerHTML = '<option value="">ทุกกลุ่ม</option>' + groups.map(function (g) { return '<option value="' + escHtml(g) + '">' + escHtml(g) + '</option>'; }).join('');
+        gf.innerHTML = '<option value="">ทุกกลุ่มอบรม</option>' + groups.map(function (g) { return '<option value="' + escHtml(g) + '">' + escHtml(g) + '</option>'; }).join('');
         gf.value = curG;
       }
       const df = document.getElementById('summaryDeptFilter');
@@ -7930,9 +8275,20 @@
           ? 'ผู้เข้าอบรมเปิดหน้า ?page=myqr เพื่อแสดง QR เปลี่ยนรหัสอัตโนมัติ (ใช้รอบเวลาเปลี่ยน QR ด้านบนร่วมกัน)'
           : 'บัญชี STAFF ดูได้เฉพาะสถานะ — เฉพาะผู้ดูแลระบบ (ADMIN) เท่านั้นที่สามารถสั่งเปิด-ปิดโหมดนี้ได้';
       }
+      const tpChk = document.getElementById('cfgTraineePortalEnabled');
+      if (tpChk) {
+        tpChk.checked = String(state.config.TRAINEE_PORTAL_ENABLED !== undefined ? state.config.TRAINEE_PORTAL_ENABLED : 'TRUE').toUpperCase() !== 'FALSE';
+        tpChk.disabled = !isAdmin;
+      }
+      const qrRotSecEl = document.getElementById('cfgPersonalQrRotateSec');
+      if (qrRotSecEl) qrRotSecEl.textContent = String(state.config.QR_ROTATE_SECONDS || state.qrWindowSec || '30');
       const publicBase = getPublicBaseUrl();
       const myQrUrlEl = document.getElementById('myQrUrlInput');
       if (myQrUrlEl && publicBase) myQrUrlEl.value = publicBase + '?page=myqr';
+      const tpUrlEl = document.getElementById('traineePortalUrlInput');
+      if (tpUrlEl && publicBase) tpUrlEl.value = publicBase + '?page=trainee';
+      const enrollTab3El = document.getElementById('selfEnrollUrlInputTab3');
+      if (enrollTab3El && publicBase) enrollTab3El.value = publicBase + '?page=enroll';
       document.getElementById('cfgFunMode').checked = String(state.config.FUN_MODE_ENABLED || 'TRUE').toUpperCase() === 'TRUE';
       document.getElementById('cfgSelfEnroll').checked = String(state.config.SELF_ENROLL_OPEN || 'FALSE').toUpperCase() === 'TRUE';
       document.getElementById('cfgFaceAutoApprove').checked = String(state.config.FACE_AUTO_APPROVE || 'TRUE').toUpperCase() === 'TRUE';
@@ -7995,6 +8351,7 @@
         BULK_CHECKIN_ENABLED: document.getElementById('cfgBulkCheckInEnabled') && document.getElementById('cfgBulkCheckInEnabled').checked ? 'TRUE' : 'FALSE',
         BULK_CHECKIN_ROLE: document.getElementById('cfgBulkCheckInRole') ? document.getElementById('cfgBulkCheckInRole').value : 'ADMIN',
         PERSONAL_QR_ENABLED: document.getElementById('cfgPersonalQrEnabled') && document.getElementById('cfgPersonalQrEnabled').checked ? 'TRUE' : 'FALSE',
+        TRAINEE_PORTAL_ENABLED: document.getElementById('cfgTraineePortalEnabled') && !document.getElementById('cfgTraineePortalEnabled').checked ? 'FALSE' : 'TRUE',
         FUN_MODE_ENABLED: document.getElementById('cfgFunMode').checked ? 'TRUE' : 'FALSE',
         SELF_ENROLL_OPEN: document.getElementById('cfgSelfEnroll').checked ? 'TRUE' : 'FALSE',
         FACE_AUTO_APPROVE: document.getElementById('cfgFaceAutoApprove').checked ? 'TRUE' : 'FALSE',
@@ -10908,7 +11265,7 @@
           '<option value="__NONE__">ยังไม่สังกัดกลุ่ม (' + unassignedCount + ')</option>';
         el.value = prev;
       };
-      fillFilterSel('partTeamGroupFilter', 'ทุกกลุ่มกิจกรรม');
+      fillFilterSel('partTeamGroupFilter', 'ทุกกลุ่มหลัก');
       fillFilterSel('summaryTeamGroupFilter', 'ทุกกลุ่มหลัก');
 
       const fillGroupPickSel = function (id, placeholder, includeClassRep) {
@@ -12185,6 +12542,459 @@
       });
       const csv = toCsv(['ลำดับ', 'SessionID', 'วันที่ทำกิจกรรม', 'ชื่อกลุ่ม', 'หัวข้อวิชา', 'วิทยากร', 'ประเภทเวร', 'วัน/เวลานำเสนอ 08:30', 'สถานะ', 'หมายเหตุ'], rows);
       downloadFile('sao-2570-duty-roster.csv', csv, 'text/csv;charset=utf-8;');
+    }
+
+    // ==================== v20 UX & Trainee Portal (?page=trainee) ====================
+    function formatThaiShortDate(isoDate) {
+      const m = String(isoDate || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const mo = Number(m[2]) - 1;
+      if (mo < 0 || mo > 11) return '';
+      return Number(m[3]) + ' ' + months[mo] + ' ' + (Number(m[1]) + 543);
+    }
+
+    function switchLoginRoleTab(role) {
+      const isStaff = role === 'staff';
+      const panelTrainee = document.getElementById('loginPanelTrainee');
+      const panelStaff = document.getElementById('loginForm');
+      const btnTrainee = document.getElementById('loginRoleBtnTrainee');
+      const btnStaff = document.getElementById('loginRoleBtnStaff');
+      if (panelTrainee) panelTrainee.classList.toggle('hidden', isStaff);
+      if (panelStaff) panelStaff.classList.toggle('hidden', !isStaff);
+      if (btnTrainee) {
+        btnTrainee.className = 'min-h-[42px] py-2 px-3 rounded-lg transition ' +
+          (!isStaff ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      }
+      if (btnStaff) {
+        btnStaff.className = 'min-h-[42px] py-2 px-3 rounded-lg transition ' +
+          (isStaff ? 'bg-blue-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      }
+      if (isStaff) {
+        const pinEl = document.getElementById('pinInput');
+        if (pinEl) setTimeout(function () { pinEl.focus(); }, 60);
+      }
+    }
+
+    function toggleKioskCameraSettingsDrawer() {
+      const drawer = document.getElementById('kioskCameraSettingsDrawer');
+      const btn = document.getElementById('btnToggleCameraSettings');
+      if (!drawer) return;
+      const isNowHidden = drawer.classList.toggle('hidden');
+      if (btn) {
+        btn.setAttribute('aria-expanded', isNowHidden ? 'false' : 'true');
+        btn.innerHTML = isNowHidden ? '<span>⚙️ ตั้งค่ากล้อง ▾</span>' : '<span>⚙️ ซ่อนตั้งค่ากล้อง ▴</span>';
+      }
+    }
+
+    function updatePublicSubPageBackButtons() {
+      const label = state.returnToTraineePortal ? '← กลับศูนย์รวมผู้เข้าอบรม' : '← หน้าหลัก';
+      ['btnEnrollBack', 'btnMobQrBack', 'btnMyQrBack'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = label;
+      });
+    }
+
+    function goBackFromPublicSubPage() {
+      if (state.returnToTraineePortal) {
+        switchPublicView('trainee');
+      } else {
+        switchPublicView('admin');
+      }
+    }
+
+    function openTraineePortalShareModal() {
+      const publicBase = getPublicBaseUrl() || HTTPS_WEB_APP_URL;
+      const url = publicBase + '?page=trainee';
+      const inp = document.getElementById('tpShareUrlModalInput');
+      if (inp) inp.value = url;
+      const box = document.getElementById('tpShareQrBox');
+      if (box) {
+        box.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(box, { text: url, width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+        } else {
+          box.innerHTML = '<div class="text-xs text-slate-500 p-4 text-center">กำลังโหลดตัวสร้าง QR...</div>';
+        }
+      }
+      document.getElementById('modalTraineePortalShare').classList.remove('hidden');
+      updateBodyScrollLock();
+    }
+
+    function copyTraineePortalLineAnnouncement() {
+      const url = (document.getElementById('tpShareUrlModalInput') && document.getElementById('tpShareUrlModalInput').value) || (HTTPS_WEB_APP_URL + '?page=trainee');
+      const proj = (state.config && state.config.PROJECT_NAME) || 'โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)';
+      const msg = '🎓 ศูนย์รวมสำหรับผู้เข้าอบรม\n' + proj + '\n\n' +
+        '👉 เข้าใช้งานได้ที่ลิงก์เดียวจบ:\n' + url + '\n\n' +
+        '🔐 วิธีเข้าใช้งานครั้งแรก: กรอก รหัสผู้เข้าอบรม 5 หลัก + เลขท้ายเบอร์โทร 4 หลัก (ระบบจำเครื่องให้ ไม่ต้องกรอกซ้ำทุกวัน)\n' +
+        '✅ ใช้งานได้ครบ 5 เมนู: สแกน QR เช็คชื่อ, บัตร QR ประจำตัว, ลงทะเบียนใบหน้า, ดูชั่วโมงอบรม/สถานะรายงานทดแทนการลา และดูกำหนดเวรกลุ่มหลักครับ';
+      navigator.clipboard.writeText(msg)
+        .then(function () { showToast('คัดลอกข้อความและลิงก์ส่ง LINE เรียบร้อยแล้ว', 'success'); })
+        .catch(function () { copyInputValue('tpShareUrlModalInput'); });
+    }
+
+    function initTraineePortalView() {
+      const enabled = !state.publicBootstrap || state.publicBootstrap.traineePortalEnabled !== false;
+      const closedEl = document.getElementById('tpClosedNotice');
+      const loginEl = document.getElementById('tpLoginCard');
+      const dashEl = document.getElementById('tpDashboardArea');
+      const logoutBtn = document.getElementById('btnTpLogout');
+      if (closedEl) closedEl.classList.toggle('hidden', enabled);
+      if (!enabled) {
+        if (loginEl) loginEl.classList.add('hidden');
+        if (dashEl) dashEl.classList.add('hidden');
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+        return;
+      }
+      if (state.traineeToken) {
+        if (loginEl) loginEl.classList.add('hidden');
+        if (dashEl) dashEl.classList.remove('hidden');
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
+        loadTraineePortalSummary(false);
+      } else {
+        if (loginEl) loginEl.classList.remove('hidden');
+        if (dashEl) dashEl.classList.add('hidden');
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+      }
+    }
+
+    function filterTraineeLoginNameHelper() {
+      const qEl = document.getElementById('tpQuickNameSearch');
+      const box = document.getElementById('tpQuickNameSuggest');
+      if (!qEl || !box) return;
+      const q = (qEl.value || '').trim().toLowerCase();
+      if (!q || q.length < 2) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const list = (state.publicBootstrap && state.publicBootstrap.publicParticipants) || [];
+      const hits = list.filter(function (p) {
+        return (String(p.ParticipantID || '') + ' ' + String(p.FullName || '')).toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 6);
+      if (hits.length === 0) {
+        box.innerHTML = '<div class="text-[11px] text-slate-500 px-2 py-1">ไม่พบชื่อที่ตรงกัน</div>';
+        box.classList.remove('hidden');
+        return;
+      }
+      box.innerHTML = hits.map(function (p) {
+        return '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" data-name="' + escHtml(p.FullName) + '" onclick="pickTraineeLoginHelper(this.dataset.pid, this.dataset.name)" class="w-full text-left px-3 py-2 rounded-lg bg-white hover:bg-blue-100 border border-blue-200 text-xs flex items-center justify-between gap-2">' +
+          '<span class="font-semibold text-slate-800 truncate">' + escHtml(p.FullName) + '</span>' +
+          '<span class="font-mono font-bold text-blue-800 shrink-0">' + escHtml(p.ParticipantID) + '</span></button>';
+      }).join('');
+      box.classList.remove('hidden');
+    }
+
+    function pickTraineeLoginHelper(pid, fullName) {
+      const pidEl = document.getElementById('tpLoginPid');
+      const box = document.getElementById('tpQuickNameSuggest');
+      const qEl = document.getElementById('tpQuickNameSearch');
+      const phEl = document.getElementById('tpLoginPhone4');
+      if (pidEl) pidEl.value = pid;
+      if (qEl) qEl.value = fullName;
+      if (box) box.classList.add('hidden');
+      if (phEl) phEl.focus();
+    }
+
+    async function submitTraineeLogin(ev) {
+      if (ev) ev.preventDefault();
+      const pid = (document.getElementById('tpLoginPid').value || '').trim();
+      const phoneLast4 = (document.getElementById('tpLoginPhone4').value || '').trim();
+      const errBox = document.getElementById('tpLoginError');
+      const btn = document.getElementById('btnTpLoginSubmit');
+      if (errBox) errBox.classList.add('hidden');
+      if (!pid || !phoneLast4) {
+        if (errBox) { errBox.textContent = 'กรุณากรอกรหัสผู้เข้าอบรม 5 หลัก และเลขท้ายเบอร์โทร 4 หลัก'; errBox.classList.remove('hidden'); }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังยืนยันตัวตน...'; }
+      try {
+        const res = await callGasWithRetry('verifyTraineeLogin', { participantId: pid, phoneLast4: phoneLast4 }, { maxRetries: 2 });
+        if (!res || !res.ok) {
+          if (errBox) { errBox.textContent = (res && res.error) || 'ยืนยันตัวตนไม่สำเร็จ'; errBox.classList.remove('hidden'); }
+          return;
+        }
+        state.traineeToken = res.traineeToken || '';
+        state.traineeEnrollToken = res.enrollToken || '';
+        try { localStorage.setItem(STORAGE_KEYS.TRAINEE_TOKEN, state.traineeToken); } catch (_e) {}
+        document.getElementById('tpLoginPhone4').value = '';
+        showToast('ยินดีต้อนรับคุณ ' + ((res.participant && res.participant.FullName) || pid), 'success');
+        initTraineePortalView();
+      } catch (err) {
+        if (errBox) { errBox.textContent = err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ'; errBox.classList.remove('hidden'); }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'เข้าสู่หน้าผู้เข้าอบรม →'; }
+      }
+    }
+
+    async function loadTraineePortalSummary(showFeedback) {
+      if (!state.traineeToken) return;
+      const btn = document.getElementById('btnTpRefresh');
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังโหลด...'; }
+      try {
+        const res = await callGasWithRetry('getTraineePortalSummary', { traineeToken: state.traineeToken }, { maxRetries: 3 });
+        if (!res || !res.ok) {
+          if (res && res.authExpired) {
+            logoutTraineePortal(true);
+            showToast(res.error || 'เซสชันหมดอายุ กรุณายืนยันตัวตนใหม่', 'warn');
+          } else {
+            showToast((res && res.error) || 'โหลดข้อมูลไม่สำเร็จ', 'error');
+          }
+          return;
+        }
+        state.traineeSummary = res;
+        state.traineeEnrollToken = res.enrollToken || state.traineeEnrollToken;
+        renderTraineePortalDashboard(res);
+        if (showFeedback) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        showToast('โหลดข้อมูลไม่สำเร็จ: ' + err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '↻ อัปเดต'; }
+      }
+    }
+
+    function renderTraineePortalDashboard(data) {
+      const me = data.participant || {};
+      const att = data.attendanceSummary || {};
+      const grp = data.myGroup || null;
+      const duties = data.myDuties || [];
+      const upcoming = data.upcomingSessions || [];
+      const flags = data.featureFlags || {};
+
+      if (data.projectName) {
+        const projEl = document.getElementById('tpProjectName');
+        if (projEl) projEl.textContent = data.projectName;
+      }
+
+      document.getElementById('tpMePid').textContent = me.ParticipantID || '-';
+      document.getElementById('tpMeName').textContent = (me.FullName || '-') + (me.Nickname ? ' (' + me.Nickname + ')' : '');
+      document.getElementById('tpMeMeta').textContent = [me.Position, me.Department, me.Group].filter(Boolean).join(' • ') || '-';
+
+      const teamPill = document.getElementById('tpMeTeamPill');
+      if (teamPill) {
+        if (grp) {
+          teamPill.textContent = grp.GroupName + (me.TeamRole === 'ประธานกลุ่ม' ? ' • ประธานกลุ่ม' : '');
+          teamPill.style.backgroundColor = grp.ColorHex || '#2563EB';
+          teamPill.classList.remove('hidden');
+        } else {
+          teamPill.classList.add('hidden');
+        }
+      }
+
+      const facePill = document.getElementById('tpMeFacePill');
+      const enrollDesc = document.getElementById('tpEnrollSubDesc');
+      if (facePill) {
+        if (me.FaceStatus === 'APPROVED') {
+          facePill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+          facePill.textContent = 'ใบหน้าพร้อมสแกน (' + (me.FacePhotoCount || 1) + ' มุม)';
+          if (enrollDesc) enrollDesc.textContent = 'สถานะ: ลงทะเบียนพร้อมใช้งานแล้ว (กดเพื่ออัปเดตใหม่ได้)';
+        } else if (me.FaceStatus === 'PENDING') {
+          facePill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+          facePill.textContent = 'ใบหน้ารอตรวจ';
+          if (enrollDesc) enrollDesc.textContent = 'สถานะ: ส่งรูปแล้ว กำลังรอเจ้าหน้าที่อนุมัติ';
+        } else {
+          facePill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+          facePill.textContent = 'ยังไม่ลงทะเบียนใบหน้า';
+          if (enrollDesc) enrollDesc.textContent = 'ยังไม่ได้ลงทะเบียนใบหน้า แตะเพื่อลงทะเบียนเอง 4 ขั้นตอน';
+        }
+      }
+
+      const myQrDesc = document.getElementById('tpMyQrSubDesc');
+      if (myQrDesc) {
+        myQrDesc.textContent = flags.personalQrEnabled
+          ? ('แสดง QR เปลี่ยนรหัสอัตโนมัติทุก ' + (flags.qrRotateSeconds || 30) + ' วินาทีให้เจ้าหน้าที่สแกน')
+          : 'ขณะนี้เจ้าหน้าที่ปิดโหมดบัตร QR ประจำตัวชั่วคราว';
+      }
+
+      // ชั่วโมงสะสม
+      const earned = Number(att.earnedHours || 0);
+      const target = Number(att.totalHoursTarget || 240);
+      const pct = Number(att.percentOfTarget || 0);
+      const passPct = Number(att.passPercent || 80);
+      const reqHrs = Number(att.requiredHours || 192);
+      document.getElementById('tpMiniHoursText').textContent = earned + ' / ' + target + ' ชม. (' + pct + '%)';
+      document.getElementById('tpMiniHoursBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+      document.getElementById('tpMiniRuleText').textContent = 'เกณฑ์ผ่าน ' + passPct + '% (' + reqHrs + ' ชม.) • นับเฉพาะการเข้าอบรมจริง';
+
+      const pendingMk = Number(att.makeupPendingCount || 0);
+      const subMk = Number(att.makeupSubmittedCount || 0);
+      const exMk = Number(att.makeupExemptCount || 0);
+      const miniMk = document.getElementById('tpMiniMakeupPill');
+      const mkBanner = document.getElementById('tpMakeupBanner');
+      if (pendingMk > 0) {
+        if (miniMk) { miniMk.className = 'font-bold text-rose-700'; miniMk.textContent = '⏳ ค้างส่งรายงานทดแทน ' + pendingMk + ' รายการ'; }
+        if (mkBanner) {
+          mkBanner.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 leading-relaxed';
+          mkBanner.innerHTML = '<b>⏳ เงื่อนไขการลา:</b> คุณมีรายงานทดแทนการลาค้างส่ง <b>' + pendingMk + ' รายการ</b>' +
+            (subMk > 0 ? ' (ส่งแล้ว ' + subMk + ' รายการ)' : '') +
+            (exMk > 0 ? ' (ยกเว้นช่วง OJT ' + exMk + ' รายการ)' : '') +
+            '<br/><span class="text-[11px] text-rose-700">* หมายเหตุ: การส่งรายงานทดแทนเป็นเงื่อนไขกรณีลาอบรม ไม่สามารถนำไปนับรวมในชั่วโมง 240 ชม. ได้</span>';
+        }
+      } else if (Number(att.leaveDays || 0) > 0) {
+        if (miniMk) { miniMk.className = 'font-semibold text-emerald-700'; miniMk.textContent = '✅ ส่งรายงานทดแทนครบแล้ว'; }
+        if (mkBanner) {
+          mkBanner.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed';
+          mkBanner.innerHTML = '<b>✅ เงื่อนไขการลาครบถ้วน:</b> ส่งรายงานทดแทนแล้ว ' + subMk + ' รายการ' +
+            (exMk > 0 ? ' • ยกเว้นช่วง OJT ' + exMk + ' รายการ' : '') +
+            '<br/><span class="text-[11px] text-emerald-700">* รายงานทดแทนใช้ตรวจเงื่อนไขการลาแยกต่างหาก ไม่นับรวมในชั่วโมงอบรมจริง</span>';
+        }
+      } else {
+        if (miniMk) { miniMk.className = 'font-semibold text-emerald-700'; miniMk.textContent = '✅ ไม่มีประวัติการลา'; }
+        if (mkBanner) {
+          mkBanner.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed';
+          mkBanner.textContent = 'ยังไม่มีประวัติการลาอบรม หากมีความจำเป็นต้องลา กรุณาแจ้งเจ้าหน้าที่ล่วงหน้าเพื่อบันทึกวันลา (การลาในช่วง OJT ได้รับยกเว้นไม่ต้องส่งรายงานทดแทน)';
+        }
+      }
+
+      document.getElementById('tpStatPresent').textContent = (att.presentDays || 0) + ' วัน';
+      document.getElementById('tpStatLate').textContent = (att.lateDays || 0) + ' วัน';
+      document.getElementById('tpStatLeave').textContent = (att.leaveDays || 0) + ' วัน';
+
+      const listEl = document.getElementById('tpAttendanceList');
+      const recs = att.records || [];
+      if (recs.length === 0) {
+        listEl.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-center text-xs text-slate-400">ยังไม่มีประวัติการเช็คชื่อหรือการลา</div>';
+      } else {
+        listEl.innerHTML = recs.map(function (r) {
+          const dt = formatThaiShortDate(r.Date) || r.Date || r.SessionID;
+          let badge = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">ตรงเวลา</span>';
+          let subLine = (r.CheckInTime ? 'เวลา ' + escHtml(String(r.CheckInTime).slice(11, 16)) + ' น. • ' : '') + 'ได้ ' + escHtml(r.HoursEarned) + ' ชม.';
+          if (r.Status === 'LATE') {
+            badge = '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">มาสาย</span>';
+          } else if (r.Status === 'LEAVE') {
+            badge = '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">ลาอบรม</span>';
+            if (r.MakeupReportStatus === 'SUBMITTED') {
+              subLine = '✅ ส่งรายงานทดแทนแล้ว' + (r.MakeupNote ? ' (' + escHtml(r.MakeupNote) + ')' : '');
+            } else if (r.MakeupReportStatus === 'EXEMPT') {
+              subLine = '➖ ยกเว้นไม่ต้องส่งรายงานทดแทน (ช่วง OJT)';
+            } else {
+              subLine = '⏳ ค้างส่งรายงานทดแทนการลา';
+            }
+          }
+          return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">' +
+            '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-xs font-bold text-slate-900">' + escHtml(dt) + '</span>' + badge + '</div>' +
+            '<div class="text-xs text-slate-700 font-medium">' + escHtml(r.Topic || r.SessionID) + '</div>' +
+            '<div class="text-[11px] text-slate-500">' + subLine + '</div></div>';
+        }).join('');
+      }
+
+      // Section 5: กลุ่มหลัก & เพื่อนร่วมกลุ่ม (PDPA-safe)
+      const grpBox = document.getElementById('tpMyGroupBox');
+      if (!grp) {
+        grpBox.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-center text-slate-500">เจ้าหน้าที่ยังไม่ได้จัดกลุ่มหลักให้รหัสนี้ (จะประกาศหลังกิจกรรมละลายพฤติกรรม)</div>';
+      } else {
+        const membersHtml = (grp.Members || []).map(function (m, idx) {
+          return '<div class="flex items-start justify-between gap-2 py-2 border-b border-slate-100 last:border-b-0 ' + (m.IsMe ? 'bg-blue-50/80 -mx-2 px-2 rounded-lg' : '') + '">' +
+            '<div class="min-w-0">' +
+            '<div class="font-semibold text-slate-900">' + (idx + 1) + '. ' + escHtml(m.FullName) +
+            (m.IsLeader ? ' <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold">ประธานกลุ่ม</span>' : '') +
+            (m.IsMe ? ' <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">ฉัน</span>' : '') + '</div>' +
+            '<div class="text-[11px] text-slate-500">' + escHtml([m.Position, m.Department].filter(Boolean).join(' • ') || '-') + '</div>' +
+            '</div></div>';
+        }).join('');
+        grpBox.innerHTML = '<div class="p-3 rounded-xl border-l-4 bg-slate-50" style="border-left-color:' + escHtml(grp.ColorHex || '#2563EB') + '">' +
+          '<div class="font-bold text-sm text-slate-900">' + escHtml(grp.GroupName) + ' (' + (grp.MemberCount || 0) + ' คน)</div>' +
+          (grp.LeaderName ? '<div class="text-xs text-slate-600 mt-0.5">👑 ประธานกลุ่ม: <b>' + escHtml(grp.LeaderName) + '</b></div>' : '') +
+          (grp.Motto ? '<div class="text-[11px] text-slate-500 italic mt-0.5">"' + escHtml(grp.Motto) + '"</div>' : '') +
+          '</div>' +
+          '<div class="pt-1">' + membersHtml + '</div>';
+      }
+
+      // ตารางเวรของกลุ่ม
+      const dutyBox = document.getElementById('tpMyDutiesList');
+      if (duties.length === 0) {
+        dutyBox.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-center text-slate-400">ยังไม่มีรายการเวรภารกิจของกลุ่มนี้ในระบบ</div>';
+      } else {
+        dutyBox.innerHTML = duties.map(function (d) {
+          const sDate = formatThaiShortDate(d.SessionDate) || d.SessionDate || d.SessionID;
+          const pDate = d.PresentDate ? (formatThaiShortDate(d.PresentDate) || d.PresentDate) : '';
+          const typeLabel = d.DutyType === 'THANK_SPEAKER' ? 'ขอบคุณวิทยากร'
+            : d.DutyType === 'MORNING_RECAP' ? 'สรุปองค์ความรู้ & นำเสนอ ' + (d.PresentTime || '08:30') + ' น.'
+            : d.DutyType === 'OTHER' ? 'ภารกิจพิเศษ'
+            : 'ขอบคุณวิทยากร + สรุปนำเสนอ ' + (d.PresentTime || '08:30') + ' น.';
+          const stBadge = d.Status === 'DONE'
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">เสร็จสิ้น</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">รอดำเนินการ</span>';
+          return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">' +
+            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-slate-900">📅 ' + escHtml(sDate) + '</span>' + stBadge + '</div>' +
+            '<div class="font-semibold text-indigo-900">' + escHtml(typeLabel) + '</div>' +
+            (d.Topic ? '<div class="text-slate-700">หัวข้อ: ' + escHtml(d.Topic) + '</div>' : '') +
+            (d.Speakers ? '<div class="text-[11px] text-slate-500">วิทยากร: ' + escHtml(d.Speakers) + '</div>' : '') +
+            (pDate ? '<div class="text-[11px] text-blue-800 font-semibold">⏰ นำเสนอสรุปเช้าวันที่ ' + escHtml(pDate) + ' เวลา ' + escHtml(d.PresentTime || '08:30') + ' น.</div>' : '') +
+            (d.Note ? '<div class="text-[11px] text-slate-500">หมายเหตุ: ' + escHtml(d.Note) + '</div>' : '') +
+            '</div>';
+        }).join('');
+      }
+
+      // กำหนดการอบรมถัดไป
+      const upBox = document.getElementById('tpUpcomingSessionsList');
+      if (upcoming.length === 0) {
+        upBox.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-center text-slate-400">ไม่มีกำหนดการอบรมถัดไป</div>';
+      } else {
+        upBox.innerHTML = upcoming.map(function (s) {
+          const dt = formatThaiShortDate(s.Date) || s.Date;
+          return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-0.5">' +
+            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-blue-900">' + escHtml(dt) + '</span><span class="text-[11px] text-slate-500">' + escHtml(s.RegWindow || '') + ' • ' + escHtml(s.Hours) + ' ชม.</span></div>' +
+            '<div class="font-medium text-slate-900">' + escHtml(s.Topic) + '</div>' +
+            (s.Location ? '<div class="text-[11px] text-slate-500">📍 ' + escHtml(s.Location) + (s.DressCode ? ' • 👔 ' + escHtml(s.DressCode) : '') + '</div>' : '') +
+            '</div>';
+        }).join('');
+      }
+    }
+
+    function switchTraineePortalSection(sec) {
+      state.traineeSection = sec;
+      const isAtt = sec === 'attendance';
+      const attPanel = document.getElementById('tpSectionAttendance');
+      const grpPanel = document.getElementById('tpSectionGroup');
+      const btnAtt = document.getElementById('btnTpSectionAttendance');
+      const btnGrp = document.getElementById('btnTpSectionGroup');
+      if (attPanel) attPanel.classList.toggle('hidden', !isAtt);
+      if (grpPanel) grpPanel.classList.toggle('hidden', isAtt);
+      if (btnAtt) btnAtt.className = 'min-h-[68px] p-3.5 rounded-2xl shadow-md flex flex-col justify-between text-left transition border-2 ' + (isAtt ? 'bg-white text-blue-950 border-blue-500' : 'bg-white/95 text-slate-800 border-transparent');
+      if (btnGrp) btnGrp.className = 'min-h-[68px] p-3.5 rounded-2xl shadow-md flex flex-col justify-between text-left transition border-2 ' + (!isAtt ? 'bg-white text-blue-950 border-blue-500' : 'bg-white/95 text-slate-800 border-transparent');
+    }
+
+    function openTraineeSubFeature(target) {
+      state.returnToTraineePortal = true;
+      const me = state.traineeSummary && state.traineeSummary.participant ? state.traineeSummary.participant : null;
+      switchPublicView(target);
+      if (me && me.ParticipantID) {
+        if (target === 'qr') {
+          const sel = document.getElementById('mobQrParticipant');
+          if (sel) { sel.value = me.ParticipantID; onMobileSelectChanged('mobQrParticipant', 'mobQrPickedBadge'); }
+        } else if (target === 'myqr') {
+          const sel = document.getElementById('myQrPidSelect');
+          if (sel) { sel.value = me.ParticipantID; onMobileSelectChanged('myQrPidSelect', 'myQrPickedBadge'); }
+          // ใช้ enrollToken ที่ได้จากเซสชันผู้เข้าอบรมเพื่อเปิดบัตร QR ประจำตัวอัตโนมัติทันทีไม่ต้องกรอกรหัสซ้ำ
+          if (state.traineeEnrollToken && state.publicBootstrap && state.publicBootstrap.personalQrEnabled && typeof requestMyPersonalQrWithToken === 'function') {
+            requestMyPersonalQrWithToken(me.ParticipantID, state.traineeEnrollToken);
+          }
+        } else if (target === 'enroll') {
+          const sel = document.getElementById('enrollPidSelect');
+          if (sel) { sel.value = me.ParticipantID; onMobileSelectChanged('enrollPidSelect', 'enrollPickedBadge'); }
+        }
+      }
+    }
+
+    async function requestMyPersonalQrWithToken(pid, enrollToken) {
+      try {
+        const res = await callGasWithRetry('getMyPersonalQr', { participantId: pid, enrollToken: enrollToken }, { maxRetries: 2 });
+        if (res && res.ok && typeof applyMyPersonalQrSession === 'function') {
+          applyMyPersonalQrSession(res);
+        }
+      } catch (_e) {}
+    }
+
+    function logoutTraineePortal(silent) {
+      state.traineeToken = '';
+      state.traineeSummary = null;
+      state.traineeEnrollToken = '';
+      state.returnToTraineePortal = false;
+      try { localStorage.removeItem(STORAGE_KEYS.TRAINEE_TOKEN); } catch (_e) {}
+      if (!silent) showToast('ออกจากระบบผู้เข้าอบรมแล้ว', 'info');
+      initTraineePortalView();
     }
 
     // ==================== Helpers ====================
