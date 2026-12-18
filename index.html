@@ -971,7 +971,7 @@
           <!-- Left: Queue List -->
           <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-slate-900">คิวลงทะเบียนใบหน้าหน้างาน (Kiosk)</h3>
+              <h3 class="font-bold text-slate-900">คิวลงทะเบียนใบหน้าหน้างาน (จุดสแกนหน้าห้อง)</h3>
               <span id="faceQueueCountBadge" class="text-xs text-slate-500">0 คน</span>
             </div>
             <div class="flex flex-wrap gap-2 text-xs">
@@ -2089,7 +2089,7 @@
               <span id="myQrCardPid" class="px-2 py-0.5 rounded-md bg-white/15 font-mono text-xs font-bold">-</span>
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 text-[11px] font-bold">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>LIVE • เปลี่ยนทุก <span id="myQrWindowSecText">25</span> วิ</span>
+                <span>สด • เปลี่ยนทุก <span id="myQrWindowSecText">25</span> วินาที</span>
               </span>
             </div>
             <div id="myQrCardName" class="text-base font-bold pt-1">-</div>
@@ -2117,12 +2117,12 @@
             <b>ห้ามแคปหน้าจอส่งต่อ:</b> รหัส QR นี้มีอายุเพียงรอบละ <span id="myQrWarnSec">25</span> วินาที หากใช้ภาพแคปหน้าจอเก่าจะไม่สามารถสแกนเช็คชื่อได้ กรุณาเปิดหน้านี้สดๆ ตอนสแกนหน้าห้อง
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div id="myQrStep2Actions" class="grid grid-cols-2 gap-2">
             <button id="btnRefreshMyQrNow" type="button" onclick="refreshMyPersonalQrBatch(true)"
                     class="min-h-[38px] py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-semibold">
               รีเฟรชรหัสตอนนี้
             </button>
-            <button type="button" onclick="resetMyPersonalQrView()"
+            <button id="btnMyQrSwitchUser" type="button" onclick="resetMyPersonalQrView()"
                     class="min-h-[38px] py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
               เปลี่ยนผู้ใช้งาน
             </button>
@@ -2136,15 +2136,21 @@
   <section id="viewTraineePortal" class="hidden min-h-screen bg-gradient-to-b from-blue-950 via-slate-900 to-slate-950 p-3 sm:p-5">
     <div class="max-w-lg mx-auto space-y-4 pb-8">
       <!-- Header -->
-      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-white flex items-center justify-between gap-2">
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-white flex items-start justify-between gap-2">
         <div class="min-w-0">
           <div class="text-xs text-blue-200 font-semibold">🎓 ศูนย์รวมผู้เข้าอบรม</div>
-          <h1 id="tpProjectName" class="text-sm sm:text-base font-bold truncate mt-0.5">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</h1>
+          <h1 id="tpProjectName" class="text-sm sm:text-base font-bold leading-snug break-words mt-0.5">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</h1>
         </div>
-        <button id="btnTpLogout" type="button" onclick="logoutTraineePortal()"
-                class="hidden min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold whitespace-nowrap transition">
-          ออกจากระบบ
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnTpBackHome" type="button" onclick="switchPublicView('admin')"
+                  class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold whitespace-nowrap transition">
+            ← หน้าหลัก
+          </button>
+          <button id="btnTpLogout" type="button" onclick="logoutTraineePortal()"
+                  class="hidden min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold whitespace-nowrap transition">
+            ออกจากระบบ
+          </button>
+        </div>
       </div>
 
       <!-- Notice when Trainee Portal is disabled -->
@@ -3104,7 +3110,8 @@
       BDAY_DISMISSED: 'sao_2570_bday_dismissed_v1',
       PUBLIC_BOOT_CACHE: 'sao_2570_pub_boot_cache_v1',
       FACE_MULTI_MODE: 'sao_2570_face_multi_mode_v1',
-      TRAINEE_TOKEN: 'sao_2570_trainee_token_v1'
+      TRAINEE_TOKEN: 'sao_2570_trainee_token_v1',
+      TRAINEE_ENROLL_TOKEN: 'sao_2570_trainee_enroll_token_v1'
     };
     const PUBLIC_BOOT_CACHE_TTL_MS = 5 * 60 * 1000; // แคชรายชื่อ/ตั้งค่าฝั่งมือถือ 5 นาที (โหลดทันทีแม้เน็ตช้า)
     const HTTPS_WEB_APP_URL = 'https://pawitchakornj-ux.github.io/sao-attendance-2570/';
@@ -3214,7 +3221,10 @@
         catch (_e) { return ''; }
       })(),
       traineeSummary: null,
-      traineeEnrollToken: '',
+      traineeEnrollToken: (function () {
+        try { return localStorage.getItem(STORAGE_KEYS.TRAINEE_ENROLL_TOKEN) || ''; }
+        catch (_e) { return ''; }
+      })(),
       traineeSection: 'attendance',
       returnToTraineePortal: false,
       myQrSubmitting: false,
@@ -9414,8 +9424,19 @@
             '<div><b>เวลาบันทึก:</b> ' + escHtml(String(res.updatedAt || '').replace('T', ' ').slice(0, 19)) + '</div>';
           goEnrollStep(4);
         } else {
-          errBox.textContent = res ? res.error : 'บันทึกข้อมูลใบหน้าไม่สำเร็จ';
-          errBox.classList.remove('hidden');
+          const errMsg = res ? (res.error || 'บันทึกข้อมูลใบหน้าไม่สำเร็จ') : 'บันทึกข้อมูลใบหน้าไม่สำเร็จ';
+          if (res && (res.authExpired || /token|หมดอายุ|ยืนยันตัวตน/i.test(errMsg))) {
+            state.traineeEnrollToken = '';
+            try { localStorage.removeItem(STORAGE_KEYS.TRAINEE_ENROLL_TOKEN); } catch (_e) {}
+            stopEnrollCamera();
+            showToast('รหัสยืนยันตัวตนหมดอายุ กรุณายืนยันตัวตนใหม่อีกครั้ง', 'warn');
+            goEnrollStep(1);
+            const vErr = document.getElementById('enrollVerifyError');
+            if (vErr) { vErr.textContent = errMsg; vErr.classList.remove('hidden'); }
+          } else {
+            errBox.textContent = errMsg;
+            errBox.classList.remove('hidden');
+          }
         }
       } catch (err) {
         errBox.textContent = err.message;
@@ -12587,6 +12608,13 @@
         const el = document.getElementById(id);
         if (el) el.textContent = label;
       });
+      const switchUserBtn = document.getElementById('btnMyQrSwitchUser');
+      const actionsGrid = document.getElementById('myQrStep2Actions');
+      if (switchUserBtn) switchUserBtn.classList.toggle('hidden', Boolean(state.returnToTraineePortal));
+      if (actionsGrid) {
+        actionsGrid.classList.toggle('grid-cols-1', Boolean(state.returnToTraineePortal));
+        actionsGrid.classList.toggle('grid-cols-2', !state.returnToTraineePortal);
+      }
     }
 
     function goBackFromPublicSubPage() {
@@ -12633,22 +12661,26 @@
       const loginEl = document.getElementById('tpLoginCard');
       const dashEl = document.getElementById('tpDashboardArea');
       const logoutBtn = document.getElementById('btnTpLogout');
+      const backHomeBtn = document.getElementById('btnTpBackHome');
       if (closedEl) closedEl.classList.toggle('hidden', enabled);
       if (!enabled) {
         if (loginEl) loginEl.classList.add('hidden');
         if (dashEl) dashEl.classList.add('hidden');
         if (logoutBtn) logoutBtn.classList.add('hidden');
+        if (backHomeBtn) backHomeBtn.classList.remove('hidden');
         return;
       }
       if (state.traineeToken) {
         if (loginEl) loginEl.classList.add('hidden');
         if (dashEl) dashEl.classList.remove('hidden');
         if (logoutBtn) logoutBtn.classList.remove('hidden');
+        if (backHomeBtn) backHomeBtn.classList.add('hidden');
         loadTraineePortalSummary(false);
       } else {
         if (loginEl) loginEl.classList.remove('hidden');
         if (dashEl) dashEl.classList.add('hidden');
         if (logoutBtn) logoutBtn.classList.add('hidden');
+        if (backHomeBtn) backHomeBtn.classList.remove('hidden');
       }
     }
 
@@ -12710,7 +12742,10 @@
         }
         state.traineeToken = res.traineeToken || '';
         state.traineeEnrollToken = res.enrollToken || '';
-        try { localStorage.setItem(STORAGE_KEYS.TRAINEE_TOKEN, state.traineeToken); } catch (_e) {}
+        try {
+          localStorage.setItem(STORAGE_KEYS.TRAINEE_TOKEN, state.traineeToken);
+          if (state.traineeEnrollToken) localStorage.setItem(STORAGE_KEYS.TRAINEE_ENROLL_TOKEN, state.traineeEnrollToken);
+        } catch (_e) {}
         document.getElementById('tpLoginPhone4').value = '';
         showToast('ยินดีต้อนรับคุณ ' + ((res.participant && res.participant.FullName) || pid), 'success');
         initTraineePortalView();
@@ -12738,6 +12773,9 @@
         }
         state.traineeSummary = res;
         state.traineeEnrollToken = res.enrollToken || state.traineeEnrollToken;
+        if (state.traineeEnrollToken) {
+          try { localStorage.setItem(STORAGE_KEYS.TRAINEE_ENROLL_TOKEN, state.traineeEnrollToken); } catch (_e) {}
+        }
         renderTraineePortalDashboard(res);
         if (showFeedback) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
       } catch (err) {
@@ -12968,6 +13006,31 @@
         } else if (target === 'enroll') {
           const sel = document.getElementById('enrollPidSelect');
           if (sel) { sel.value = me.ParticipantID; onMobileSelectChanged('enrollPidSelect', 'enrollPickedBadge'); }
+          const enrollOpen = state.publicBootstrap && state.publicBootstrap.selfEnrollOpen;
+          if (enrollOpen && state.traineeEnrollToken) {
+            const fc = (state.publicBootstrap && state.publicBootstrap.faceConfig) || {};
+            const allowUpload = fc.allowPhotoUpload !== false;
+            const minSamples = fc.minSamples || 3;
+            state.selfEnrollVerified = {
+              ok: true,
+              verified: true,
+              enrollToken: state.traineeEnrollToken,
+              participant: me,
+              config: { allowPhotoUpload: allowUpload, minSamples: minSamples }
+            };
+            const cardEl = document.getElementById('enrollVerifiedCard');
+            if (cardEl) {
+              cardEl.innerHTML =
+                '<div class="font-bold text-sm text-emerald-950">✓ ยืนยันตัวตนแล้ว (จากศูนย์รวมผู้เข้าอบรม): ' + escHtml(me.FullName) + (me.Nickname ? ' (' + escHtml(me.Nickname) + ')' : '') + '</div>' +
+                '<div>รหัส: <b>' + escHtml(me.ParticipantID) + '</b> • กลุ่ม: <b>' + escHtml(me.Group || '-') + '</b></div>' +
+                (me.FacePhotoCount > 0 ? '<div class="text-amber-800 font-medium">หมายเหตุ: เคยลงทะเบียนใบหน้าไว้แล้ว (' + escHtml(me.FacePhotoCount) + ' มุม) การบันทึกใหม่จะแทนที่ข้อมูลเดิม</div>' : '');
+            }
+            const upBtn = document.getElementById('btnEnrollModeUpload');
+            if (upBtn) upBtn.classList.toggle('hidden', !allowUpload);
+            const minLbl = document.getElementById('enrollMinLabel');
+            if (minLbl) minLbl.textContent = minSamples;
+            goEnrollStep(2);
+          }
         }
       }
     }
@@ -12986,7 +13049,10 @@
       state.traineeSummary = null;
       state.traineeEnrollToken = '';
       state.returnToTraineePortal = false;
-      try { localStorage.removeItem(STORAGE_KEYS.TRAINEE_TOKEN); } catch (_e) {}
+      try {
+        localStorage.removeItem(STORAGE_KEYS.TRAINEE_TOKEN);
+        localStorage.removeItem(STORAGE_KEYS.TRAINEE_ENROLL_TOKEN);
+      } catch (_e) {}
       if (!silent) showToast('ออกจากระบบผู้เข้าอบรมแล้ว', 'info');
       initTraineePortalView();
     }
