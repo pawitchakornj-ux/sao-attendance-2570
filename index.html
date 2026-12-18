@@ -2377,10 +2377,10 @@
               <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center text-xl shrink-0">💻</span>
               <div class="min-w-0">
                 <div class="font-bold text-xs sm:text-sm leading-tight">6. เรียนออนไลน์ e-Learning (48 ชม. / 19 วิชา)</div>
-                <div id="tpELearningBtnSub" class="text-[11px] text-slate-500 mt-0.5">ลิงก์ 5 เว็บ + เช็กลิสต์ติดตามชั่วโมง (ครบ 48 ชม. ภายใน 5 มี.ค. 70)</div>
+                <div id="tpELearningBtnSub" class="text-[11px] text-slate-500 mt-0.5">ลิงก์ 5 เว็บ + สมุดจดติดตามวิชา (ครบ 48 ชม. ภายใน 5 มี.ค. 70)</div>
               </div>
             </div>
-            <span id="tpELearningBtnBadge" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-xs font-bold shrink-0">0/48 ชม.</span>
+            <span id="tpELearningBtnBadge" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">รอรับรอง (0/48)</span>
           </button>
 
           <div class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-400/30 text-xs text-sky-100 flex items-center gap-2">
@@ -2531,7 +2531,7 @@
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 class="font-bold text-slate-900 text-sm sm:text-base">💻 เรียนออนไลน์ e-Learning (19 วิชา / 48 ชั่วโมง)</h3>
-                <p class="text-xs text-slate-500 mt-0.5">เข้าเรียนได้ระหว่าง 21 ธ.ค. 2569 – 5 มี.ค. 2570 • ติ๊กวิชาที่เรียนจบแล้วเพื่อบันทึกความคืบหน้า</p>
+                <p class="text-xs text-slate-500 mt-0.5">เข้าเรียนได้ระหว่าง 21 ธ.ค. 2569 – 5 มี.ค. 2570 • ช่องติ๊กด้านล่างใช้<b>จดบันทึกส่วนตัว</b> (ยังไม่นับเป็นชั่วโมงผ่านจนกว่าเจ้าหน้าที่รับรอง)</p>
               </div>
               <span id="tpELearningVerifyBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">รอเจ้าหน้าที่รับรอง</span>
             </div>
@@ -2564,20 +2564,27 @@
               </div>
             </div>
 
-            <!-- ความคืบหน้า + ปุ่มบันทึก -->
-            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+            <!-- สรุปชั่วโมงจริงที่รับรองแล้ว vs จดบันทึกส่วนตัว -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                <div>
+                  <div class="text-[11px] text-slate-500">ชั่วโมงจริงที่นับเกณฑ์ผ่าน 80% (≥ 38.4 ชม.)</div>
+                  <div id="tpELearningVerifiedHoursText" class="text-sm font-extrabold text-slate-800">0 / 48 ชม. (รอเจ้าหน้าที่รับรอง)</div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold">นับเฉพาะที่เจ้าหน้าที่รับรอง</span>
+              </div>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div class="text-xs font-bold text-indigo-950">ความคืบหน้าของฉัน: <span id="tpELearningProgressText">0 / 48 ชม. (0/19 วิชา)</span></div>
-                  <div class="text-[11px] text-indigo-700">เกณฑ์ผ่าน 80% = 38.4 ชม. • ติ๊กแล้วกดบันทึกเพื่อซิงก์ข้อมูล</div>
+                  <div class="text-xs font-bold text-indigo-950">📝 จดบันทึกส่วนตัว (ยังไม่นับเป็นชั่วโมงผ่าน): <span id="tpELearningProgressText">0 / 48 ชม. (0/19 วิชา)</span></div>
+                  <div class="text-[11px] text-slate-500">ใช้ติ๊กกันลืมว่าเรียนวิชาไหนไปแล้ว และแจ้งเจ้าหน้าที่ทราบความคืบหน้า</div>
                 </div>
                 <button id="btnSaveTraineeELearning" type="button" onclick="saveTraineeELearningFromUi()"
                         class="min-h-[38px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
-                  💾 บันทึกความคืบหน้า
+                  💾 บันทึกสมุดจด
                 </button>
               </div>
-              <div class="w-full h-2.5 rounded-full bg-indigo-200/80 overflow-hidden">
-                <div id="tpELearningProgressBar" class="h-full bg-indigo-600 transition-all" style="width:0%"></div>
+              <div class="w-full h-2 rounded-full bg-indigo-100 overflow-hidden">
+                <div id="tpELearningProgressBar" class="h-full bg-indigo-500 transition-all" style="width:0%"></div>
               </div>
             </div>
 
@@ -8366,7 +8373,8 @@
         const pct = targetHours > 0 ? Math.min(100, Math.round((earnedHours / targetHours) * 1000) / 10) : 0;
         const elRec = (state.elearningProgress || []).find(function (e) { return e.ParticipantID === p.ParticipantID; }) || null;
         const elVerified = Boolean(elRec && String(elRec.VerifiedStatus || '').toUpperCase() === 'VERIFIED');
-        const elHours = elVerified ? Math.min(48, Number(elRec.VerifiedHours || 48)) : Math.min(48, Number((elRec && elRec.SelfHours) || 0));
+        const elSelfHours = Math.min(48, Number((elRec && elRec.SelfHours) || 0));
+        const elHours = elVerified ? Math.min(48, Number(elRec.VerifiedHours || 48)) : 0;
         const ojtTarget = 360;
         const ojtHours = Math.max(0, Math.round((ojtTarget - ojtLeaveHours) * 10) / 10);
         const totalProjectHours = Math.round((earnedHours + elHours + ojtHours) * 10) / 10;
@@ -8397,6 +8405,7 @@
           OjtLeaveHours: ojtLeaveHours,
           OjtHours: ojtHours,
           ELearningHours: elHours,
+          ELearningSelfHours: elSelfHours,
           ELearningVerified: elVerified,
           TotalProjectHours: totalProjectHours,
           TotalProjectPercent: totalProjectPercent,
@@ -8522,8 +8531,9 @@
         }, true);
         const elBtn = '<button type="button" data-pid="' + escHtml(r.ParticipantID) + '" data-next="' + (r.ELearningVerified ? 'PENDING' : 'VERIFIED') + '" onclick="toggleVerifyELearningFromSummary(this.dataset.pid, this.dataset.next)" class="px-2 py-1 rounded-lg text-[11px] font-bold border whitespace-nowrap ' +
           (r.ELearningVerified ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50') +
-          '" title="คลิกเพื่อรับรอง/ยกเลิกรับรองผลเรียนออนไลน์ e-Learning 48 ชม.">' +
-          (r.ELearningVerified ? '✅ ' : '') + escHtml(r.ELearningHours) + '/48</button>';
+          '" title="คลิกเพื่อรับรอง/ยกเลิกรับรองผลเรียนออนไลน์ e-Learning 48 ชม. (นับชั่วโมงจริงเฉพาะเมื่อรับรองแล้ว)">' +
+          (r.ELearningVerified ? '✅ ' : '⏳ ') + escHtml(r.ELearningHours) + '/48</button>' +
+          (!r.ELearningVerified && r.ELearningSelfHours > 0 ? '<div class="text-[10px] text-indigo-600 mt-0.5 whitespace-nowrap">จดไว้ ' + escHtml(r.ELearningSelfHours) + ' ชม.</div>' : '');
         const ojtCell = '<div class="text-xs font-semibold ' + (r.OjtHours >= 288 ? 'text-sky-800' : 'text-rose-700') + '">' + escHtml(r.OjtHours) + '/360</div>' +
           (r.OjtLeaveHours > 0 ? '<div class="text-[10px] text-slate-400">หัก ' + escHtml(r.OjtLeaveHours) + ' ชม.</div>' : '');
         const total648Cell = '<div class="text-xs font-bold ' + (r.TotalProjectHours >= 518.4 ? 'text-emerald-800' : 'text-slate-800') + '">' + escHtml(r.TotalProjectHours) + '/648</div>' +
@@ -8969,8 +8979,8 @@
       const data = computeSummaryRows();
       const filtered = getFilteredSummaryRows(data);
       const csv = toCsv(
-        ['ParticipantID', 'FullName', 'กลุ่มหลัก', 'บทบาทในกลุ่ม', 'Group', 'Department', 'ตำแหน่ง', 'DaysAttended', 'LeaveDays_Onsite', 'LeaveDays_OJT', 'รายงานทดแทนการลา', 'OnsiteHours_240', 'ELearningHours_48', 'ELearningVerified', 'OJTHours_360', 'TotalProjectHours_648', 'TotalProjectPercent', 'OnsitePercent', 'CertificateStatus'],
-        filtered.map(function (r) { return [r.ParticipantID, r.FullName, r.TeamGroupName || '', r.TeamRole || '', r.Group, r.Department, r.Position || '', r.DaysAttended, r.LeaveDays, r.OjtLeaveDays || 0, r.MakeupLabel || '-', r.EarnedHours, r.ELearningHours || 0, r.ELearningVerified ? 'VERIFIED' : 'PENDING', r.OjtHours !== undefined ? r.OjtHours : 360, r.TotalProjectHours || r.EarnedHours, r.TotalProjectPercent || 0, r.Percent, r.Passed ? 'PASS' : 'NOT_YET']; })
+        ['ParticipantID', 'FullName', 'กลุ่มหลัก', 'บทบาทในกลุ่ม', 'Group', 'Department', 'ตำแหน่ง', 'DaysAttended', 'LeaveDays_Onsite', 'LeaveDays_OJT', 'รายงานทดแทนการลา', 'OnsiteHours_240', 'ELearningHours_48', 'ELearningVerified', 'ELearningSelfHours_Note', 'OJTHours_360', 'TotalProjectHours_648', 'TotalProjectPercent', 'OnsitePercent', 'CertificateStatus'],
+        filtered.map(function (r) { return [r.ParticipantID, r.FullName, r.TeamGroupName || '', r.TeamRole || '', r.Group, r.Department, r.Position || '', r.DaysAttended, r.LeaveDays, r.OjtLeaveDays || 0, r.MakeupLabel || '-', r.EarnedHours, r.ELearningHours || 0, r.ELearningVerified ? 'VERIFIED' : 'PENDING', r.ELearningSelfHours || 0, r.OjtHours !== undefined ? r.OjtHours : 360, r.TotalProjectHours || r.EarnedHours, r.TotalProjectPercent || 0, r.Percent, r.Passed ? 'PASS' : 'NOT_YET']; })
       );
       downloadFile('sao-hours-summary.csv', csv, 'text/csv;charset=utf-8;');
     }
@@ -13609,12 +13619,28 @@
         if (barEl) barEl.style.width = Math.min(100, Number(p648.total.percent || 0)) + '%';
         if (onEl) onEl.textContent = p648.onsite.earned + ' / ' + p648.onsite.target;
         if (elEl) elEl.textContent = p648.elearning.earned + ' / 48';
-        if (elSub) elSub.textContent = p648.elearning.verifiedStatus === 'VERIFIED' ? '✅ เจ้าหน้าที่รับรองแล้ว' : 'เกณฑ์ ≥ 38.4 ชม.';
+        if (elSub) {
+          if (p648.elearning.verifiedStatus === 'VERIFIED') {
+            elSub.textContent = '✅ เจ้าหน้าที่รับรองแล้ว';
+          } else if (Number(p648.elearning.selfHours || 0) > 0) {
+            elSub.textContent = 'รอรับรอง (จดไว้ ' + p648.elearning.selfHours + ' ชม.)';
+          } else {
+            elSub.textContent = 'รอเจ้าหน้าที่รับรอง';
+          }
+        }
         if (ojtEl) ojtEl.textContent = p648.ojt.earned + ' / 360';
         if (ojtSub) ojtSub.textContent = p648.ojt.leaveHours > 0 ? ('หักลา OJT ' + p648.ojt.leaveHours + ' ชม.') : 'เกณฑ์ ≥ 288 ชม.';
         if (trackEl) trackEl.textContent = '🏢 ' + (p648.ojt.trackLabel || 'ช่วง OJT 360 ชม.');
         const elBtnBadge = document.getElementById('tpELearningBtnBadge');
-        if (elBtnBadge) elBtnBadge.textContent = p648.elearning.earned + '/48 ชม.';
+        if (elBtnBadge) {
+          if (p648.elearning.verifiedStatus === 'VERIFIED') {
+            elBtnBadge.className = 'px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0';
+            elBtnBadge.textContent = '✅ ' + p648.elearning.earned + '/48 ชม.';
+          } else {
+            elBtnBadge.className = 'px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0';
+            elBtnBadge.textContent = 'รอรับรอง (0/48)';
+          }
+        }
       }
 
       // แสดงประวัติการลาช่วง OJT แยกส่วนชัดเจน
@@ -13797,7 +13823,9 @@
       const box = document.getElementById('tpELearningChecklist');
       if (!box) return;
       const vBadge = document.getElementById('tpELearningVerifyBadge');
+      const vHoursTxt = document.getElementById('tpELearningVerifiedHoursText');
       const isVerified = Boolean(progressObj && progressObj.VerifiedStatus === 'VERIFIED');
+      const verifiedHrs = isVerified ? Math.min(48, Number((progressObj && progressObj.VerifiedHours) || 48)) : 0;
       if (vBadge) {
         if (isVerified) {
           vBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold';
@@ -13805,6 +13833,15 @@
         } else {
           vBadge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold';
           vBadge.textContent = '⏳ รอเจ้าหน้าที่รับรอง';
+        }
+      }
+      if (vHoursTxt) {
+        if (isVerified) {
+          vHoursTxt.className = 'text-sm font-extrabold text-emerald-700';
+          vHoursTxt.textContent = '✅ ' + verifiedHrs + ' / 48 ชม. (เจ้าหน้าที่รับรองแล้ว)';
+        } else {
+          vHoursTxt.className = 'text-sm font-extrabold text-slate-800';
+          vHoursTxt.textContent = '0 / 48 ชม. (รอเจ้าหน้าที่รับรอง)';
         }
       }
       let curPart = '';
@@ -13846,10 +13883,8 @@
       const pct = Math.min(100, Math.round((hrs / 48) * 1000) / 10);
       const txtEl = document.getElementById('tpELearningProgressText');
       const barEl = document.getElementById('tpELearningProgressBar');
-      const btnBadge = document.getElementById('tpELearningBtnBadge');
       if (txtEl) txtEl.textContent = hrs + ' / 48 ชม. (' + traineeELearningCheckedSet.size + '/19 วิชา • ' + pct + '%)';
       if (barEl) barEl.style.width = pct + '%';
-      if (btnBadge) btnBadge.textContent = hrs + '/48 ชม.';
     }
 
     async function saveTraineeELearningFromUi() {
@@ -13862,7 +13897,7 @@
           completedIds: Array.from(traineeELearningCheckedSet)
         }, { maxRetries: 2 });
         if (res && res.ok) {
-          showToast('บันทึกความคืบหน้า e-Learning แล้ว (' + res.selfHours + ' / 48 ชม.)', 'success');
+          showToast('บันทึกสมุดจด e-Learning แล้ว (จดไว้ ' + res.selfHours + ' / 48 ชม. • ชั่วโมงผ่านนับเฉพาะเมื่อเจ้าหน้าที่รับรอง)', 'success');
           await loadTraineePortalSummary(false);
         } else {
           showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
@@ -13870,7 +13905,7 @@
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกความคืบหน้า'; }
+        if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกสมุดจด'; }
       }
     }
 
