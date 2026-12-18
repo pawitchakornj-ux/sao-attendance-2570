@@ -441,10 +441,6 @@
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="3 3"/></svg>
                 <span>สลับซ้าย-ขวา: เปิด</span>
               </button>
-              <label class="min-h-[38px] inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-fuchsia-50 border border-fuchsia-200 cursor-pointer select-none whitespace-nowrap">
-                <input id="funModeToggle" type="checkbox" class="accent-fuchsia-600 w-4 h-4" onchange="onFunModeToggle()" />
-                <span class="text-xs font-semibold text-fuchsia-800">โหมดสนุก</span>
-              </label>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80 text-xs">
               <span class="font-semibold text-slate-700 whitespace-nowrap">🎥 เลือกกล้อง:</span>
@@ -465,29 +461,6 @@
             </div>
           </div>
 
-          <!-- Fun Mode Mission Controls -->
-          <div id="funModePanel" class="hidden p-3.5 rounded-xl bg-gradient-to-r from-fuchsia-50 to-amber-50 border border-fuchsia-200 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-fuchsia-900">เลือกภารกิจโหมดสนุก (112 BPM + พลุฉลอง + เสียงเชียร์ไทย)</span>
-              <select id="funMissionSelect" class="px-2.5 py-1.5 rounded-lg border border-fuchsia-300 bg-white text-xs font-medium">
-                <option value="RANDOM">🎲 สุ่มภารกิจอัตโนมัติ</option>
-                <option value="เต้นสเต็ป 112 BPM">💃 เต้นสเต็ปสนุก</option>
-                <option value="กระโดดชูมือ">🦘 กระโดดชูมือ</option>
-                <option value="โพสท่าฮีโร่">🦸 ท่าฮีโร่</option>
-                <option value="โบกมือเชียร์">🙌 โบกมือเชียร์</option>
-                <option value="ร้องเพลงผ่านไมค์">🎤 ร้องเพลงผ่านไมค์</option>
-              </select>
-            </div>
-            <div id="micMeterBox" class="hidden">
-              <div class="flex justify-between text-[11px] text-fuchsia-800 mb-1">
-                <span>ระดับเสียงไมค์สำหรับภารกิจร้องเพลง</span>
-                <span id="micLevelPct">0%</span>
-              </div>
-              <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-fuchsia-200">
-                <div id="micLevelBar" class="h-full bg-gradient-to-r from-emerald-400 to-fuchsia-600 transition-all duration-75" style="width:0%"></div>
-              </div>
-            </div>
-          </div>
 
           <!-- Personal Dynamic QR Scanner Panel (แสดงเมื่อ ADMIN เปิดโหมด PERSONAL_QR_ENABLED = TRUE) -->
           <div id="personalQrScannerPanel" class="hidden p-4 rounded-2xl bg-teal-50/90 border-2 border-teal-300 space-y-4">
@@ -1528,13 +1501,6 @@
                   </div>
                 </div>
 
-                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
-                  <div>
-                    <div class="text-sm font-semibold text-slate-800">🎉 เปิดใช้งาน โหมดสนุก (Fun Check-in)</div>
-                    <div class="text-xs text-slate-500 mt-0.5">สุ่มภารกิจยิ้ม/ทักทายตอนสแกนเช็คชื่อหน้าห้อง</div>
-                  </div>
-                  <input id="cfgFunMode" type="checkbox" class="w-5 h-5 accent-blue-900 shrink-0" />
-                </label>
               </div>
             </div>
           </div>
@@ -1643,14 +1609,10 @@
                   </div>
                   <input id="cfgShowExamScores" type="checkbox" checked class="w-5 h-5 accent-emerald-600 shrink-0" />
                 </label>
-                <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-amber-200/70">
+                <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-amber-200/70">
                   <div>
                     <label for="cfgPointsOnTime" class="block text-xs font-semibold text-slate-700 mb-1">ตรงเวลา (+คะแนน)</label>
                     <input id="cfgPointsOnTime" type="number" min="0" max="100" value="10" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-sm text-center font-mono" />
-                  </div>
-                  <div>
-                    <label for="cfgPointsFunMode" class="block text-xs font-semibold text-slate-700 mb-1">Fun Mode (+คะแนน)</label>
-                    <input id="cfgPointsFunMode" type="number" min="0" max="100" value="5" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-sm text-center font-mono" />
                   </div>
                   <div>
                     <label for="cfgLeaderboardTopN" class="block text-xs font-semibold text-slate-700 mb-1">โชว์ Top กี่อันดับ</label>
@@ -2039,7 +2001,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-slate-900 text-base sm:text-lg">🏆 ระบบคะแนนสะสม, เกมตอบไว &amp; คะแนนสอบ (แยก 2 รางวัล: ส่วนตัว + กลุ่ม)</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">คะแนนตรงเวลา/Fun Mode/e-Learning คำนวณให้อัตโนมัติ • แยกตารางรางวัลมีส่วนร่วม กับ รางวัลเรียนดีชัดเจน</p>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">คะแนนตรงเวลาและ e-Learning คำนวณให้อัตโนมัติ • แยกตารางรางวัลมีส่วนร่วม กับ รางวัลเรียนดีชัดเจน</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="loadGamificationAdmin(true)" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold">🔄 รีเฟรชข้อมูล</button>
@@ -2933,7 +2895,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-bold text-slate-900 text-sm sm:text-base">🏆 คะแนนสะสม &amp; กระดานชิงรางวัล</h3>
-                <p class="text-[11px] text-slate-500">แยกจากชั่วโมงเรียน 80% • สะสมจากการเข้าตรงเวลา, Fun Mode, กิจกรรมกลุ่ม และตอบคำถามไว</p>
+                <p class="text-[11px] text-slate-500">แยกจากชั่วโมงเรียน 80% • สะสมจากการเข้าตรงเวลา, กิจกรรมกลุ่ม และตอบคำถามไว</p>
               </div>
               <button type="button" onclick="loadTraineeGamification(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
             </div>
@@ -2949,7 +2911,7 @@
                   <div id="tpGamiMyRank" class="text-[11px] text-amber-100 mt-1">อันดับ -</div>
                 </div>
               </div>
-              <div id="tpGamiMyBreakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-[11px]"></div>
+              <div id="tpGamiMyBreakdown" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-center text-[11px]"></div>
               <div id="tpGamiMyGroupBanner" class="hidden text-xs bg-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2"></div>
             </div>
 
@@ -4797,7 +4759,6 @@
         if (officialsTabBtn) officialsTabBtn.classList.toggle('hidden', !isAdminRole);
         const syncBadge = document.getElementById('lastSyncBadge');
         if (syncBadge) syncBadge.textContent = 'ซิงก์ล่าสุด ' + getLocalIsoNow().slice(11, 19);
-        document.getElementById('funModeToggle').checked = String(state.config.FUN_MODE_ENABLED || 'TRUE').toUpperCase() === 'TRUE';
         onFunModeToggle();
 
         const publicBase = getPublicBaseUrl();
@@ -5469,14 +5430,14 @@
         status = 'LATE';
       }
 
-      const funOn = document.getElementById('funModeToggle').checked;
+      const ft = document.getElementById('funModeToggle');
+      const funOn = !!(ft && ft.checked);
       let funMission = '';
       if (funOn) {
         const chosen = document.getElementById('funMissionSelect').value;
         funMission = chosen === 'RANDOM'
           ? FUN_MISSIONS[Math.floor(Math.random() * FUN_MISSIONS.length)]
           : chosen;
-        method = 'FUN_MODE';
         await runFunChallenge(participant, funMission);
       }
 
@@ -5561,7 +5522,8 @@
       if (uniqueIds.length === 0) return [];
 
       // ถ้ามีเพียง 1 คนและเปิดโหมดสนุก ให้ใช้ flow เดิมของ performCheckIn เพื่อเล่นภารกิจสนุกครบถ้วน
-      const funOn = Boolean(document.getElementById('funModeToggle') && document.getElementById('funModeToggle').checked);
+      const ft = document.getElementById('funModeToggle');
+      const funOn = !!(ft && ft.checked);
       if (uniqueIds.length === 1 && funOn) {
         await performCheckIn(uniqueIds[0], method || 'FACE_AI');
         return [uniqueIds[0]];
@@ -5867,8 +5829,10 @@
 
     // ==================== Fun Mode (112 BPM Beat + Mic Sing + Confetti + Thai Speech) ====================
     function onFunModeToggle() {
-      const checked = document.getElementById('funModeToggle').checked;
-      document.getElementById('funModePanel').classList.toggle('hidden', !checked);
+      const toggle = document.getElementById('funModeToggle');
+      if (!toggle) return;
+      const panel = document.getElementById('funModePanel');
+      if (panel) panel.classList.toggle('hidden', !toggle.checked);
     }
 
     function playUpbeat112Bpm(durationSec) {
@@ -9134,8 +9098,6 @@
       if (showEx) { showEx.checked = String(state.config.SHOW_EXAM_SCORES_TO_TRAINEE || 'TRUE').toUpperCase() !== 'FALSE'; showEx.disabled = !isAdmin; }
       const pOn = document.getElementById('cfgPointsOnTime');
       if (pOn) { pOn.value = String(state.config.POINTS_ON_TIME !== undefined ? state.config.POINTS_ON_TIME : '10'); pOn.disabled = !isAdmin; }
-      const pFun = document.getElementById('cfgPointsFunMode');
-      if (pFun) { pFun.value = String(state.config.POINTS_FUN_MODE !== undefined ? state.config.POINTS_FUN_MODE : '5'); pFun.disabled = !isAdmin; }
       const topNEl = document.getElementById('cfgLeaderboardTopN');
       if (topNEl) { topNEl.value = String(state.config.LEADERBOARD_TOP_N !== undefined ? state.config.LEADERBOARD_TOP_N : '10'); topNEl.disabled = !isAdmin; }
       const qrRotSecEl = document.getElementById('cfgPersonalQrRotateSec');
@@ -9147,7 +9109,6 @@
       if (tpUrlEl && publicBase) tpUrlEl.value = publicBase + '?page=trainee';
       const enrollTab3El = document.getElementById('selfEnrollUrlInputTab3');
       if (enrollTab3El && publicBase) enrollTab3El.value = publicBase + '?page=enroll';
-      document.getElementById('cfgFunMode').checked = String(state.config.FUN_MODE_ENABLED || 'TRUE').toUpperCase() === 'TRUE';
       document.getElementById('cfgSelfEnroll').checked = String(state.config.SELF_ENROLL_OPEN || 'FALSE').toUpperCase() === 'TRUE';
       document.getElementById('cfgFaceAutoApprove').checked = String(state.config.FACE_AUTO_APPROVE || 'TRUE').toUpperCase() === 'TRUE';
       document.getElementById('cfgFaceAllowUpload').checked = String(state.config.FACE_ALLOW_PHOTO_UPLOAD || 'TRUE').toUpperCase() === 'TRUE';
@@ -9214,9 +9175,7 @@
         GAMIFICATION_ENABLED: document.getElementById('cfgGamificationEnabled') && !document.getElementById('cfgGamificationEnabled').checked ? 'FALSE' : 'TRUE',
         SHOW_EXAM_SCORES_TO_TRAINEE: document.getElementById('cfgShowExamScores') && !document.getElementById('cfgShowExamScores').checked ? 'FALSE' : 'TRUE',
         POINTS_ON_TIME: String(Math.max(0, Math.min(100, Math.round(Number((document.getElementById('cfgPointsOnTime') ? document.getElementById('cfgPointsOnTime').value : 10) || 0))))),
-        POINTS_FUN_MODE: String(Math.max(0, Math.min(100, Math.round(Number((document.getElementById('cfgPointsFunMode') ? document.getElementById('cfgPointsFunMode').value : 5) || 0))))),
         LEADERBOARD_TOP_N: String(Math.max(3, Math.min(30, Math.round(Number((document.getElementById('cfgLeaderboardTopN') ? document.getElementById('cfgLeaderboardTopN').value : 10) || 10))))),
-        FUN_MODE_ENABLED: document.getElementById('cfgFunMode').checked ? 'TRUE' : 'FALSE',
         SELF_ENROLL_OPEN: document.getElementById('cfgSelfEnroll').checked ? 'TRUE' : 'FALSE',
         FACE_AUTO_APPROVE: document.getElementById('cfgFaceAutoApprove').checked ? 'TRUE' : 'FALSE',
         FACE_ALLOW_PHOTO_UPLOAD: document.getElementById('cfgFaceAllowUpload').checked ? 'TRUE' : 'FALSE',
@@ -9228,6 +9187,12 @@
         BIRTHDAY_LOOKAHEAD_DAYS: String(Math.max(0, Math.min(30, Math.round(Number((document.getElementById('cfgBirthdayLookaheadDays') ? document.getElementById('cfgBirthdayLookaheadDays').value : 7) || 0))))),
         BIRTHDAY_CHECKIN_GREETING: document.getElementById('cfgBirthdayCheckInGreeting') && document.getElementById('cfgBirthdayCheckInGreeting').checked ? 'TRUE' : 'FALSE'
       };
+      const cfgPointsFunMode = document.getElementById('cfgPointsFunMode');
+      if (cfgPointsFunMode) {
+        config.POINTS_FUN_MODE = String(Math.max(0, Math.min(100, Math.round(Number(cfgPointsFunMode.value || 0)))));
+      }
+      const cfgFunMode = document.getElementById('cfgFunMode');
+      if (cfgFunMode) config.FUN_MODE_ENABLED = cfgFunMode.checked ? 'TRUE' : 'FALSE';
       try {
         const res = await callGas('saveConfigAndStaff', authPayload({ config: config }));
         if (res && res.ok) {
@@ -15093,7 +15058,6 @@
       if (brkEl) {
         brkEl.innerHTML =
           '<div class="p-1.5 rounded-xl bg-white/15"><div class="text-amber-100">ตรงเวลา</div><div class="font-bold">+' + escHtml(mp.autoAttendPts || 0) + '</div></div>' +
-          '<div class="p-1.5 rounded-xl bg-white/15"><div class="text-amber-100">Fun Mode</div><div class="font-bold">+' + escHtml(mp.autoFunPts || 0) + '</div></div>' +
           '<div class="p-1.5 rounded-xl bg-white/15"><div class="text-amber-100">Quiz/กิจกรรม</div><div class="font-bold">+' + escHtml((mp.quizPts || 0) + (mp.manualPts || 0)) + '</div></div>' +
           '<div class="p-1.5 rounded-xl bg-white/15"><div class="text-amber-100">e-Learning</div><div class="font-bold">+' + escHtml(mp.elearnBonusPts || 0) + '</div></div>';
       }
@@ -15175,7 +15139,7 @@
             '<span class="text-slate-700 truncate">' + escHtml(l.Note || l.SourceType) + '</span>' +
             '<span class="font-bold ' + (Number(l.Points) >= 0 ? 'text-emerald-700' : 'text-rose-700') + ' shrink-0">' + sign + escHtml(l.Points) + '</span>' +
           '</div>';
-        }).join('') : '<div class="text-slate-400 text-center p-2">คะแนนเข้าเรียนตรงเวลาและ Fun Mode จะบวกให้อัตโนมัติ</div>';
+        }).join('') : '<div class="text-slate-400 text-center p-2">คะแนนเข้าเรียนตรงเวลาและกิจกรรมจะบวกให้อัตโนมัติ</div>';
       }
 
       renderTraineeLeaderboardOnly();
