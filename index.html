@@ -1184,6 +1184,10 @@
               <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
               <span>ระบุวันลาล่วงหน้า</span>
             </button>
+            <button type="button" onclick="openSwapSessionsModal()"
+                    class="min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">
+              🔄 สลับวันอบรม
+            </button>
             <button type="button" onclick="openSessionModal(null)"
                     class="min-h-[40px] px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-semibold">
               + เพิ่มวันอบรม
@@ -1341,8 +1345,11 @@
                 <th class="p-3 text-center">วันที่เข้าอบรม</th>
                 <th class="p-3 text-center whitespace-nowrap">ลา (วัน)</th>
                 <th class="p-3 text-center whitespace-nowrap" title="เงื่อนไขการลาแยกต่างหาก ไม่นำมานับรวมชั่วโมง 240 ชม. / 80% (ยกเว้นช่วง OJT)">รายงานทดแทนการลา</th>
-                <th class="p-3 text-center">ชั่วโมงสะสม</th>
-                <th class="p-3">ร้อยละ</th>
+                <th class="p-3 text-center whitespace-nowrap">Onsite (240)</th>
+                <th class="p-3 text-center whitespace-nowrap">e-Learning (48)</th>
+                <th class="p-3 text-center whitespace-nowrap">OJT (360)</th>
+                <th class="p-3 text-center whitespace-nowrap">รวมโครงการ (648)</th>
+                <th class="p-3">ร้อยละ Onsite</th>
                 <th class="p-3 text-center">วุฒิบัตร</th>
                 <th class="p-3 text-right">พิมพ์</th>
               </tr>
@@ -2364,18 +2371,63 @@
             <span class="text-sm font-bold text-slate-400 shrink-0">ดูคู่มือ</span>
           </button>
 
+          <button id="btnTpSectionELearning" type="button" onclick="switchTraineePortalSection('elearning')"
+                  class="w-full min-h-[60px] p-3.5 rounded-2xl bg-white/95 text-slate-800 border-2 border-transparent shadow-md flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center text-xl shrink-0">💻</span>
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm leading-tight">6. เรียนออนไลน์ e-Learning (48 ชม. / 19 วิชา)</div>
+                <div id="tpELearningBtnSub" class="text-[11px] text-slate-500 mt-0.5">ลิงก์ 5 เว็บ + เช็กลิสต์ติดตามชั่วโมง (ครบ 48 ชม. ภายใน 5 มี.ค. 70)</div>
+              </div>
+            </div>
+            <span id="tpELearningBtnBadge" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-800 text-xs font-bold shrink-0">0/48 ชม.</span>
+          </button>
+
           <div class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-400/30 text-xs text-sky-100 flex items-center gap-2">
             <span class="text-base shrink-0">💡</span>
             <span><strong>เช็คชื่อเข้าห้อง:</strong> เปิดกล้องมือถือหรือ LINE ส่อง QR บนจอหน้าห้องได้เลย</span>
           </div>
         </div>
 
-        <!-- Section 4: ชั่วโมงอบรม & การลาของฉัน -->
+        <!-- Section 4: ชั่วโมงอบรม & การลาของฉัน (รวมทั้งโครงการ 648 ชม.) -->
         <div id="tpSectionAttendance" class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-slate-900 text-sm sm:text-base">📊 ชั่วโมงอบรม &amp; การลาของฉัน</h3>
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">📊 ชั่วโมงรวมทั้งโครงการ (648 ชม.) &amp; การลาของฉัน</h3>
             <span class="text-[11px] text-slate-500">ดูอย่างเดียว</span>
           </div>
+
+          <!-- Project 648h Breakdown Card -->
+          <div id="tpProject648Card" class="p-3.5 rounded-2xl bg-gradient-to-br from-blue-950 to-indigo-900 text-white space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] text-blue-200">เวลารวมทั้งโครงการ (หลักสูตร 1 + 2)</div>
+                <div id="tpTotal648Value" class="text-xl font-extrabold">0 / 648 ชม.</div>
+              </div>
+              <div id="tpTotal648PctBadge" class="px-2.5 py-1 rounded-full bg-white/15 text-xs font-bold">0% (เกณฑ์ 80%)</div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/20 overflow-hidden">
+              <div id="tpTotal648Bar" class="h-full bg-emerald-400 transition-all" style="width:0%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div class="p-2 rounded-xl bg-white/10">
+                <div class="text-blue-200">Onsite (240)</div>
+                <div id="tpP648Onsite" class="font-bold text-sm mt-0.5">0 / 240</div>
+                <div id="tpP648OnsiteSub" class="text-[10px] text-blue-200">เกณฑ์ ≥ 192 ชม.</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/10">
+                <div class="text-blue-200">e-Learning (48)</div>
+                <div id="tpP648ELearning" class="font-bold text-sm mt-0.5">0 / 48</div>
+                <div id="tpP648ELearningSub" class="text-[10px] text-blue-200">เกณฑ์ ≥ 38.4 ชม.</div>
+              </div>
+              <div class="p-2 rounded-xl bg-white/10">
+                <div class="text-blue-200">OJT (360)</div>
+                <div id="tpP648Ojt" class="font-bold text-sm mt-0.5">360 / 360</div>
+                <div id="tpP648OjtSub" class="text-[10px] text-blue-200">เกณฑ์ ≥ 288 ชม.</div>
+              </div>
+            </div>
+            <div id="tpOjtTrackNote" class="text-[11px] text-sky-200 bg-white/10 rounded-lg px-2.5 py-1.5"></div>
+          </div>
+
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
               <div class="text-[11px] text-emerald-700">ตรงเวลา</div>
@@ -2386,13 +2438,24 @@
               <div id="tpStatLate" class="text-lg font-bold text-amber-800">0 วัน</div>
             </div>
             <div class="p-2.5 rounded-xl bg-violet-50 border border-violet-200">
-              <div class="text-[11px] text-violet-700">วันลา</div>
+              <div class="text-[11px] text-violet-700">วันลา Onsite</div>
               <div id="tpStatLeave" class="text-lg font-bold text-violet-800">0 วัน</div>
             </div>
           </div>
           <div id="tpMakeupBanner" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed"></div>
+
+          <!-- แยกส่วนประวัติลาช่วง OJT -->
+          <div id="tpOjtLeavesBlock" class="hidden space-y-2 p-3 rounded-xl bg-sky-50/80 border border-sky-200">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-sky-950">🏢 ประวัติการลาช่วง OJT (แยกจากวันอบรม Onsite)</div>
+              <span id="tpOjtLeaveCountBadge" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">0 วัน</span>
+            </div>
+            <p class="text-[11px] text-sky-800">ไม่หักชั่วโมง Onsite 240 ชม. และ <b>ได้รับการยกเว้นไม่ต้องส่งรายงานทดแทน</b> (หักเฉพาะชั่วโมง OJT 360 ชม.)</p>
+            <div id="tpOjtLeavesList" class="space-y-1.5"></div>
+          </div>
+
           <div class="space-y-2">
-            <div class="text-xs font-bold text-slate-700">ประวัติการเข้าอบรมและการลา</div>
+            <div class="text-xs font-bold text-slate-700">ประวัติการเข้าอบรมและการลา (Onsite 40 วัน)</div>
             <div id="tpAttendanceList" class="space-y-2 max-h-[380px] overflow-y-auto pr-0.5"></div>
           </div>
         </div>
@@ -2459,6 +2522,67 @@
               <div class="font-bold text-slate-900 text-xs sm:text-sm">📋 สรุปขั้นตอนทั้ง 8 หน้า (12 ขั้นตอน)</div>
               <div id="tpTravelStepsList" class="space-y-2 text-xs"></div>
             </div>
+          </div>
+        </div>
+
+        <!-- Section 6: เรียนออนไลน์ e-Learning (48 ชม. / 19 วิชา — v25) -->
+        <div id="tpSectionELearning" class="hidden space-y-4">
+          <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">💻 เรียนออนไลน์ e-Learning (19 วิชา / 48 ชั่วโมง)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">เข้าเรียนได้ระหว่าง 21 ธ.ค. 2569 – 5 มี.ค. 2570 • ติ๊กวิชาที่เรียนจบแล้วเพื่อบันทึกความคืบหน้า</p>
+              </div>
+              <span id="tpELearningVerifyBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">รอเจ้าหน้าที่รับรอง</span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
+              <div class="font-bold">⏰ กำหนดส่งสำคัญ (ห้ามลืม!)</div>
+              <div>• <b>วิชาจริยธรรมวิชาชีพการตรวจเงินแผ่นดิน (LMS สตง.):</b> เรียนให้จบภายใน <b>17 มกราคม 2570</b></div>
+              <div>• <b>ครบทั้ง 19 วิชา (48 ชั่วโมง):</b> เรียนให้จบภายใน <b>5 มีนาคม 2570</b></div>
+            </div>
+
+            <!-- 5 เว็บไซต์เข้าเรียน -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-slate-800">🌐 ทางเข้าเว็บไซต์เรียนออนไลน์ทั้ง 5 ระบบ</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <a href="https://lms.audit.go.th/" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center justify-between gap-2 font-semibold text-blue-950">
+                  <span>1. e-Learning LMS สตง. (9 วิชา)</span><span class="text-blue-700">เปิด ↗</span>
+                </a>
+                <a href="https://learningportal.ocsc.go.th/learningportal" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between gap-2 font-semibold text-emerald-950">
+                  <span>2. e-Learning สำนักงาน ก.พ. (7 วิชา)</span><span class="text-emerald-700">เปิด ↗</span>
+                </a>
+                <a href="https://tdga.dga.or.th/knowledge/e-learning?page=1&page_size=24" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between gap-2 font-semibold text-amber-950">
+                  <span>3. e-Learning TDGA (1 วิชา)</span><span class="text-amber-700">เปิด ↗</span>
+                </a>
+                <a href="https://learningportal.rlpd.go.th" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 flex items-center justify-between gap-2 font-semibold text-violet-950">
+                  <span>4. e-Learning กคส. (1 วิชา)</span><span class="text-violet-700">เปิด ↗</span>
+                </a>
+                <a href="https://thaimooc.ac.th/courses/OR00486" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center justify-between gap-2 font-semibold text-sky-950 sm:col-span-2">
+                  <span>5. Thai Mooc — เป้าหมายการพัฒนาอย่างยั่งยืน SDGs (1 วิชา)</span><span class="text-sky-700">เปิด ↗</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- ความคืบหน้า + ปุ่มบันทึก -->
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-indigo-950">ความคืบหน้าของฉัน: <span id="tpELearningProgressText">0 / 48 ชม. (0/19 วิชา)</span></div>
+                  <div class="text-[11px] text-indigo-700">เกณฑ์ผ่าน 80% = 38.4 ชม. • ติ๊กแล้วกดบันทึกเพื่อซิงก์ข้อมูล</div>
+                </div>
+                <button id="btnSaveTraineeELearning" type="button" onclick="saveTraineeELearningFromUi()"
+                        class="min-h-[38px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+                  💾 บันทึกความคืบหน้า
+                </button>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-indigo-200/80 overflow-hidden">
+                <div id="tpELearningProgressBar" class="h-full bg-indigo-600 transition-all" style="width:0%"></div>
+              </div>
+            </div>
+
+            <!-- เช็กลิสต์ 19 วิชา -->
+            <div id="tpELearningChecklist" class="space-y-2 text-xs"></div>
           </div>
         </div>
       </div>
@@ -2970,20 +3094,55 @@
               <div id="advLeavePartList" class="max-h-48 overflow-y-auto divide-y divide-slate-100 bg-white rounded-lg border border-slate-200"></div>
             </div>
 
-            <!-- Step 2: Select Sessions -->
+            <!-- Step 2: Select Sessions (Onsite or OJT Calendar) -->
             <div class="border border-slate-200 rounded-xl p-3 space-y-2.5 bg-slate-50/60">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-800">2. เลือกวันอบรม (1 วัน หรือหลายวันติดกัน)</span>
+                <span class="text-xs font-bold text-slate-800">2. เลือกวันที่ลา</span>
                 <span id="advLeaveSessCount" class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">เลือกแล้ว 0 วัน</span>
               </div>
-              <input id="advLeaveSessSearch" type="text" oninput="renderAdvanceLeaveSessionPicker()"
-                     placeholder="ค้นหารหัส SES, วันที่ หรือหัวข้ออบรม..."
-                     class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
-              <div class="flex items-center justify-between text-[11px]">
-                <button type="button" onclick="advLeaveSelectCurrentSessionOnly()" class="text-violet-700 hover:underline font-medium">เลือกเฉพาะรอบปัจจุบัน</button>
-                <button type="button" onclick="advLeaveClearSessions()" class="text-slate-500 hover:text-rose-600 hover:underline">ล้างวันที่เลือก</button>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-200/70 text-[11px] font-bold">
+                <button id="advLeaveModeOnsiteBtn" type="button" onclick="setAdvanceLeaveDateMode('ONSITE')" class="py-1.5 rounded-lg bg-white text-violet-800 shadow-sm">📅 วันอบรม Onsite (40 วัน)</button>
+                <button id="advLeaveModeOjtBtn" type="button" onclick="setAdvanceLeaveDateMode('OJT')" class="py-1.5 rounded-lg text-slate-600 hover:text-slate-900">🏢 ช่วง OJT (เลือกปฏิทิน)</button>
               </div>
-              <div id="advLeaveSessList" class="max-h-48 overflow-y-auto divide-y divide-slate-100 bg-white rounded-lg border border-slate-200"></div>
+
+              <!-- Onsite Picker -->
+              <div id="advLeaveOnsitePickerBox" class="space-y-2">
+                <input id="advLeaveSessSearch" type="text" oninput="renderAdvanceLeaveSessionPicker()"
+                       placeholder="ค้นหารหัส SES, วันที่ หรือหัวข้ออบรม..."
+                       class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                <div class="flex items-center justify-between text-[11px]">
+                  <button type="button" onclick="advLeaveSelectCurrentSessionOnly()" class="text-violet-700 hover:underline font-medium">เลือกเฉพาะรอบปัจจุบัน</button>
+                  <button type="button" onclick="advLeaveClearSessions()" class="text-slate-500 hover:text-rose-600 hover:underline">ล้างวันที่เลือก</button>
+                </div>
+                <div id="advLeaveSessList" class="max-h-48 overflow-y-auto divide-y divide-slate-100 bg-white rounded-lg border border-slate-200"></div>
+              </div>
+
+              <!-- OJT Calendar Picker -->
+              <div id="advLeaveOjtPickerBox" class="hidden space-y-2.5">
+                <div class="text-[11px] text-sky-900 bg-sky-50 border border-sky-200 rounded-lg p-2 leading-relaxed">
+                  <b>🏢 ลาช่วง OJT (360 ชม.):</b> หักชั่วโมง OJT วันละ <b>6 ชม.</b> (ครึ่งวัน 3 ชม.) ไม่หักวันอบรม Onsite 240 ชม. และตั้งสถานะ <b>ยกเว้นรายงานทดแทน</b> อัตโนมัติ
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                  <button type="button" onclick="setAdvLeaveOjtPreset('2027-02-01','2027-02-26')" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 text-sky-800 font-semibold">รอบ 1: 1–26 ก.พ. 70</button>
+                  <button type="button" onclick="setAdvLeaveOjtPreset('2027-03-15','2027-04-16')" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 text-sky-800 font-semibold">รอบ 2: 15 มี.ค.–16 เม.ย. 70</button>
+                  <button type="button" onclick="setAdvLeaveOjtPreset('2027-04-19','2027-05-19')" class="px-2 py-1 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 text-sky-800 font-semibold">รอบ 3: 19 เม.ย.–19 พ.ค. 70</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">ตั้งแต่วันที่</label>
+                    <input id="advLeaveOjtStart" type="date" onchange="updateOjtDateRangePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-700 mb-1">ถึงวันที่</label>
+                    <input id="advLeaveOjtEnd" type="date" onchange="updateOjtDateRangePreview()" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />
+                  </div>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer">
+                  <input id="advLeaveOjtSkipWeekend" type="checkbox" checked onchange="updateOjtDateRangePreview()" class="w-4 h-4 accent-sky-600" />
+                  <span><b>ข้ามวันเสาร์–อาทิตย์อัตโนมัติ</b></span>
+                </label>
+                <div id="advLeaveOjtPreview" class="p-2 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600">เลือกวันเริ่มต้นและวันสิ้นสุดเพื่อดูรายการวันที่จะบันทึก</div>
+              </div>
             </div>
           </div>
 
@@ -3046,11 +3205,18 @@
           <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-950 flex flex-wrap items-center justify-between gap-2">
             <span>📌 <b>กฎโครงการ:</b> การส่งรายงานทดแทนใช้เช็กเงื่อนไขการลาแยกต่างหาก <b>ไม่นำมานับรวมชั่วโมงเข้าอบรม (240 ชม. / 80%)</b> • ยกเว้นการลาในช่วง <b>OJT</b></span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5" id="advLeaveMakeupFilterBtns">
-            <button type="button" data-mf="ALL" onclick="setAdvLeaveMakeupFilter('ALL')" class="adv-mf-btn px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">ทั้งหมด (<span id="advMfCntAll">0</span>)</button>
-            <button type="button" data-mf="PENDING" onclick="setAdvLeaveMakeupFilter('PENDING')" class="adv-mf-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">⏳ ค้างส่งรายงาน (<span id="advMfCntPending">0</span>)</button>
-            <button type="button" data-mf="SUBMITTED" onclick="setAdvLeaveMakeupFilter('SUBMITTED')" class="adv-mf-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">✅ ส่งรายงานแล้ว (<span id="advMfCntSubmitted">0</span>)</button>
-            <button type="button" data-mf="EXEMPT" onclick="setAdvLeaveMakeupFilter('EXEMPT')" class="adv-mf-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">➖ ยกเว้นช่วง OJT (<span id="advMfCntExempt">0</span>)</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5" id="advLeaveMakeupFilterBtns">
+              <button type="button" data-mf="ALL" onclick="setAdvLeaveMakeupFilter('ALL')" class="adv-mf-btn px-3 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold">ทั้งหมด (<span id="advMfCntAll">0</span>)</button>
+              <button type="button" data-mf="PENDING" onclick="setAdvLeaveMakeupFilter('PENDING')" class="adv-mf-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">⏳ ค้างส่งรายงาน (<span id="advMfCntPending">0</span>)</button>
+              <button type="button" data-mf="SUBMITTED" onclick="setAdvLeaveMakeupFilter('SUBMITTED')" class="adv-mf-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">✅ ส่งรายงานแล้ว (<span id="advMfCntSubmitted">0</span>)</button>
+              <button type="button" data-mf="EXEMPT" onclick="setAdvLeaveMakeupFilter('EXEMPT')" class="adv-mf-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">➖ ยกเว้นช่วง OJT (<span id="advMfCntExempt">0</span>)</button>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold" id="advLeaveScopeFilterBtns">
+              <button type="button" data-sf="ALL" onclick="setAdvLeaveScopeFilter('ALL')" class="adv-sf-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm">ทุกช่วง</button>
+              <button type="button" data-sf="ONSITE" onclick="setAdvLeaveScopeFilter('ONSITE')" class="adv-sf-btn px-2.5 py-1 rounded-lg text-slate-600">📅 ลาวันอบรม</button>
+              <button type="button" data-sf="OJT" onclick="setAdvLeaveScopeFilter('OJT')" class="adv-sf-btn px-2.5 py-1 rounded-lg text-slate-600">🏢 ลาช่วง OJT</button>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="advLeaveListSearch" type="text" oninput="renderAdvanceLeaveRecordsList()"
@@ -3071,6 +3237,69 @@
           </div>
           <div id="advLeaveRecordsContainer" class="space-y-2"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reschedule Session (เลื่อนวันอบรม คง SessionID เดิม) -->
+  <div id="modalRescheduleSession" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-slate-900 text-base">📅 เลื่อนวันอบรม</h3>
+        <button type="button" onclick="closeModal('modalRescheduleSession')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <div id="rescheduleSessInfo" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950"></div>
+      <input id="rescheduleSessId" type="hidden" />
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ใหม่</label>
+          <input id="rescheduleNewDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ช่วงเวลา (เว้นว่างเพื่อใช้ค่าเดิม)</label>
+          <input id="rescheduleNewPeriod" type="text" placeholder="เช่น เต็มวัน, เช้า, บ่าย" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">สถานที่ (เว้นว่างเพื่อใช้ค่าเดิม)</label>
+          <input id="rescheduleNewLocation" type="text" placeholder="สถานที่อบรมใหม่" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">เหตุผลการเลื่อน (บันทึก Audit Log)</label>
+          <input id="rescheduleReason" type="text" placeholder="เช่น วิทยากรขอเลื่อนกำหนดการ" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeModal('modalRescheduleSession')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">ยกเลิก</button>
+        <button id="btnConfirmReschedule" type="button" onclick="submitRescheduleSession()" class="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold">ยืนยันเลื่อนวัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Swap 2 Sessions (สลับวันอบรม 2 รอบ คง SessionID เดิม) -->
+  <div id="modalSwapSessions" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-slate-900 text-base">🔄 สลับวันอบรมระหว่าง 2 รอบ</h3>
+        <button type="button" onclick="closeModal('modalSwapSessions')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-2.5">ระบบจะสลับ <b>วันที่, ช่วงเวลา และสถานที่</b> ระหว่าง 2 รอบ โดยคงรหัส <b>SessionID เดิม</b> ไว้ เพื่อไม่ให้ประวัติเช็คชื่อและตารางเวรกลุ่มหลุดครับ</p>
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">วันอบรมที่ 1</label>
+          <select id="swapSessA" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">สลับกับวันอบรมที่ 2</label>
+          <select id="swapSessB" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">เหตุผลการสลับตาราง</label>
+          <input id="swapSessReason" type="text" placeholder="เช่น สลับหัวข้อกับวิทยากร" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeModal('modalSwapSessions')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">ยกเลิก</button>
+        <button id="btnConfirmSwapSessions" type="button" onclick="submitSwapSessions()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">ยืนยันสลับวัน</button>
       </div>
     </div>
   </div>
@@ -4144,6 +4373,7 @@
         state.config = res.config || {};
         state.trainingGroups = res.trainingGroups || [];
         state.groupDuties = res.groupDuties || [];
+        state.elearningProgress = res.elearningProgress || [];
         state.birthdaySummary = res.birthdaySummary || null;
         state.auditLogs = res.auditLogs || [];
         state.webAppUrl = res.webAppUrl || state.webAppUrl;
@@ -7978,6 +8208,7 @@
           '<td class="p-3 font-semibold">' + escHtml(s.Hours) + '</td>' +
           '<td class="p-3 text-right whitespace-nowrap"><div class="inline-flex items-center justify-end gap-1.5">' +
           '<button type="button" data-sid="' + escHtml(s.SessionID) + '" onclick="openAdvanceLeaveModal({ tab: \'form\', sessionIds: [this.dataset.sid] })" class="min-h-[36px] px-3 py-2 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold">วันลา</button>' +
+          '<button type="button" data-sid="' + escHtml(s.SessionID) + '" onclick="openRescheduleSessionModal(this.dataset.sid)" class="min-h-[36px] px-2.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">เลื่อนวัน</button>' +
           (isActive
             ? '<span class="min-h-[36px] px-3 py-2 inline-flex items-center rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold">รอบปัจจุบัน</span>'
             : '<button type="button" data-sid="' + escHtml(s.SessionID) + '" onclick="switchToSessionNow(this.dataset.sid)" class="min-h-[36px] px-3 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold">สลับไปใช้รอบนี้ทันที</button>') +
@@ -8100,10 +8331,22 @@
             earnedHours += fullH;
           }
         });
-        // คำนวณจำนวนวันลาแยกต่างหาก (ไม่บวกเป็นชั่วโมงอบรม)
+        // คำนวณจำนวนวันลาแยกต่างหาก (ไม่บวกเป็นชั่วโมงอบรม) + แยกชั่วโมงลา OJT ออกจาก Onsite
         let leaveDays = 0;
+        let ojtLeaveHours = 0;
+        let ojtLeaveDays = 0;
         Object.keys(leaveTypesMap).forEach(function (sid) {
           const lTypes = leaveTypesMap[sid];
+          if (/^OJT-\d{4}-\d{2}-\d{2}$/.test(sid)) {
+            if (lTypes.has('FULL_DAY')) {
+              ojtLeaveHours += 6;
+              ojtLeaveDays += 1;
+            } else {
+              if (lTypes.has('MORNING')) { ojtLeaveHours += 3; ojtLeaveDays += 0.5; }
+              if (lTypes.has('AFTERNOON')) { ojtLeaveHours += 3; ojtLeaveDays += 0.5; }
+            }
+            return;
+          }
           const aTypes = sessionTypesMap[sid] || new Set();
           if (aTypes.has('FULL_DAY')) return;
           let dayLeave = 0;
@@ -8117,8 +8360,17 @@
           leaveDays += Math.min(1, dayLeave);
         });
         leaveDays = Math.round(leaveDays * 10) / 10;
+        ojtLeaveDays = Math.round(ojtLeaveDays * 10) / 10;
+        ojtLeaveHours = Math.round(ojtLeaveHours * 10) / 10;
         earnedHours = Math.round(earnedHours * 10) / 10;
         const pct = targetHours > 0 ? Math.min(100, Math.round((earnedHours / targetHours) * 1000) / 10) : 0;
+        const elRec = (state.elearningProgress || []).find(function (e) { return e.ParticipantID === p.ParticipantID; }) || null;
+        const elVerified = Boolean(elRec && String(elRec.VerifiedStatus || '').toUpperCase() === 'VERIFIED');
+        const elHours = elVerified ? Math.min(48, Number(elRec.VerifiedHours || 48)) : Math.min(48, Number((elRec && elRec.SelfHours) || 0));
+        const ojtTarget = 360;
+        const ojtHours = Math.max(0, Math.round((ojtTarget - ojtLeaveHours) * 10) / 10);
+        const totalProjectHours = Math.round((earnedHours + elHours + ojtHours) * 10) / 10;
+        const totalProjectPercent = Math.round((totalProjectHours / 648) * 1000) / 10;
         const tgId = String(p.TeamGroupID || '').trim().toUpperCase();
         const tgObj = tgId ? getTeamGroupById(tgId) : null;
         const makeupByPidAll = computeMakeupSummaryByParticipant();
@@ -8141,6 +8393,13 @@
           MakeupLabel: formatMakeupSummaryText(mk),
           DaysAttended: attendedSessionIds.length,
           LeaveDays: leaveDays,
+          OjtLeaveDays: ojtLeaveDays,
+          OjtLeaveHours: ojtLeaveHours,
+          OjtHours: ojtHours,
+          ELearningHours: elHours,
+          ELearningVerified: elVerified,
+          TotalProjectHours: totalProjectHours,
+          TotalProjectPercent: totalProjectPercent,
           EarnedHours: earnedHours,
           TargetHours: targetHours,
           Percent: pct,
@@ -8240,7 +8499,7 @@
 
       const tbody = document.getElementById('summaryTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-400">ไม่พบข้อมูลผู้เข้าอบรมตามตัวกรองที่เลือก</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="13" class="p-6 text-center text-slate-400">ไม่พบข้อมูลผู้เข้าอบรมตามตัวกรองที่เลือก</td></tr>';
         return;
       }
 
@@ -8248,8 +8507,11 @@
         const badge = r.Passed
           ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold whitespace-nowrap">ผ่านเกณฑ์</span>'
           : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold whitespace-nowrap">รอครบเกณฑ์</span>';
-        const leaveCell = r.LeaveDays > 0
-          ? '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-xs font-bold">' + escHtml(r.LeaveDays) + '</span>'
+        const leaveCell = (r.LeaveDays > 0 || r.OjtLeaveDays > 0)
+          ? '<div class="space-y-0.5">' +
+              (r.LeaveDays > 0 ? '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-xs font-bold">' + escHtml(r.LeaveDays) + '</span>' : '') +
+              (r.OjtLeaveDays > 0 ? '<div class="text-[10px] text-sky-700 font-semibold">OJT ' + escHtml(r.OjtLeaveDays) + ' ว.</div>' : '') +
+            '</div>'
           : '<span class="text-slate-400 text-xs">0</span>';
         const makeupCell = renderParticipantMakeupPillHtml(r.ParticipantID, {
           total: r.MakeupTotal,
@@ -8258,6 +8520,14 @@
           pending: r.MakeupPending,
           exempt: r.MakeupExempt
         }, true);
+        const elBtn = '<button type="button" data-pid="' + escHtml(r.ParticipantID) + '" data-next="' + (r.ELearningVerified ? 'PENDING' : 'VERIFIED') + '" onclick="toggleVerifyELearningFromSummary(this.dataset.pid, this.dataset.next)" class="px-2 py-1 rounded-lg text-[11px] font-bold border whitespace-nowrap ' +
+          (r.ELearningVerified ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100' : 'bg-white border-slate-300 text-slate-700 hover:bg-indigo-50') +
+          '" title="คลิกเพื่อรับรอง/ยกเลิกรับรองผลเรียนออนไลน์ e-Learning 48 ชม.">' +
+          (r.ELearningVerified ? '✅ ' : '') + escHtml(r.ELearningHours) + '/48</button>';
+        const ojtCell = '<div class="text-xs font-semibold ' + (r.OjtHours >= 288 ? 'text-sky-800' : 'text-rose-700') + '">' + escHtml(r.OjtHours) + '/360</div>' +
+          (r.OjtLeaveHours > 0 ? '<div class="text-[10px] text-slate-400">หัก ' + escHtml(r.OjtLeaveHours) + ' ชม.</div>' : '');
+        const total648Cell = '<div class="text-xs font-bold ' + (r.TotalProjectHours >= 518.4 ? 'text-emerald-800' : 'text-slate-800') + '">' + escHtml(r.TotalProjectHours) + '/648</div>' +
+          '<div class="text-[10px] text-slate-500">' + escHtml(r.TotalProjectPercent) + '%</div>';
         const sumTeamBadge = renderTeamGroupBadgeHtml(r.TeamGroupID, r.TeamRole, true);
         const certBtn = r.Passed
           ? '<button type="button" data-pid="' + escHtml(r.ParticipantID) + '" onclick="printCertificatesA4(this.dataset.pid)" class="min-h-[36px] px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold whitespace-nowrap">วุฒิบัตร</button>'
@@ -8269,8 +8539,11 @@
           '<td class="p-3 text-center">' + escHtml(r.DaysAttended) + '</td>' +
           '<td class="p-3 text-center">' + leaveCell + '</td>' +
           '<td class="p-3 text-center">' + makeupCell + '</td>' +
-          '<td class="p-3 text-center font-semibold">' + escHtml(r.EarnedHours + ' / ' + r.TargetHours) + '</td>' +
-          '<td class="p-3"><div class="flex items-center gap-2"><div class="w-24 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ' + (r.Passed ? 'bg-emerald-500' : 'bg-amber-500') + '" style="width:' + r.Percent + '%"></div></div><span class="text-xs font-semibold">' + escHtml(r.Percent) + '%</span></div></td>' +
+          '<td class="p-3 text-center font-semibold whitespace-nowrap">' + escHtml(r.EarnedHours + ' / ' + r.TargetHours) + '</td>' +
+          '<td class="p-3 text-center">' + elBtn + '</td>' +
+          '<td class="p-3 text-center whitespace-nowrap">' + ojtCell + '</td>' +
+          '<td class="p-3 text-center whitespace-nowrap">' + total648Cell + '</td>' +
+          '<td class="p-3"><div class="flex items-center gap-2"><div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ' + (r.Passed ? 'bg-emerald-500' : 'bg-amber-500') + '" style="width:' + r.Percent + '%"></div></div><span class="text-xs font-semibold">' + escHtml(r.Percent) + '%</span></div></td>' +
           '<td class="p-3 text-center">' + badge + '</td>' +
           '<td class="p-3 text-right">' + certBtn + '</td>' +
           '</tr>';
@@ -8696,8 +8969,8 @@
       const data = computeSummaryRows();
       const filtered = getFilteredSummaryRows(data);
       const csv = toCsv(
-        ['ParticipantID', 'FullName', 'กลุ่มหลัก', 'บทบาทในกลุ่ม', 'Group', 'Department', 'ตำแหน่ง', 'DaysAttended', 'LeaveDays', 'รายงานทดแทนการลา', 'EarnedHours', 'TargetHours', 'Percent', 'CertificateStatus'],
-        filtered.map(function (r) { return [r.ParticipantID, r.FullName, r.TeamGroupName || '', r.TeamRole || '', r.Group, r.Department, r.Position || '', r.DaysAttended, r.LeaveDays, r.MakeupLabel || '-', r.EarnedHours, r.TargetHours, r.Percent, r.Passed ? 'PASS' : 'NOT_YET']; })
+        ['ParticipantID', 'FullName', 'กลุ่มหลัก', 'บทบาทในกลุ่ม', 'Group', 'Department', 'ตำแหน่ง', 'DaysAttended', 'LeaveDays_Onsite', 'LeaveDays_OJT', 'รายงานทดแทนการลา', 'OnsiteHours_240', 'ELearningHours_48', 'ELearningVerified', 'OJTHours_360', 'TotalProjectHours_648', 'TotalProjectPercent', 'OnsitePercent', 'CertificateStatus'],
+        filtered.map(function (r) { return [r.ParticipantID, r.FullName, r.TeamGroupName || '', r.TeamRole || '', r.Group, r.Department, r.Position || '', r.DaysAttended, r.LeaveDays, r.OjtLeaveDays || 0, r.MakeupLabel || '-', r.EarnedHours, r.ELearningHours || 0, r.ELearningVerified ? 'VERIFIED' : 'PENDING', r.OjtHours !== undefined ? r.OjtHours : 360, r.TotalProjectHours || r.EarnedHours, r.TotalProjectPercent || 0, r.Percent, r.Passed ? 'PASS' : 'NOT_YET']; })
       );
       downloadFile('sao-hours-summary.csv', csv, 'text/csv;charset=utf-8;');
     }
@@ -10460,7 +10733,10 @@
     const advLeaveState = {
       selectedPids: new Set(),
       selectedSids: new Set(),
-      activeTab: 'form'
+      activeTab: 'form',
+      dateMode: 'ONSITE',
+      ojtDates: [],
+      scopeFilter: 'ALL'
     };
 
     function openAdvanceLeaveModal(opts) {
@@ -10521,6 +10797,14 @@
         ojtChk.checked = selectedAreOjt;
       }
       advLeaveState.makeupFilter = o.makeupFilter ? String(o.makeupFilter).toUpperCase() : 'ALL';
+      advLeaveState.scopeFilter = o.scopeFilter ? String(o.scopeFilter).toUpperCase() : 'ALL';
+      advLeaveState.ojtDates = [];
+      const ojtS = document.getElementById('advLeaveOjtStart');
+      const ojtE = document.getElementById('advLeaveOjtEnd');
+      if (ojtS) ojtS.value = '';
+      if (ojtE) ojtE.value = '';
+      setAdvanceLeaveDateMode(o.dateMode === 'OJT' ? 'OJT' : 'ONSITE');
+      updateAdvLeaveScopeFilterButtonsUi();
       updateAdvLeaveMakeupFilterButtonsUi();
 
       renderAdvanceLeaveParticipantPicker();
@@ -10660,44 +10944,129 @@
       updateAdvanceLeaveSummaryBar();
     }
 
+    function setAdvanceLeaveDateMode(mode) {
+      advLeaveState.dateMode = mode === 'OJT' ? 'OJT' : 'ONSITE';
+      const isOjt = advLeaveState.dateMode === 'OJT';
+      const onsiteBox = document.getElementById('advLeaveOnsitePickerBox');
+      const ojtBox = document.getElementById('advLeaveOjtPickerBox');
+      const btnOn = document.getElementById('advLeaveModeOnsiteBtn');
+      const btnOjt = document.getElementById('advLeaveModeOjtBtn');
+      if (onsiteBox) onsiteBox.classList.toggle('hidden', isOjt);
+      if (ojtBox) ojtBox.classList.toggle('hidden', !isOjt);
+      if (btnOn) btnOn.className = 'py-1.5 rounded-lg ' + (!isOjt ? 'bg-white text-violet-800 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      if (btnOjt) btnOjt.className = 'py-1.5 rounded-lg ' + (isOjt ? 'bg-white text-sky-800 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+      const ojtChk = document.getElementById('advLeaveIsOjtExempt');
+      if (ojtChk && isOjt) ojtChk.checked = true;
+      updateOjtDateRangePreview();
+      updateAdvanceLeaveSummaryBar();
+    }
+
+    function setAdvLeaveOjtPreset(startIso, endIso) {
+      const sEl = document.getElementById('advLeaveOjtStart');
+      const eEl = document.getElementById('advLeaveOjtEnd');
+      if (sEl) sEl.value = startIso;
+      if (eEl) eEl.value = endIso;
+      updateOjtDateRangePreview();
+    }
+
+    function updateOjtDateRangePreview() {
+      const sVal = (document.getElementById('advLeaveOjtStart') ? document.getElementById('advLeaveOjtStart').value : '').trim();
+      const eVal = (document.getElementById('advLeaveOjtEnd') ? document.getElementById('advLeaveOjtEnd').value : '').trim();
+      const skipWknd = Boolean(document.getElementById('advLeaveOjtSkipWeekend') && document.getElementById('advLeaveOjtSkipWeekend').checked);
+      const prevEl = document.getElementById('advLeaveOjtPreview');
+      const dates = [];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(sVal) && /^\d{4}-\d{2}-\d{2}$/.test(eVal) && sVal <= eVal) {
+        const cur = new Date(sVal + 'T00:00:00');
+        const end = new Date(eVal + 'T00:00:00');
+        let guard = 0;
+        while (cur <= end && guard < 120) {
+          guard++;
+          const dow = cur.getDay();
+          if (!skipWknd || (dow !== 0 && dow !== 6)) {
+            const y = cur.getFullYear();
+            const m = String(cur.getMonth() + 1).padStart(2, '0');
+            const d = String(cur.getDate()).padStart(2, '0');
+            dates.push('OJT-' + y + '-' + m + '-' + d);
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+      }
+      advLeaveState.ojtDates = dates;
+      if (prevEl) {
+        if (dates.length > 0) {
+          prevEl.innerHTML = '<b class="text-sky-900">จะสร้างวันลา OJT จำนวน ' + dates.length + ' วัน</b> (' +
+            escHtml(dates[0].replace('OJT-', '')) + ' ถึง ' + escHtml(dates[dates.length - 1].replace('OJT-', '')) +
+            (skipWknd ? ' • ข้ามเสาร์–อาทิตย์แล้ว' : '') + ')';
+        } else {
+          prevEl.textContent = 'เลือกวันเริ่มต้นและวันสิ้นสุดเพื่อดูรายการวันที่จะบันทึก';
+        }
+      }
+      if (advLeaveState.dateMode === 'OJT') {
+        const cnt = document.getElementById('advLeaveSessCount');
+        if (cnt) cnt.textContent = 'เลือกแล้ว ' + dates.length + ' วัน (OJT)';
+        updateAdvanceLeaveSummaryBar();
+      }
+    }
+
+    function setAdvLeaveScopeFilter(sf) {
+      advLeaveState.scopeFilter = String(sf || 'ALL').toUpperCase();
+      updateAdvLeaveScopeFilterButtonsUi();
+      renderAdvanceLeaveRecordsList();
+    }
+
+    function updateAdvLeaveScopeFilterButtonsUi() {
+      const sf = String(advLeaveState.scopeFilter || 'ALL').toUpperCase();
+      document.querySelectorAll('#advLeaveScopeFilterBtns .adv-sf-btn').forEach(function (btn) {
+        const active = String(btn.dataset.sf || '').toUpperCase() === sf;
+        btn.className = 'adv-sf-btn px-2.5 py-1 rounded-lg ' + (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
+      });
+    }
+
     function updateAdvanceLeaveSummaryBar() {
       const pCount = advLeaveState.selectedPids.size;
-      const sCount = advLeaveState.selectedSids.size;
+      const isOjtMode = advLeaveState.dateMode === 'OJT';
+      const sCount = isOjtMode ? (advLeaveState.ojtDates || []).length : advLeaveState.selectedSids.size;
       const total = pCount * sCount;
       const cType = document.getElementById('advLeaveCheckInType') ? document.getElementById('advLeaveCheckInType').value : 'FULL_DAY';
       const roundLabel = getCheckInTypeLabel(cType, false);
-      const isOjtChk = Boolean(document.getElementById('advLeaveIsOjtExempt') && document.getElementById('advLeaveIsOjtExempt').checked);
+      const isOjtChk = isOjtMode || Boolean(document.getElementById('advLeaveIsOjtExempt') && document.getElementById('advLeaveIsOjtExempt').checked);
       const bar = document.getElementById('advLeaveSummaryBar');
       const btn = document.getElementById('btnSubmitAdvanceLeave');
       if (bar) {
         if (total > 0) {
-          bar.className = 'p-3 rounded-xl bg-violet-50 border border-violet-200 text-xs text-violet-950 font-medium';
-          bar.innerHTML = 'จะบันทึกวันลาล่วงหน้า <b>' + pCount + ' คน × ' + sCount + ' วัน = ' + total + ' รายการ</b> ' +
+          bar.className = 'p-3 rounded-xl ' + (isOjtMode ? 'bg-sky-50 border border-sky-200 text-sky-950' : 'bg-violet-50 border border-violet-200 text-violet-950') + ' text-xs font-medium';
+          const hPerDay = (cType === 'MORNING' || cType === 'AFTERNOON') ? 3 : 6;
+          bar.innerHTML = 'จะบันทึกวันลา' + (isOjtMode ? 'ช่วง OJT ' : 'ล่วงหน้า ') + '<b>' + pCount + ' คน × ' + sCount + ' วัน = ' + total + ' รายการ</b> ' +
             '(ช่วง: <b>' + escHtml(roundLabel) + '</b>) • ' +
-            (isOjtChk ? '<b class="text-sky-800">ยกเว้นรายงานทดแทน (ช่วง OJT)</b>' : 'ตั้งสถานะรายงานทดแทนเป็น <b>ค้างส่ง (PENDING)</b> อัตโนมัติ (ยกเว้นวันที่เป็นช่วง OJT)');
+            (isOjtMode
+              ? '<b class="text-sky-800">หักชั่วโมง OJT วันละ ' + hPerDay + ' ชม. (รวม ' + (sCount * hPerDay) + ' ชม./คน) และยกเว้นรายงานทดแทนอัตโนมัติ</b>'
+              : (isOjtChk ? '<b class="text-sky-800">ยกเว้นรายงานทดแทน (ช่วง OJT)</b>' : 'ตั้งสถานะรายงานทดแทนเป็น <b>ค้างส่ง (PENDING)</b> อัตโนมัติ (ยกเว้นวันที่เป็นช่วง OJT)'));
         } else {
           bar.className = 'p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 font-medium';
-          bar.textContent = 'กรุณาเลือกผู้เข้าอบรมอย่างน้อย 1 คน และเลือกวันอบรมอย่างน้อย 1 วัน';
+          bar.textContent = isOjtMode
+            ? 'กรุณาเลือกผู้เข้าอบรมอย่างน้อย 1 คน และเลือกช่วงวันที่ลา OJT'
+            : 'กรุณาเลือกผู้เข้าอบรมอย่างน้อย 1 คน และเลือกวันอบรมอย่างน้อย 1 วัน';
         }
       }
       if (btn) {
         btn.disabled = total === 0;
-        btn.textContent = total > 0 ? ('บันทึกวันลาล่วงหน้า (' + total + ' รายการ)') : 'บันทึกวันลาล่วงหน้า';
+        btn.textContent = total > 0 ? ('บันทึกวันลา' + (isOjtMode ? 'ช่วง OJT ' : 'ล่วงหน้า ') + '(' + total + ' รายการ)') : 'บันทึกวันลาล่วงหน้า';
       }
     }
 
     async function submitAdvanceLeaveForm() {
       const pids = Array.from(advLeaveState.selectedPids);
-      const sids = Array.from(advLeaveState.selectedSids);
+      const isOjtMode = advLeaveState.dateMode === 'OJT';
+      const sids = isOjtMode ? (advLeaveState.ojtDates || []).slice() : Array.from(advLeaveState.selectedSids);
       if (pids.length === 0 || sids.length === 0) {
-        showToast('กรุณาเลือกผู้เข้าอบรมและวันอบรมก่อน', 'warn');
+        showToast(isOjtMode ? 'กรุณาเลือกผู้เข้าอบรมและช่วงวันที่ลา OJT ก่อน' : 'กรุณาเลือกผู้เข้าอบรมและวันอบรมก่อน', 'warn');
         return;
       }
       const checkInType = document.getElementById('advLeaveCheckInType') ? document.getElementById('advLeaveCheckInType').value : 'FULL_DAY';
       const leaveType = document.getElementById('advLeaveType') ? document.getElementById('advLeaveType').value : 'ลากิจ';
       const leaveDocRef = (document.getElementById('advLeaveDocRef') ? document.getElementById('advLeaveDocRef').value : '').trim();
       const note = (document.getElementById('advLeaveNote') ? document.getElementById('advLeaveNote').value : '').trim();
-      const isOjtExempt = Boolean(document.getElementById('advLeaveIsOjtExempt') && document.getElementById('advLeaveIsOjtExempt').checked);
+      const isOjtExempt = isOjtMode || Boolean(document.getElementById('advLeaveIsOjtExempt') && document.getElementById('advLeaveIsOjtExempt').checked);
 
       const btn = document.getElementById('btnSubmitAdvanceLeave');
       if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึกวันลา...'; }
@@ -10766,11 +11135,15 @@
       const q = (document.getElementById('advLeaveListSearch') ? document.getElementById('advLeaveListSearch').value : '').trim().toLowerCase();
       const sidFilter = document.getElementById('advLeaveListSessionFilter') ? document.getElementById('advLeaveListSessionFilter').value : '';
       const mf = String(advLeaveState.makeupFilter || 'ALL').toUpperCase();
+      const sf = String(advLeaveState.scopeFilter || 'ALL').toUpperCase();
 
       const partById = {};
       state.participants.forEach(function (p) { partById[p.ParticipantID] = p; });
 
       const filtered = allLeaves.filter(function (rec) {
+        const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
+        if (sf === 'OJT' && !isOjtCal) return false;
+        if (sf === 'ONSITE' && isOjtCal) return false;
         if (sidFilter && rec.SessionID !== sidFilter) return false;
         const mkSt = getNormalizedMakeupStatusUi(rec, sessById[rec.SessionID]);
         if (mf !== 'ALL' && mkSt !== mf) return false;
@@ -10797,9 +11170,15 @@
 
       box.innerHTML = filtered.map(function (rec) {
         const p = partById[rec.ParticipantID] || { FullName: rec.ParticipantID, Group: '-' };
-        const s = sessById[rec.SessionID] || { Date: '', Topic: rec.SessionID };
+        const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
+        const s = isOjtCal
+          ? { Date: String(rec.SessionID).replace(/^OJT-/, ''), Topic: 'ช่วงฝึกปฏิบัติงาน (OJT)' }
+          : (sessById[rec.SessionID] || { Date: '', Topic: rec.SessionID });
         const thaiD = formatThaiDateReadable(s.Date);
         const roundTxt = getCheckInTypeLabel(rec.CheckInType, true);
+        const ojtScopeBadge = isOjtCal
+          ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-[11px] font-bold">🏢 ลาช่วง OJT</span>'
+          : '';
         const mkSt = getNormalizedMakeupStatusUi(rec, s);
         const isSubmitted = mkSt === 'SUBMITTED';
         const isExempt = mkSt === 'EXEMPT';
@@ -10830,6 +11209,7 @@
                 (p.Department ? '<span class="text-xs text-slate-600 font-medium">• ' + escHtml(p.Department) + '</span>' : '') +
                 '<span class="font-mono text-[11px] text-slate-500">' + escHtml(rec.ParticipantID) + '</span>' +
                 '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">' + escHtml(roundTxt) + '</span>' +
+                ojtScopeBadge +
                 mkBadge +
                 docRefBadge +
               '</div>' +
@@ -10892,8 +11272,12 @@
       const q = (document.getElementById('advLeaveListSearch') ? document.getElementById('advLeaveListSearch').value : '').trim().toLowerCase();
       const sidFilter = document.getElementById('advLeaveListSessionFilter') ? document.getElementById('advLeaveListSessionFilter').value : '';
       const mf = String(advLeaveState.makeupFilter || 'ALL').toUpperCase();
+      const sf = String(advLeaveState.scopeFilter || 'ALL').toUpperCase();
 
       return allLeaves.filter(function (rec) {
+        const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
+        if (sf === 'OJT' && !isOjtCal) return false;
+        if (sf === 'ONSITE' && isOjtCal) return false;
         if (sidFilter && rec.SessionID !== sidFilter) return false;
         const mkSt = getNormalizedMakeupStatusUi(rec, sessById[rec.SessionID]);
         if (mf !== 'ALL' && mkSt !== mf) return false;
@@ -10913,10 +11297,14 @@
         return String(a.ParticipantID || '').localeCompare(String(b.ParticipantID || ''));
       }).map(function (rec) {
         const p = partById[rec.ParticipantID] || {};
-        const s = sessById[rec.SessionID] || {};
+        const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
+        const s = isOjtCal
+          ? { Date: String(rec.SessionID).replace(/^OJT-/, ''), Topic: 'ช่วงฝึกปฏิบัติงาน (OJT)' }
+          : (sessById[rec.SessionID] || {});
         const mkSt = getNormalizedMakeupStatusUi(rec, s);
         const mkLabel = mkSt === 'SUBMITTED' ? 'ส่งรายงานแล้ว' : (mkSt === 'EXEMPT' ? 'ยกเว้น (ช่วง OJT)' : 'ค้างส่งรายงาน');
         return {
+          scopeLabel: isOjtCal ? 'ช่วง OJT' : 'วันอบรม (Onsite)',
           participantId: rec.ParticipantID || '',
           fullName: p.FullName || rec.ParticipantID || '',
           nickname: p.Nickname || '',
@@ -10941,7 +11329,7 @@
         return;
       }
       const headers = [
-        'รหัสผู้เข้าอบรม', 'ชื่อ-สกุล', 'ชื่อเล่น', 'สังกัด',
+        'ประเภทช่วง', 'รหัสผู้เข้าอบรม', 'ชื่อ-สกุล', 'ชื่อเล่น', 'สังกัด',
         'รหัสวันอบรม', 'วันที่อบรม', 'หัวข้ออบรม', 'ช่วงเวลาที่ลา',
         'ประเภท/เหตุผลการลา', 'เลขที่หนังสือ/หลักฐานการลา',
         'สถานะรายงานทดแทน', 'หมายเหตุรายงานทดแทน', 'บันทึกโดย'
@@ -10953,7 +11341,7 @@
       const lines = [headers.map(escCsv).join(',')];
       rows.forEach(function (r) {
         lines.push([
-          r.participantId, r.fullName, r.nickname, r.department,
+          r.scopeLabel, r.participantId, r.fullName, r.nickname, r.department,
           r.sessionId, r.date, r.topic, r.checkInType,
           r.note, r.leaveDocRef, r.makeupStatus, r.makeupNote, r.recordedBy
         ].map(escCsv).join(','));
@@ -13204,6 +13592,60 @@
       document.getElementById('tpStatLate').textContent = (att.lateDays || 0) + ' วัน';
       document.getElementById('tpStatLeave').textContent = (att.leaveDays || 0) + ' วัน';
 
+      // อัปเดตการ์ดรวมทั้งโครงการ 648 ชม. (Onsite 240 + e-Learning 48 + OJT 360)
+      const p648 = data.projectHoursSummary || null;
+      if (p648) {
+        const totEl = document.getElementById('tpTotal648Value');
+        const pctEl = document.getElementById('tpTotal648PctBadge');
+        const barEl = document.getElementById('tpTotal648Bar');
+        const onEl = document.getElementById('tpP648Onsite');
+        const elEl = document.getElementById('tpP648ELearning');
+        const elSub = document.getElementById('tpP648ELearningSub');
+        const ojtEl = document.getElementById('tpP648Ojt');
+        const ojtSub = document.getElementById('tpP648OjtSub');
+        const trackEl = document.getElementById('tpOjtTrackNote');
+        if (totEl) totEl.textContent = p648.total.earned + ' / ' + p648.total.target + ' ชม.';
+        if (pctEl) pctEl.textContent = p648.total.percent + '% (เกณฑ์ 80%)';
+        if (barEl) barEl.style.width = Math.min(100, Number(p648.total.percent || 0)) + '%';
+        if (onEl) onEl.textContent = p648.onsite.earned + ' / ' + p648.onsite.target;
+        if (elEl) elEl.textContent = p648.elearning.earned + ' / 48';
+        if (elSub) elSub.textContent = p648.elearning.verifiedStatus === 'VERIFIED' ? '✅ เจ้าหน้าที่รับรองแล้ว' : 'เกณฑ์ ≥ 38.4 ชม.';
+        if (ojtEl) ojtEl.textContent = p648.ojt.earned + ' / 360';
+        if (ojtSub) ojtSub.textContent = p648.ojt.leaveHours > 0 ? ('หักลา OJT ' + p648.ojt.leaveHours + ' ชม.') : 'เกณฑ์ ≥ 288 ชม.';
+        if (trackEl) trackEl.textContent = '🏢 ' + (p648.ojt.trackLabel || 'ช่วง OJT 360 ชม.');
+        const elBtnBadge = document.getElementById('tpELearningBtnBadge');
+        if (elBtnBadge) elBtnBadge.textContent = p648.elearning.earned + '/48 ชม.';
+      }
+
+      // แสดงประวัติการลาช่วง OJT แยกส่วนชัดเจน
+      const ojtLeaves = data.ojtLeaveRecords || [];
+      const ojtBlock = document.getElementById('tpOjtLeavesBlock');
+      const ojtList = document.getElementById('tpOjtLeavesList');
+      const ojtBadge = document.getElementById('tpOjtLeaveCountBadge');
+      if (ojtBlock && ojtList) {
+        if (ojtLeaves.length > 0) {
+          ojtBlock.classList.remove('hidden');
+          if (ojtBadge) ojtBadge.textContent = ojtLeaves.length + ' รายการ';
+          ojtList.innerHTML = ojtLeaves.map(function (o) {
+            const dt = formatThaiShortDate(o.Date) || o.Date;
+            return '<div class="p-2.5 rounded-xl bg-white border border-sky-200 text-xs space-y-0.5">' +
+              '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                '<span class="font-bold text-sky-950">📅 ' + escHtml(dt) + ' (' + escHtml(getCheckInTypeLabel(o.CheckInType, true)) + ')</span>' +
+                '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">🏢 ลาช่วง OJT • หัก ' + escHtml(o.HoursDeducted) + ' ชม.</span>' +
+              '</div>' +
+              '<div class="text-[11px] text-slate-600">' + escHtml(o.Note || 'ลาช่วง OJT') + '</div>' +
+              (o.LeaveDocRef ? '<div class="text-[11px] text-indigo-800 font-semibold">📄 เลขที่หนังสือ: ' + escHtml(o.LeaveDocRef) + '</div>' : '') +
+            '</div>';
+          }).join('');
+        } else {
+          ojtBlock.classList.add('hidden');
+          ojtList.innerHTML = '';
+        }
+      }
+
+      // อัปเดตเช็กลิสต์ e-Learning 19 วิชา
+      renderTraineeELearningChecklist(data.elearningProgress || null);
+
       const listEl = document.getElementById('tpAttendanceList');
       const recs = att.records || [];
       if (recs.length === 0) {
@@ -13302,19 +13744,242 @@
       const isAtt = sec === 'attendance';
       const isGrp = sec === 'group';
       const isTrv = sec === 'travel';
+      const isEl = sec === 'elearning';
       const attPanel = document.getElementById('tpSectionAttendance');
       const grpPanel = document.getElementById('tpSectionGroup');
       const trvPanel = document.getElementById('tpSectionTravelGuide');
+      const elPanel = document.getElementById('tpSectionELearning');
       const btnAtt = document.getElementById('btnTpSectionAttendance');
       const btnGrp = document.getElementById('btnTpSectionGroup');
       const btnTrv = document.getElementById('btnTpSectionTravel');
+      const btnEl = document.getElementById('btnTpSectionELearning');
       if (attPanel) attPanel.classList.toggle('hidden', !isAtt);
       if (grpPanel) grpPanel.classList.toggle('hidden', !isGrp);
       if (trvPanel) trvPanel.classList.toggle('hidden', !isTrv);
+      if (elPanel) elPanel.classList.toggle('hidden', !isEl);
       if (btnAtt) btnAtt.className = 'min-h-[68px] p-3.5 rounded-2xl shadow-md flex flex-col justify-between text-left transition border-2 ' + (isAtt ? 'bg-white text-blue-950 border-blue-500' : 'bg-white/95 text-slate-800 border-transparent');
       if (btnGrp) btnGrp.className = 'min-h-[68px] p-3.5 rounded-2xl shadow-md flex flex-col justify-between text-left transition border-2 ' + (isGrp ? 'bg-white text-blue-950 border-blue-500' : 'bg-white/95 text-slate-800 border-transparent');
       if (btnTrv) btnTrv.className = 'w-full min-h-[60px] p-3.5 rounded-2xl shadow-md flex items-center justify-between gap-3 text-left transition border-2 ' + (isTrv ? 'bg-white text-blue-950 border-amber-500' : 'bg-white/95 text-slate-800 border-transparent');
+      if (btnEl) btnEl.className = 'w-full min-h-[60px] p-3.5 rounded-2xl shadow-md flex items-center justify-between gap-3 text-left transition border-2 ' + (isEl ? 'bg-white text-blue-950 border-indigo-500' : 'bg-white/95 text-slate-800 border-transparent');
       if (isTrv) loadTravelClaimGuide();
+      if (isEl) renderTraineeELearningChecklist((state.traineeSummary && state.traineeSummary.elearningProgress) || null);
+    }
+
+    // ==================== e-Learning 19 วิชา (48 ชม.) + เลื่อน/สลับวันอบรม (v25) ====================
+    const ELEARNING_COURSES_2570_UI = [
+      { id: 'EL01', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'วินัยและจรรยาข้าราชการ (KD06)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 2, url: 'https://learningportal.ocsc.go.th/learningportal' },
+      { id: 'EL02', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'จริยธรรมวิชาชีพการตรวจเงินแผ่นดิน', platform: 'e-Learning LMS สตง.', hours: 1.5, url: 'https://lms.audit.go.th/', deadline: 'จบภายใน 17 ม.ค. 70' },
+      { id: 'EL03', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'เป้าหมายการพัฒนาอย่างยั่งยืน SDGs', platform: 'Thai Mooc', hours: 3, url: 'https://thaimooc.ac.th/courses/OR00486' },
+      { id: 'EL04', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'ยุทธศาสตร์ชาติ 20 ปี และแผนแม่บท', platform: 'e-Learning LMS สตง.', hours: 1, url: 'https://lms.audit.go.th/' },
+      { id: 'EL05', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'แผนพัฒนาเศรษฐกิจและสังคมแห่งชาติ', platform: 'e-Learning LMS สตง.', hours: 1, url: 'https://lms.audit.go.th/' },
+      { id: 'EL06', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'พ.ร.บ. ข้อมูลข่าวสารของราชการ พ.ศ. 2540 (KD10)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 3, url: 'https://learningportal.ocsc.go.th/learningportal' },
+      { id: 'EL07', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (KD53)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 2, url: 'https://learningportal.ocsc.go.th/learningportal' },
+      { id: 'EL08', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'พ.ร.บ. ความผิดทางละเมิดของเจ้าหน้าที่ พ.ศ. 2539', platform: 'e-Learning LMS สตง.', hours: 3, url: 'https://lms.audit.go.th/' },
+      { id: 'EL09', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'ความมั่นคงปลอดภัยบนอินเทอร์เน็ตฯ (พ.ร.บ. คอมพิวเตอร์) (DS03)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 4, url: 'https://learningportal.ocsc.go.th/learningportal' },
+      { id: 'EL10', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'การคิดวิเคราะห์ (Analytical Skill) (SL07)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 1, url: 'https://learningportal.ocsc.go.th/learningportal' },
+      { id: 'EL11', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'สิทธิเสรีภาพและสิทธิมนุษยชน สำหรับหน่วยงานระดับกรม', platform: 'e-Learning กคส.', hours: 3, url: 'https://learningportal.rlpd.go.th' },
+      { id: 'EL12', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'การบริหารทรัพยากรบุคคลของสำนักงานการตรวจเงินแผ่นดิน', platform: 'e-Learning LMS สตง.', hours: 3, url: 'https://lms.audit.go.th/' },
+      { id: 'EL13', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'การเขียนหนังสือราชการ (KD04)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 4, url: 'https://learningportal.ocsc.go.th/learningportal' },
+      { id: 'EL14', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'ศิลปะในการเขียนและแก้ร่างหนังสือติดต่อราชการ (KD29)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 3, url: 'https://learningportal.ocsc.go.th/learningportal' },
+      { id: 'EL15', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'Data Intelligence for SAI (การใช้ข้อมูลอัจฉริยะเพื่อการตรวจเงินแผ่นดิน)', platform: 'e-Learning LMS สตง.', hours: 3, url: 'https://lms.audit.go.th/' },
+      { id: 'EL16', part: 'หลักสูตรที่ 2 (10.5 ชม.)', title: 'แนวปฏิบัติกระบวนการทางดิจิทัลภาครัฐ (พ.ร.บ. ปฏิบัติราชการทางอิเล็กทรอนิกส์ พ.ศ. 2565)', platform: 'e-Learning TDGA', hours: 1.5, url: 'https://tdga.dga.or.th/knowledge/e-learning?page=1&page_size=24' },
+      { id: 'EL17', part: 'หลักสูตรที่ 2 (10.5 ชม.)', title: 'ความรู้เกี่ยวกับการควบคุมภายใน', platform: 'e-Learning LMS สตง.', hours: 3, url: 'https://lms.audit.go.th/' },
+      { id: 'EL18', part: 'หลักสูตรที่ 2 (10.5 ชม.)', title: 'กฎหมายที่เกี่ยวข้องกับงบประมาณ การเงิน และการคลัง', platform: 'e-Learning LMS สตง.', hours: 3, url: 'https://lms.audit.go.th/' },
+      { id: 'EL19', part: 'หลักสูตรที่ 2 (10.5 ชม.)', title: 'AI-Driven Audit for SAI (การขับเคลื่อนงานตรวจสอบด้วยปัญญาประดิษฐ์)', platform: 'e-Learning LMS สตง.', hours: 3, url: 'https://lms.audit.go.th/' }
+    ];
+
+    let traineeELearningCheckedSet = new Set();
+
+    function renderTraineeELearningChecklist(progressObj) {
+      if (progressObj && Array.isArray(progressObj.CompletedIds)) {
+        traineeELearningCheckedSet = new Set(progressObj.CompletedIds);
+      }
+      const box = document.getElementById('tpELearningChecklist');
+      if (!box) return;
+      const vBadge = document.getElementById('tpELearningVerifyBadge');
+      const isVerified = Boolean(progressObj && progressObj.VerifiedStatus === 'VERIFIED');
+      if (vBadge) {
+        if (isVerified) {
+          vBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold';
+          vBadge.textContent = '✅ เจ้าหน้าที่รับรองแล้ว' + (progressObj.VerifiedBy ? ' (' + progressObj.VerifiedBy + ')' : '');
+        } else {
+          vBadge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold';
+          vBadge.textContent = '⏳ รอเจ้าหน้าที่รับรอง';
+        }
+      }
+      let curPart = '';
+      box.innerHTML = ELEARNING_COURSES_2570_UI.map(function (c, idx) {
+        const header = c.part !== curPart
+          ? '<div class="pt-2 pb-1 text-xs font-extrabold text-indigo-950 border-b border-indigo-100">' + escHtml(c.part) + '</div>'
+          : '';
+        curPart = c.part;
+        const checked = traineeELearningCheckedSet.has(c.id);
+        return header +
+          '<label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ' + (checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50/70 border-slate-200 hover:bg-indigo-50/40') + '">' +
+            '<input type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-600 shrink-0" data-cid="' + escHtml(c.id) + '"' + (checked ? ' checked' : '') + ' onchange="toggleTraineeELearningCourse(this.dataset.cid, this.checked)" />' +
+            '<div class="min-w-0 flex-1 space-y-0.5">' +
+              '<div class="font-semibold text-slate-900 leading-snug">' + (idx + 1) + '. ' + escHtml(c.title) +
+                (c.deadline ? ' <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">' + escHtml(c.deadline) + '</span>' : '') +
+              '</div>' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">' +
+                '<span>' + escHtml(c.platform) + ' • <b>' + escHtml(c.hours) + ' ชม.</b></span>' +
+                '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();" class="text-indigo-700 hover:underline font-semibold">เข้าเรียน ↗</a>' +
+              '</div>' +
+            '</div>' +
+          '</label>';
+      }).join('');
+      updateTraineeELearningProgressUi();
+    }
+
+    function toggleTraineeELearningCourse(cid, isChecked) {
+      if (isChecked) traineeELearningCheckedSet.add(cid);
+      else traineeELearningCheckedSet.delete(cid);
+      updateTraineeELearningProgressUi();
+    }
+
+    function updateTraineeELearningProgressUi() {
+      let hrs = 0;
+      ELEARNING_COURSES_2570_UI.forEach(function (c) {
+        if (traineeELearningCheckedSet.has(c.id)) hrs += c.hours;
+      });
+      hrs = Math.round(hrs * 10) / 10;
+      const pct = Math.min(100, Math.round((hrs / 48) * 1000) / 10);
+      const txtEl = document.getElementById('tpELearningProgressText');
+      const barEl = document.getElementById('tpELearningProgressBar');
+      const btnBadge = document.getElementById('tpELearningBtnBadge');
+      if (txtEl) txtEl.textContent = hrs + ' / 48 ชม. (' + traineeELearningCheckedSet.size + '/19 วิชา • ' + pct + '%)';
+      if (barEl) barEl.style.width = pct + '%';
+      if (btnBadge) btnBadge.textContent = hrs + '/48 ชม.';
+    }
+
+    async function saveTraineeELearningFromUi() {
+      if (!state.traineeToken) return;
+      const btn = document.getElementById('btnSaveTraineeELearning');
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
+      try {
+        const res = await callGasWithRetry('saveTraineeELearningProgress', {
+          traineeToken: state.traineeToken,
+          completedIds: Array.from(traineeELearningCheckedSet)
+        }, { maxRetries: 2 });
+        if (res && res.ok) {
+          showToast('บันทึกความคืบหน้า e-Learning แล้ว (' + res.selfHours + ' / 48 ชม.)', 'success');
+          await loadTraineePortalSummary(false);
+        } else {
+          showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกความคืบหน้า'; }
+      }
+    }
+
+    async function toggleVerifyELearningFromSummary(pid, nextStatus) {
+      const label = nextStatus === 'VERIFIED' ? 'รับรองผล e-Learning ครบ 48 ชม.' : 'ยกเลิกสถานะรับรอง e-Learning';
+      if (!confirm('ยืนยัน' + label + ' สำหรับรหัส ' + pid + ' ใช่หรือไม่?')) return;
+      try {
+        const res = await callGas('verifyELearningProgress', authPayload({
+          participantId: pid,
+          verifiedStatus: nextStatus,
+          verifiedHours: nextStatus === 'VERIFIED' ? 48 : 0
+        }));
+        if (res && res.ok && res.record) {
+          const idx = (state.elearningProgress || []).findIndex(function (e) { return e.ParticipantID === pid; });
+          if (idx >= 0) state.elearningProgress[idx] = res.record;
+          else state.elearningProgress.push(res.record);
+          showToast('อัปเดตสถานะ e-Learning เรียบร้อยแล้ว', 'success');
+          renderSummaryTable();
+        } else {
+          showToast((res && res.error) || 'อัปเดตไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function openRescheduleSessionModal(sid) {
+      const s = state.sessions.find(function (x) { return x.SessionID === sid; });
+      if (!s) return;
+      document.getElementById('rescheduleSessId').value = s.SessionID;
+      document.getElementById('rescheduleSessInfo').innerHTML =
+        '<b>' + escHtml(s.SessionID) + '</b> — ' + escHtml(s.Topic) + '<br/>วันที่เดิม: <b>' + escHtml(formatThaiDateReadable(s.Date) || s.Date) + '</b> (' + escHtml(s.Period || 'เต็มวัน') + ')';
+      document.getElementById('rescheduleNewDate').value = s.Date || '';
+      document.getElementById('rescheduleNewPeriod').value = s.Period || '';
+      document.getElementById('rescheduleNewLocation').value = s.Location || '';
+      document.getElementById('rescheduleReason').value = '';
+      document.getElementById('modalRescheduleSession').classList.remove('hidden');
+      updateBodyScrollLock();
+    }
+
+    async function submitRescheduleSession() {
+      const sid = document.getElementById('rescheduleSessId').value;
+      const newDate = document.getElementById('rescheduleNewDate').value;
+      const newPeriod = document.getElementById('rescheduleNewPeriod').value.trim();
+      const newLocation = document.getElementById('rescheduleNewLocation').value.trim();
+      const reason = document.getElementById('rescheduleReason').value.trim();
+      if (!newDate) { showToast('กรุณาเลือกวันที่ใหม่', 'warn'); return; }
+      const btn = document.getElementById('btnConfirmReschedule');
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
+      try {
+        const res = await callGas('rescheduleSession', authPayload({
+          sessionId: sid, newDate: newDate, newPeriod: newPeriod, newLocation: newLocation, reason: reason
+        }));
+        if (res && res.ok) {
+          showToast('เลื่อนวันอบรม ' + sid + ' เรียบร้อยแล้ว', 'success');
+          closeModal('modalRescheduleSession');
+          await loadAdminDashboard();
+        } else {
+          showToast((res && res.error) || 'เลื่อนวันอบรมไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'ยืนยันเลื่อนวัน'; }
+      }
+    }
+
+    function openSwapSessionsModal() {
+      const opts = state.sessions.map(function (s) {
+        return '<option value="' + escHtml(s.SessionID) + '">' + escHtml(s.SessionID + ' • ' + (formatThaiDateReadable(s.Date) || s.Date) + ' — ' + s.Topic) + '</option>';
+      }).join('');
+      const selA = document.getElementById('swapSessA');
+      const selB = document.getElementById('swapSessB');
+      if (selA) selA.innerHTML = opts;
+      if (selB) {
+        selB.innerHTML = opts;
+        if (state.sessions.length > 1) selB.selectedIndex = 1;
+      }
+      document.getElementById('swapSessReason').value = '';
+      document.getElementById('modalSwapSessions').classList.remove('hidden');
+      updateBodyScrollLock();
+    }
+
+    async function submitSwapSessions() {
+      const sidA = document.getElementById('swapSessA').value;
+      const sidB = document.getElementById('swapSessB').value;
+      const reason = document.getElementById('swapSessReason').value.trim();
+      if (!sidA || !sidB || sidA === sidB) {
+        showToast('กรุณาเลือกวันอบรม 2 รอบที่แตกต่างกัน', 'warn');
+        return;
+      }
+      const btn = document.getElementById('btnConfirmSwapSessions');
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังสลับวัน...'; }
+      try {
+        const res = await callGas('swapSessions', authPayload({
+          sessionIdA: sidA, sessionIdB: sidB, reason: reason
+        }));
+        if (res && res.ok) {
+          showToast('สลับวันอบรม ' + sidA + ' ↔ ' + sidB + ' เรียบร้อยแล้ว', 'success');
+          closeModal('modalSwapSessions');
+          await loadAdminDashboard();
+        } else {
+          showToast((res && res.error) || 'สลับวันอบรมไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'ยืนยันสลับวัน'; }
+      }
     }
 
     // ==================== SAO Officials Search (ADMIN ONLY — v21) ====================
