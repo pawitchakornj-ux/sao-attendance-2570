@@ -231,18 +231,18 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs (8 แท็บ — v20 ปรับภาษาให้เข้าใจง่าย) -->
-      <nav class="bg-white border-b border-slate-200 text-slate-700 overflow-x-auto">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 whitespace-nowrap">
-          <button class="tab-btn active px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition" data-tab="scan" onclick="openAdminTab('scan')">1. จุดสแกนเช็คชื่อ</button>
-          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย QR เช็คชื่อ</button>
-          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="enroll" onclick="openAdminTab('enroll')">3. ลงทะเบียนใบหน้า (<span id="tabFaceProgress">0/0</span>)</button>
-          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="participants" onclick="openAdminTab('participants')">4. รายชื่อผู้เข้าอบรม (<span id="tabPartCount">0</span>)</button>
-          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="sessions" onclick="openAdminTab('sessions')">5. ตารางวันอบรม (<span id="tabSessCount">0</span>)</button>
-          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="summary" onclick="openAdminTab('summary')">6. สรุปชั่วโมง &amp; วุฒิบัตร</button>
-          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="settings" onclick="openAdminTab('settings')">7. ตั้งค่า &amp; สำรองข้อมูล</button>
-          <button class="tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="groups" onclick="openAdminTab('groups')">8. กลุ่ม &amp; เวรภารกิจ (<span id="tabGroupCount">0</span>)</button>
-          <button id="tabBtnOfficials" class="tab-btn hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition hover:bg-slate-100" data-tab="officials" onclick="openAdminTab('officials')">9. ค้นหาข้าราชการ สตง. <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
+      <!-- Navigation Tabs (9 แท็บ — ปรับให้ตัดขึ้นบรรทัดใหม่ได้และชื่อกระชับไม่ล้นจอ) -->
+      <nav class="bg-white border-b border-slate-200 text-slate-700">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center gap-1.5">
+          <button class="tab-btn active px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition" data-tab="scan" onclick="openAdminTab('scan')">1. เช็คชื่อ</button>
+          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย QR</button>
+          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="enroll" onclick="openAdminTab('enroll')">3. ลงทะเบียนใบหน้า (<span id="tabFaceProgress">0/0</span>)</button>
+          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="participants" onclick="openAdminTab('participants')">4. รายชื่อผู้เข้าอบรม (<span id="tabPartCount">0</span>)</button>
+          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="sessions" onclick="openAdminTab('sessions')">5. ตารางอบรม (<span id="tabSessCount">0</span>)</button>
+          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="summary" onclick="openAdminTab('summary')">6. สรุปชั่วโมง &amp; วุฒิบัตร</button>
+          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="settings" onclick="openAdminTab('settings')">7. ตั้งค่า &amp; สำรองข้อมูล</button>
+          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="groups" onclick="openAdminTab('groups')">8. กลุ่ม &amp; เวรภารกิจ (<span id="tabGroupCount">0</span>)</button>
+          <button id="tabBtnOfficials" class="tab-btn hidden px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="officials" onclick="openAdminTab('officials')">9. ข้าราชการ สตง. <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
         </div>
       </nav>
     </header>
@@ -1821,7 +1821,7 @@
                 <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">เฉพาะผู้ดูแลระบบ (ADMIN)</span>
                 <span id="officialsAsOfBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium">ข้อมูล ณ 11 พ.ย. 2569</span>
               </div>
-              <p class="text-xs text-slate-500 mt-1">ค้นหาจากชื่อ-นามสกุล, เลขประจำตัว, เลขที่ตำแหน่ง, ตำแหน่ง, ระดับ หรือสำนัก/กอง (ดึงข้อมูลตรงจาก Google Sheets แบบ PDPA-safe)</p>
+              <p class="text-xs text-slate-500 mt-1">ค้นหาจากชื่อ-นามสกุล, เลขประจำตัว, เลขที่ตำแหน่ง, ตำแหน่ง, ระดับ หรือสำนัก/กอง (ข้อมูลเฉพาะผู้ดูแลระบบ)</p>
             </div>
             <div id="officialsCountBadge" class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold whitespace-nowrap">
               ยังไม่ได้โหลดข้อมูล
@@ -2009,7 +2009,7 @@
             <span>ข้าพเจ้ายินยอมให้ระบบจัดเก็บข้อมูลใบหน้าเพื่อใช้เช็คชื่ออบรมในโครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570</span>
           </label>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="goEnrollStep(1)" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">← ย้อนกลับ</button>
+            <button id="btnEnrollStep2Back" type="button" onclick="onEnrollStep2Back()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">← ย้อนกลับ</button>
             <button type="button" onclick="proceedEnrollStep3()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">ถัดไป: เก็บใบหน้า →</button>
           </div>
         </div>
@@ -2449,6 +2449,7 @@
                 <a id="tpTravelPdfOpenTab" href="https://drive.google.com/file/d/1BYw6Rizx3tf_ulqvRpj1PSVZsFbMvmB7/view" target="_blank" rel="noopener"
                    class="text-[11px] font-semibold text-blue-700 hover:underline">เปิดเต็มจอ ↗</a>
               </div>
+              <p class="text-[11px] text-slate-500">หากภาพไม่ขึ้น กด 'เปิดเต็มจอ ↗' หรือ 'ดาวน์โหลด (PDF)' ด้านบนได้เลย</p>
               <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                 <iframe id="tpTravelPdfFrame" title="คู่มือการเบิกค่ายานพาหนะเดินทาง" class="w-full h-[460px] sm:h-[540px] border-0" loading="lazy" allow="autoplay"></iframe>
               </div>
@@ -12766,6 +12767,14 @@
         switchPublicView('trainee');
       } else {
         switchPublicView('admin');
+      }
+    }
+
+    function onEnrollStep2Back() {
+      if (state.returnToTraineePortal) {
+        goBackFromPublicSubPage();
+      } else {
+        goEnrollStep(1);
       }
     }
 
