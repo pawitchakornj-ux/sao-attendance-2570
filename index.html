@@ -243,6 +243,7 @@
           <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="settings" onclick="openAdminTab('settings')">7. ตั้งค่า &amp; สำรองข้อมูล</button>
           <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="groups" onclick="openAdminTab('groups')">8. กลุ่ม &amp; เวรภารกิจ (<span id="tabGroupCount">0</span>)</button>
           <button id="tabBtnOfficials" class="tab-btn hidden px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="officials" onclick="openAdminTab('officials')">9. ข้าราชการ สตง. <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
+          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="gamification" onclick="openAdminTab('gamification')">10. 🏆 คะแนน &amp; ผลสอบ</button>
         </div>
       </nav>
     </header>
@@ -1621,6 +1622,44 @@
               </div>
             </div>
 
+            <!-- หมวด 5.5: ระบบคะแนนสะสม เกม & ประกาศผลสอบ (v28) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-base shrink-0">🏆</span>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">5.5 ระบบคะแนนสะสม เกม &amp; ประกาศผลสอบ</h3>
+                  <p class="text-xs text-slate-500">เปิด-ปิดกระดานจัดอันดับ (แยกมีส่วนร่วม vs เรียนดี) และเกณฑ์คะแนนอัตโนมัติ</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3 text-sm">
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <span class="font-semibold text-slate-800">เปิดใช้งานระบบคะแนนสะสม &amp; Leaderboard (เมนู 7 ผู้เข้าอบรม)</span>
+                  <input id="cfgGamificationEnabled" type="checkbox" checked class="w-5 h-5 accent-amber-600 shrink-0" />
+                </label>
+                <label class="flex items-center justify-between gap-3 pt-2 border-t border-amber-200/70 cursor-pointer">
+                  <div>
+                    <div class="font-semibold text-slate-800">ประกาศผลคะแนนสอบให้ผู้เข้าอบรมเห็น (คะแนนจริง + อันดับเรียนดี)</div>
+                    <div class="text-xs text-slate-500">ปิดไว้ก่อนระหว่างตรวจข้อสอบได้ เมื่อพร้อมค่อยเปิดให้ทุกคนดูผลสอบจริง</div>
+                  </div>
+                  <input id="cfgShowExamScores" type="checkbox" checked class="w-5 h-5 accent-emerald-600 shrink-0" />
+                </label>
+                <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-amber-200/70">
+                  <div>
+                    <label for="cfgPointsOnTime" class="block text-xs font-semibold text-slate-700 mb-1">ตรงเวลา (+คะแนน)</label>
+                    <input id="cfgPointsOnTime" type="number" min="0" max="100" value="10" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-sm text-center font-mono" />
+                  </div>
+                  <div>
+                    <label for="cfgPointsFunMode" class="block text-xs font-semibold text-slate-700 mb-1">Fun Mode (+คะแนน)</label>
+                    <input id="cfgPointsFunMode" type="number" min="0" max="100" value="5" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-sm text-center font-mono" />
+                  </div>
+                  <div>
+                    <label for="cfgLeaderboardTopN" class="block text-xs font-semibold text-slate-700 mb-1">โชว์ Top กี่อันดับ</label>
+                    <input id="cfgLeaderboardTopN" type="number" min="3" max="30" value="10" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-sm text-center font-mono" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- หมวด 6: บัญชีเจ้าหน้าที่ -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
@@ -1990,6 +2029,168 @@
               <button id="btnOfficialsNext" type="button" onclick="loadSaoOfficials((state.officialsPage || 1) + 1)" disabled
                       class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-semibold">ถัดไป →</button>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TAB 10: ระบบคะแนนสะสม, เกมตอบคำถามไว & คะแนนสอบ (v28) ===== -->
+      <div id="tab-gamification" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">🏆 ระบบคะแนนสะสม, เกมตอบไว &amp; คะแนนสอบ (แยก 2 รางวัล: ส่วนตัว + กลุ่ม)</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">คะแนนตรงเวลา/Fun Mode/e-Learning คำนวณให้อัตโนมัติ • แยกตารางรางวัลมีส่วนร่วม กับ รางวัลเรียนดีชัดเจน</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="loadGamificationAdmin(true)" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold">🔄 รีเฟรชข้อมูล</button>
+              <button type="button" onclick="exportGamificationExecCsv()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">📥 Export CSV เสนอผู้บริหาร</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+            <button id="btnGamiSubAward" type="button" onclick="switchGamiSubTab('award')" class="px-3.5 py-2 rounded-xl bg-blue-900 text-white text-xs sm:text-sm font-bold">1. ⚡ ให้คะแนนไว (คน/กลุ่ม)</button>
+            <button id="btnGamiSubExam" type="button" onclick="switchGamiSubTab('exam')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">2. 📝 นำเข้าคะแนนสอบ</button>
+            <button id="btnGamiSubQuiz" type="button" onclick="switchGamiSubTab('quiz')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">3. 🎯 เกมตอบคำถามไว (Quiz)</button>
+            <button id="btnGamiSubRank" type="button" onclick="switchGamiSubTab('rank')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">4. 🏆 ตารางจัดอันดับ (4 รางวัล)</button>
+          </div>
+        </div>
+
+        <!-- Sub 1: ให้คะแนนไว -->
+        <div id="gamiSubAward" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3.5">
+            <h3 class="font-bold text-slate-900 text-base">⚡ บันทึกคะแนนการมีส่วนร่วม / โบนัสกลุ่ม</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnAwardModePerson" type="button" onclick="setAwardTargetMode('PERSON')" class="py-2 rounded-xl bg-blue-900 text-white text-sm font-bold">👤 รายบุคคล</button>
+              <button id="btnAwardModeGroup" type="button" onclick="setAwardTargetMode('GROUP')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">👥 ยกทั้งกลุ่ม</button>
+            </div>
+            <div id="awardPersonSelectWrap" class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">เลือกผู้เข้าอบรม (พิมพ์ค้นหาชื่อ/รหัส)</label>
+              <input id="awardPersonSearch" type="text" oninput="filterAwardPersonSelect()" placeholder="พิมพ์ชื่อ หรือรหัส 5 หลัก..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <select id="awardPersonSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+            </div>
+            <div id="awardGroupSelectWrap" class="hidden space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">เลือกกลุ่มหลัก (แจกคะแนนให้สมาชิกทุกคนในกลุ่ม)</label>
+              <select id="awardGroupSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">จำนวนคะแนน (กดปุ่มลัดหรือพิมพ์เอง)</label>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="document.getElementById('awardPointsInput').value='5'" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">+5</button>
+                <button type="button" onclick="document.getElementById('awardPointsInput').value='10'" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">+10</button>
+                <button type="button" onclick="document.getElementById('awardPointsInput').value='20'" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">+20</button>
+                <button type="button" onclick="document.getElementById('awardPointsInput').value='30'" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold">+30</button>
+                <button type="button" onclick="document.getElementById('awardPointsInput').value='-5'" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">-5</button>
+              </div>
+              <input id="awardPointsInput" type="number" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">เหตุผล / กิจกรรม</label>
+              <input id="awardNoteInput" type="text" placeholder="เช่น ยกมือตอบคำถามดี, ชนะกิจกรรมระดมสมอง..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button id="btnSubmitAwardPoints" type="button" onclick="submitAwardPointsFromUi()" class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow-sm">✨ บันทึกคะแนนทันที</button>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">📜 ประวัติการให้คะแนนล่าสุด</h3>
+            <div id="gamiRecentLogsBox" class="space-y-2 max-h-[420px] overflow-y-auto text-xs">
+              <div class="p-4 text-center text-slate-400">กำลังโหลดข้อมูล...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub 2: คะแนนสอบ -->
+        <div id="gamiSubExam" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3.5">
+            <h3 class="font-bold text-slate-900 text-base">📝 บันทึก / นำเข้าคะแนนสอบ (วางจาก Excel ได้)</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสการสอบ (ExamCode)</label>
+                <input id="examCodeInput" type="text" placeholder="เช่น POST-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อการสอบ</label>
+                <input id="examTitleInput" type="text" placeholder="เช่น สอบประมวลความรู้" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">คะแนนเต็ม</label>
+                <input id="examMaxInput" type="number" value="100" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">เกณฑ์ผ่าน</label>
+                <input id="examPassInput" type="number" value="60" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">วางข้อมูลคะแนน (บรรทัดละ 1 คน: รหัสผู้เข้าอบรม เว้นวรรค/Tab/คอมมา คะแนน)</label>
+              <textarea id="examPasteInput" rows="7" placeholder="ตัวอย่าง (ก๊อปจาก Excel 2 คอลัมน์มาวางได้เลย):&#10;69001	85&#10;69002	92.5&#10;69003, 78" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono"></textarea>
+            </div>
+            <button id="btnImportExamScores" type="button" onclick="submitImportExamScoresFromUi()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">📥 บันทึก / อัปเดตคะแนนสอบ</button>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-900 text-base">📋 รายการคะแนนสอบที่บันทึกแล้ว</h3>
+              <span id="gamiExamCountBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0 รายการ</span>
+            </div>
+            <div id="gamiExamListBox" class="space-y-2 max-h-[440px] overflow-y-auto text-xs">
+              <div class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลคะแนนสอบ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub 3: เกมตอบคำถามไว (Daily Quiz) -->
+        <div id="gamiSubQuiz" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">🎯 สร้างคำถามชิงรางวัล (Daily Quiz)</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">คำถาม</label>
+              <input id="quizQuestionInput" type="text" placeholder="พิมพ์คำถามสั้นๆ ให้ผู้เข้าอบรมตอบแข่งกัน..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="quizChoice1" type="text" placeholder="ตัวเลือกที่ 1" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="quizChoice2" type="text" placeholder="ตัวเลือกที่ 2" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="quizChoice3" type="text" placeholder="ตัวเลือกที่ 3 (ไม่บังคับ)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="quizChoice4" type="text" placeholder="ตัวเลือกที่ 4 (ไม่บังคับ)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อที่ถูก</label>
+                <select id="quizCorrectIdx" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="0">ตัวเลือกที่ 1</option>
+                  <option value="1">ตัวเลือกที่ 2</option>
+                  <option value="2">ตัวเลือกที่ 3</option>
+                  <option value="3">ตัวเลือกที่ 4</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">รางวัล (+คะแนน)</label>
+                <input id="quizPointsInput" type="number" value="10" min="1" max="200" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+            </div>
+            <button id="btnCreateDailyQuiz" type="button" onclick="submitCreateDailyQuizFromUi()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">🚀 สร้างและเปิดรับคำตอบทันที</button>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <h3 class="font-bold text-slate-900 text-base">📋 รายการ Daily Quiz ทั้งหมด</h3>
+            <div id="gamiQuizListBox" class="space-y-2.5 max-h-[420px] overflow-y-auto text-xs">
+              <div class="p-4 text-center text-slate-400">ยังไม่มีคำถาม Quiz</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub 4: ตารางจัดอันดับ 4 รางวัล -->
+        <div id="gamiSubRank" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-5 space-y-3">
+            <h3 class="font-bold text-amber-950 text-base">🏆 รางวัลที่ 1ก: การมีส่วนร่วมสูงสุด (รายบุคคล Top 15)</h3>
+            <div id="gamiRankPartInd" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-5 space-y-3">
+            <h3 class="font-bold text-amber-950 text-base">🤝 รางวัลที่ 1ข: การมีส่วนร่วมสูงสุด (รายกลุ่ม — เฉลี่ย/คน)</h3>
+            <div id="gamiRankPartGrp" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 space-y-3">
+            <h3 class="font-bold text-emerald-950 text-base">🎓 รางวัลที่ 2ก: เรียนดี / คะแนนสอบสูงสุด (รายบุคคล Top 15)</h3>
+            <div id="gamiRankExamInd" class="space-y-1.5 text-xs"></div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 space-y-3">
+            <h3 class="font-bold text-emerald-950 text-base">🏅 รางวัลที่ 2ข: เรียนดี / คะแนนสอบสูงสุด (รายกลุ่ม — เฉลี่ย %)</h3>
+            <div id="gamiRankExamGrp" class="space-y-1.5 text-xs"></div>
           </div>
         </div>
       </div>
@@ -2486,6 +2687,18 @@
             <span id="tpELearningBtnBadge" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">รอรับรอง (0/48)</span>
           </button>
 
+          <button id="btnTpSectionGamification" type="button" onclick="switchTraineePortalSection('gamification')"
+                  class="w-full min-h-[60px] p-3.5 rounded-2xl bg-white/95 text-slate-800 border-2 border-transparent shadow-md flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl shrink-0">🏆</span>
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm leading-tight">7. คะแนนสะสม, เกมตอบไว &amp; ผลสอบของฉัน</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">กระดานอันดับแยก 2 รางวัล (มีส่วนร่วม + เรียนดี) ทั้งส่วนตัวและกลุ่ม</div>
+              </div>
+            </div>
+            <span id="tpGamiBtnBadge" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-[11px] font-bold shrink-0">ดูอันดับ</span>
+          </button>
+
           <div class="px-3.5 py-2.5 rounded-xl bg-sky-950/60 border border-sky-400/30 text-xs text-sky-100 flex items-center gap-2">
             <span class="text-base shrink-0">💡</span>
             <span><strong>เช็คชื่อเข้าห้อง:</strong> เปิดกล้องมือถือหรือ LINE ส่อง QR บนจอหน้าห้องได้เลย</span>
@@ -2710,6 +2923,71 @@
 
             <!-- เช็กลิสต์ 19 วิชา -->
             <div id="tpELearningChecklist" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Section 7: คะแนนสะสม, เกมตอบไว & ผลสอบของฉัน (v28) -->
+        <div id="tpSectionGamification" class="hidden space-y-4">
+          <!-- การ์ดคะแนนการมีส่วนร่วมของฉัน -->
+          <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">🏆 คะแนนสะสม &amp; กระดานชิงรางวัล</h3>
+                <p class="text-[11px] text-slate-500">แยกจากชั่วโมงเรียน 80% • สะสมจากการเข้าตรงเวลา, Fun Mode, กิจกรรมกลุ่ม และตอบคำถามไว</p>
+              </div>
+              <button type="button" onclick="loadTraineeGamification(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
+            </div>
+
+            <div id="tpGamiMyCard" class="p-4 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white space-y-3 shadow-md">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs text-amber-100">คะแนนการมีส่วนร่วมของฉัน</div>
+                  <div id="tpGamiMyPoints" class="text-2xl font-extrabold">0 คะแนน</div>
+                </div>
+                <div class="text-right">
+                  <div id="tpGamiMyTier" class="px-2.5 py-1 rounded-full bg-white/20 text-xs font-bold">🌱 มือใหม่ไฟแรง</div>
+                  <div id="tpGamiMyRank" class="text-[11px] text-amber-100 mt-1">อันดับ -</div>
+                </div>
+              </div>
+              <div id="tpGamiMyBreakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-[11px]"></div>
+              <div id="tpGamiMyGroupBanner" class="hidden text-xs bg-white/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2"></div>
+            </div>
+
+            <!-- กล่องตอบคำถามไว (Daily Quiz) แสดงเฉพาะเมื่อเจ้าหน้าที่เปิด Quiz -->
+            <div id="tpGamiQuizBox" class="hidden space-y-2.5"></div>
+
+            <!-- การ์ดผลคะแนนสอบของฉัน (ส่วนตัว — แสดงคะแนนจริง) -->
+            <div id="tpGamiMyExamBox" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-emerald-950">📝 ผลคะแนนสอบของฉัน (ข้อมูลส่วนตัว)</div>
+                  <div id="tpGamiMyExamSummary" class="text-[11px] text-emerald-800">ยังไม่มีคะแนนสอบ</div>
+                </div>
+                <span id="tpGamiMyExamRankBadge" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">อันดับ -</span>
+              </div>
+              <div id="tpGamiMyExamList" class="space-y-1.5 text-xs"></div>
+            </div>
+
+            <!-- กระดานจัดอันดับแยก 2 รางวัล (มีส่วนร่วม vs เรียนดี) + สลับส่วนตัว/กลุ่ม -->
+            <div class="space-y-3 pt-1">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnTpLbAwardPart" type="button" onclick="switchTraineeLbAward('part')" class="py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold">🏆 รางวัลมีส่วนร่วม</button>
+                <button id="btnTpLbAwardExam" type="button" onclick="switchTraineeLbAward('exam')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold">🎓 รางวัลเรียนดี (สอบ)</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnTpLbScopeInd" type="button" onclick="switchTraineeLbScope('ind')" class="py-1.5 rounded-lg bg-blue-900 text-white text-xs font-bold">👤 รายบุคคล (Top)</button>
+                <button id="btnTpLbScopeGrp" type="button" onclick="switchTraineeLbScope('grp')" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">👥 รายกลุ่ม (ทีม)</button>
+              </div>
+              <div id="tpGamiLeaderboardList" class="space-y-1.5 text-xs">
+                <div class="p-4 text-center text-slate-400">กำลังโหลดกระดานจัดอันดับ...</div>
+              </div>
+            </div>
+
+            <!-- ประวัติคะแนนล่าสุดของฉัน -->
+            <div class="pt-2 border-t border-slate-100 space-y-2">
+              <div class="text-xs font-bold text-slate-700">📜 ประวัติคะแนนกิจกรรมล่าสุดของฉัน</div>
+              <div id="tpGamiMyLogsList" class="space-y-1.5 text-xs"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -4578,6 +4856,7 @@
       if (tabName === 'summary') renderSummaryTable();
       if (tabName === 'groups') renderGroupsTab();
       if (tabName === 'officials' && !state.officialsLoaded) loadSaoOfficials(1);
+      if (tabName === 'gamification') loadGamificationAdmin(false);
     }
 
     function toggleKioskMode() {
@@ -8849,6 +9128,16 @@
         elCertUrlEl.value = String(state.config.ELEARNING_CERT_FORM_URL || '').trim();
         elCertUrlEl.disabled = !isAdmin;
       }
+      const gamiEn = document.getElementById('cfgGamificationEnabled');
+      if (gamiEn) { gamiEn.checked = String(state.config.GAMIFICATION_ENABLED || 'TRUE').toUpperCase() !== 'FALSE'; gamiEn.disabled = !isAdmin; }
+      const showEx = document.getElementById('cfgShowExamScores');
+      if (showEx) { showEx.checked = String(state.config.SHOW_EXAM_SCORES_TO_TRAINEE || 'TRUE').toUpperCase() !== 'FALSE'; showEx.disabled = !isAdmin; }
+      const pOn = document.getElementById('cfgPointsOnTime');
+      if (pOn) { pOn.value = String(state.config.POINTS_ON_TIME !== undefined ? state.config.POINTS_ON_TIME : '10'); pOn.disabled = !isAdmin; }
+      const pFun = document.getElementById('cfgPointsFunMode');
+      if (pFun) { pFun.value = String(state.config.POINTS_FUN_MODE !== undefined ? state.config.POINTS_FUN_MODE : '5'); pFun.disabled = !isAdmin; }
+      const topNEl = document.getElementById('cfgLeaderboardTopN');
+      if (topNEl) { topNEl.value = String(state.config.LEADERBOARD_TOP_N !== undefined ? state.config.LEADERBOARD_TOP_N : '10'); topNEl.disabled = !isAdmin; }
       const qrRotSecEl = document.getElementById('cfgPersonalQrRotateSec');
       if (qrRotSecEl) qrRotSecEl.textContent = String(state.config.QR_ROTATE_SECONDS || state.qrWindowSec || '30');
       const publicBase = getPublicBaseUrl();
@@ -8922,6 +9211,11 @@
         PERSONAL_QR_ENABLED: document.getElementById('cfgPersonalQrEnabled') && document.getElementById('cfgPersonalQrEnabled').checked ? 'TRUE' : 'FALSE',
         TRAINEE_PORTAL_ENABLED: document.getElementById('cfgTraineePortalEnabled') && !document.getElementById('cfgTraineePortalEnabled').checked ? 'FALSE' : 'TRUE',
         ELEARNING_CERT_FORM_URL: (document.getElementById('cfgELearningCertFormUrl') ? document.getElementById('cfgELearningCertFormUrl').value : '').trim(),
+        GAMIFICATION_ENABLED: document.getElementById('cfgGamificationEnabled') && !document.getElementById('cfgGamificationEnabled').checked ? 'FALSE' : 'TRUE',
+        SHOW_EXAM_SCORES_TO_TRAINEE: document.getElementById('cfgShowExamScores') && !document.getElementById('cfgShowExamScores').checked ? 'FALSE' : 'TRUE',
+        POINTS_ON_TIME: String(Math.max(0, Math.min(100, Math.round(Number((document.getElementById('cfgPointsOnTime') ? document.getElementById('cfgPointsOnTime').value : 10) || 0))))),
+        POINTS_FUN_MODE: String(Math.max(0, Math.min(100, Math.round(Number((document.getElementById('cfgPointsFunMode') ? document.getElementById('cfgPointsFunMode').value : 5) || 0))))),
+        LEADERBOARD_TOP_N: String(Math.max(3, Math.min(30, Math.round(Number((document.getElementById('cfgLeaderboardTopN') ? document.getElementById('cfgLeaderboardTopN').value : 10) || 10))))),
         FUN_MODE_ENABLED: document.getElementById('cfgFunMode').checked ? 'TRUE' : 'FALSE',
         SELF_ENROLL_OPEN: document.getElementById('cfgSelfEnroll').checked ? 'TRUE' : 'FALSE',
         FACE_AUTO_APPROVE: document.getElementById('cfgFaceAutoApprove').checked ? 'TRUE' : 'FALSE',
@@ -13911,24 +14205,30 @@
       const isGrp = sec === 'group';
       const isTrv = sec === 'travel';
       const isEl = sec === 'elearning';
+      const isGami = sec === 'gamification';
       const attPanel = document.getElementById('tpSectionAttendance');
       const grpPanel = document.getElementById('tpSectionGroup');
       const trvPanel = document.getElementById('tpSectionTravelGuide');
       const elPanel = document.getElementById('tpSectionELearning');
+      const gamiPanel = document.getElementById('tpSectionGamification');
       const btnAtt = document.getElementById('btnTpSectionAttendance');
       const btnGrp = document.getElementById('btnTpSectionGroup');
       const btnTrv = document.getElementById('btnTpSectionTravel');
       const btnEl = document.getElementById('btnTpSectionELearning');
+      const btnGami = document.getElementById('btnTpSectionGamification');
       if (attPanel) attPanel.classList.toggle('hidden', !isAtt);
       if (grpPanel) grpPanel.classList.toggle('hidden', !isGrp);
       if (trvPanel) trvPanel.classList.toggle('hidden', !isTrv);
       if (elPanel) elPanel.classList.toggle('hidden', !isEl);
+      if (gamiPanel) gamiPanel.classList.toggle('hidden', !isGami);
       if (btnAtt) btnAtt.className = 'min-h-[68px] p-3.5 rounded-2xl shadow-md flex flex-col justify-between text-left transition border-2 ' + (isAtt ? 'bg-white text-blue-950 border-blue-500' : 'bg-white/95 text-slate-800 border-transparent');
       if (btnGrp) btnGrp.className = 'min-h-[68px] p-3.5 rounded-2xl shadow-md flex flex-col justify-between text-left transition border-2 ' + (isGrp ? 'bg-white text-blue-950 border-blue-500' : 'bg-white/95 text-slate-800 border-transparent');
       if (btnTrv) btnTrv.className = 'w-full min-h-[60px] p-3.5 rounded-2xl shadow-md flex items-center justify-between gap-3 text-left transition border-2 ' + (isTrv ? 'bg-white text-blue-950 border-amber-500' : 'bg-white/95 text-slate-800 border-transparent');
       if (btnEl) btnEl.className = 'w-full min-h-[60px] p-3.5 rounded-2xl shadow-md flex items-center justify-between gap-3 text-left transition border-2 ' + (isEl ? 'bg-white text-blue-950 border-indigo-500' : 'bg-white/95 text-slate-800 border-transparent');
+      if (btnGami) btnGami.className = 'w-full min-h-[60px] p-3.5 rounded-2xl shadow-md flex items-center justify-between gap-3 text-left transition border-2 ' + (isGami ? 'bg-white text-blue-950 border-amber-500' : 'bg-white/95 text-slate-800 border-transparent');
       if (isTrv) loadTravelClaimGuide();
       if (isEl) renderTraineeELearningChecklist((state.traineeSummary && state.traineeSummary.elearningProgress) || null);
+      if (isGami) loadTraineeGamification(false);
     }
 
     // ==================== e-Learning 19 วิชา (48 ชม.) + เลื่อน/สลับวันอบรม (v25) ====================
@@ -14384,6 +14684,548 @@
           document.execCommand('copy');
           showToast('คัดลอกเรียบร้อยแล้ว', 'success');
         });
+    }
+
+    // ==================== GAMIFICATION + DAILY QUIZ + EXAM SCORES (v28) ====================
+    let gamiAwardMode = 'PERSON';
+    let tpLbAward = 'part'; // 'part' | 'exam'
+    let tpLbScope = 'ind';  // 'ind'  | 'grp'
+
+    function switchGamiSubTab(sub) {
+      ['award', 'exam', 'quiz', 'rank'].forEach(function (k) {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        const panel = document.getElementById('gamiSub' + cap);
+        const btn = document.getElementById('btnGamiSub' + cap);
+        const active = k === sub;
+        if (panel) panel.classList.toggle('hidden', !active);
+        if (btn) btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm transition ' + (active ? 'bg-blue-900 text-white font-bold' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold');
+      });
+    }
+
+    function setAwardTargetMode(mode) {
+      gamiAwardMode = mode === 'GROUP' ? 'GROUP' : 'PERSON';
+      const isGrp = gamiAwardMode === 'GROUP';
+      const pWrap = document.getElementById('awardPersonSelectWrap');
+      const gWrap = document.getElementById('awardGroupSelectWrap');
+      const bP = document.getElementById('btnAwardModePerson');
+      const bG = document.getElementById('btnAwardModeGroup');
+      if (pWrap) pWrap.classList.toggle('hidden', isGrp);
+      if (gWrap) gWrap.classList.toggle('hidden', !isGrp);
+      if (bP) bP.className = 'py-2 rounded-xl text-sm ' + (!isGrp ? 'bg-blue-900 text-white font-bold' : 'bg-slate-100 text-slate-700 font-semibold');
+      if (bG) bG.className = 'py-2 rounded-xl text-sm ' + (isGrp ? 'bg-blue-900 text-white font-bold' : 'bg-slate-100 text-slate-700 font-semibold');
+    }
+
+    function filterAwardPersonSelect() {
+      const q = (document.getElementById('awardPersonSearch') ? document.getElementById('awardPersonSearch').value : '').trim().toLowerCase();
+      const sel = document.getElementById('awardPersonSelect');
+      if (!sel) return;
+      const list = (state.participants || []).filter(function (p) {
+        if (String(p.Status || 'ACTIVE').toUpperCase() === 'INACTIVE') return false;
+        if (!q) return true;
+        return (p.ParticipantID + ' ' + p.FullName + ' ' + (p.Nickname || '')).toLowerCase().includes(q);
+      });
+      sel.innerHTML = list.map(function (p) {
+        return '<option value="' + escHtml(p.ParticipantID) + '">' + escHtml(p.ParticipantID + ' — ' + p.FullName + (p.Nickname ? ' (' + p.Nickname + ')' : '')) + '</option>';
+      }).join('');
+    }
+
+    function populateAwardGroupSelect() {
+      const sel = document.getElementById('awardGroupSelect');
+      if (!sel) return;
+      const groups = state.trainingGroups || [];
+      if (!groups.length) {
+        sel.innerHTML = '<option value="">(ยังไม่ได้สร้างกลุ่มหลักในแท็บ 8)</option>';
+        return;
+      }
+      sel.innerHTML = groups.map(function (g) {
+        const cnt = (state.participants || []).filter(function (p) { return String(p.TeamGroupID || '').toUpperCase() === String(g.GroupID || '').toUpperCase() && String(p.Status || 'ACTIVE').toUpperCase() !== 'INACTIVE'; }).length;
+        return '<option value="' + escHtml(g.GroupID) + '">' + escHtml(g.GroupName + ' (' + cnt + ' คน)') + '</option>';
+      }).join('');
+    }
+
+    async function loadGamificationAdmin(force) {
+      filterAwardPersonSelect();
+      populateAwardGroupSelect();
+      if (state.gamiAdminData && !force) {
+        renderGamificationAdminUi();
+        return;
+      }
+      try {
+        const res = await callGasWithRetry('getGamificationAdminData', authPayload({}), { maxRetries: 2 });
+        if (res && res.ok) {
+          state.gamiAdminData = res;
+          renderGamificationAdminUi();
+        } else {
+          showToast((res && res.error) || 'โหลดข้อมูลคะแนนไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderGamificationAdminUi() {
+      const d = state.gamiAdminData;
+      if (!d) return;
+
+      // 1. Recent Point Logs
+      const logBox = document.getElementById('gamiRecentLogsBox');
+      if (logBox) {
+        const logs = d.recentLogs || [];
+        logBox.innerHTML = logs.length ? logs.slice(0, 60).map(function (l) {
+          const sign = Number(l.Points) >= 0 ? '+' : '';
+          const clr = Number(l.Points) >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+          return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="font-bold text-slate-900 truncate">' + escHtml(l.ParticipantID + ' ' + l.FullName) + ' <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + clr + '">' + sign + escHtml(l.Points) + '</span></div>' +
+              '<div class="text-[11px] text-slate-500 truncate">' + escHtml(l.Note || l.SourceType) + ' • โดย ' + escHtml(l.RecordedBy || '-') + '</div>' +
+            '</div>' +
+            '<button type="button" onclick="deletePointLogFromUi(\'' + escHtml(l.LogID) + '\')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold shrink-0">ลบ</button>' +
+          '</div>';
+        }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่มีรายการให้คะแนนด้วยตนเอง (คะแนนตรงเวลาคำนวณอัตโนมัติในตารางจัดอันดับ)</div>';
+      }
+
+      // 2. Exam Scores List
+      const exBox = document.getElementById('gamiExamListBox');
+      const exBadge = document.getElementById('gamiExamCountBadge');
+      const exams = d.examScores || [];
+      if (exBadge) exBadge.textContent = exams.length + ' รายการ';
+      if (exBox) {
+        exBox.innerHTML = exams.length ? exams.slice(0, 120).map(function (e) {
+          return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<div class="font-bold text-slate-900 truncate">' + escHtml(e.ParticipantID + ' ' + e.FullName) + '</div>' +
+              '<div class="text-[11px] text-slate-600">' + escHtml(e.ExamCode + ' — ' + e.ExamTitle) + ' • <b class="' + (e.Passed ? 'text-emerald-700' : 'text-rose-700') + '">' + escHtml(e.Score + '/' + e.MaxScore + ' (' + e.Percent + '%)') + '</b></div>' +
+            '</div>' +
+            '<button type="button" onclick="deleteExamScoreFromUi(\'' + escHtml(e.ExamRecordID) + '\')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold shrink-0">ลบ</button>' +
+          '</div>';
+        }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลคะแนนสอบ</div>';
+      }
+
+      // 3. Quizzes List
+      const qBox = document.getElementById('gamiQuizListBox');
+      const quizzes = d.quizzes || [];
+      if (qBox) {
+        qBox.innerHTML = quizzes.length ? quizzes.map(function (q) {
+          const isOpen = q.Status === 'OPEN';
+          return '<div class="p-3 rounded-xl border ' + (isOpen ? 'bg-indigo-50/70 border-indigo-200' : 'bg-slate-50 border-slate-200') + ' space-y-2">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="font-bold text-slate-900">' + escHtml(q.Question) + '</div>' +
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ' + (isOpen ? 'bg-emerald-600 text-white' : 'bg-slate-300 text-slate-700') + '">' + (isOpen ? '🟢 เปิดรับคำตอบ' : 'ปิดแล้ว') + '</span>' +
+            '</div>' +
+            '<div class="text-[11px] text-slate-600">เฉลย: <b>' + escHtml(q.CorrectAnswer) + '</b> • +' + escHtml(q.RewardPoints) + ' คะแนน • ตอบแล้ว <b>' + escHtml(q.answeredCount || 0) + '</b> คน (ถูก ' + escHtml(q.correctCount || 0) + ')</div>' +
+            '<div class="flex gap-1.5">' +
+              '<button type="button" onclick="setDailyQuizStatusFromUi(\'' + escHtml(q.QuizID) + '\', \'' + (isOpen ? 'CLOSED' : 'OPEN') + '\')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (isOpen ? 'bg-amber-100 text-amber-900' : 'bg-emerald-600 text-white') + '">' + (isOpen ? 'ปิดรับคำตอบ' : 'เปิดให้ตอบอีกครั้ง') + '</button>' +
+              '<button type="button" onclick="deleteDailyQuizFromUi(\'' + escHtml(q.QuizID) + '\')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold">ลบ</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่มีคำถาม Quiz</div>';
+      }
+
+      // 4. Four Separate Leaderboards
+      const rPI = document.getElementById('gamiRankPartInd');
+      const rPG = document.getElementById('gamiRankPartGrp');
+      const rEI = document.getElementById('gamiRankExamInd');
+      const rEG = document.getElementById('gamiRankExamGrp');
+      const medal = function (rk) { return rk === 1 ? '🥇' : (rk === 2 ? '🥈' : (rk === 3 ? '🥉' : '#' + rk)); };
+
+      if (rPI) {
+        const list = (d.participationIndividuals || []).slice(0, 15);
+        rPI.innerHTML = list.length ? list.map(function (r) {
+          return '<div class="p-2 rounded-xl bg-amber-50/50 border border-amber-100 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0"><span class="font-bold mr-1.5">' + medal(r.rank) + '</span><span class="font-semibold text-slate-900">' + escHtml(r.FullName) + '</span>' + (r.TeamGroupName ? ' <span class="text-[10px] text-slate-500">(' + escHtml(r.TeamGroupName) + ')</span>' : '') + '</div>' +
+            '<span class="font-extrabold text-amber-800 whitespace-nowrap">' + escHtml(r.totalPts) + ' คะแนน</span>' +
+          '</div>';
+        }).join('') : '<div class="text-slate-400 text-center p-3">ยังไม่มีข้อมูล</div>';
+      }
+      if (rPG) {
+        const list = d.participationGroups || [];
+        rPG.innerHTML = list.length ? list.map(function (g) {
+          return '<div class="p-2 rounded-xl bg-amber-50/50 border border-amber-100 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0"><span class="font-bold mr-1.5">' + medal(g.rank) + '</span><span class="font-bold text-slate-900">' + escHtml(g.GroupName) + '</span> <span class="text-[11px] text-slate-500">(' + g.memberCount + ' คน • รวม ' + g.totalPoints + ')</span></div>' +
+            '<span class="font-extrabold text-amber-800 whitespace-nowrap">เฉลี่ย ' + escHtml(g.avgPoints) + '/คน</span>' +
+          '</div>';
+        }).join('') : '<div class="text-slate-400 text-center p-3">ยังไม่ได้จัดกลุ่มหลักในแท็บ 8</div>';
+      }
+      if (rEI) {
+        const list = (d.examIndividuals || []).slice(0, 15);
+        rEI.innerHTML = list.length ? list.map(function (r) {
+          return '<div class="p-2 rounded-xl bg-emerald-50/50 border border-emerald-100 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0"><span class="font-bold mr-1.5">' + medal(r.rank) + '</span><span class="font-semibold text-slate-900">' + escHtml(r.FullName) + '</span>' + (r.TeamGroupName ? ' <span class="text-[10px] text-slate-500">(' + escHtml(r.TeamGroupName) + ')</span>' : '') + '</div>' +
+            '<span class="font-extrabold text-emerald-800 whitespace-nowrap">' + escHtml(r.examTotalScore + '/' + r.examTotalMax + ' (' + r.examAvgPercent + '%)') + '</span>' +
+          '</div>';
+        }).join('') : '<div class="text-slate-400 text-center p-3">ยังไม่มีข้อมูลคะแนนสอบ</div>';
+      }
+      if (rEG) {
+        const list = d.examGroups || [];
+        rEG.innerHTML = list.length ? list.map(function (g) {
+          return '<div class="p-2 rounded-xl bg-emerald-50/50 border border-emerald-100 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0"><span class="font-bold mr-1.5">' + medal(g.rank) + '</span><span class="font-bold text-slate-900">' + escHtml(g.GroupName) + '</span> <span class="text-[11px] text-slate-500">(สอบแล้ว ' + g.testedCount + '/' + g.memberCount + ' คน)</span></div>' +
+            '<span class="font-extrabold text-emerald-800 whitespace-nowrap">เฉลี่ย ' + escHtml(g.examAvgPercent) + '%</span>' +
+          '</div>';
+        }).join('') : '<div class="text-slate-400 text-center p-3">ยังไม่มีข้อมูลคะแนนสอบรายกลุ่ม</div>';
+      }
+    }
+
+    async function submitAwardPointsFromUi() {
+      const targetId = gamiAwardMode === 'GROUP'
+        ? (document.getElementById('awardGroupSelect') ? document.getElementById('awardGroupSelect').value : '')
+        : (document.getElementById('awardPersonSelect') ? document.getElementById('awardPersonSelect').value : '');
+      const points = Number(document.getElementById('awardPointsInput').value || 0);
+      const note = (document.getElementById('awardNoteInput').value || '').trim();
+      if (!targetId) { showToast('กรุณาเลือกเป้าหมายก่อนบันทึก', 'warn'); return; }
+      if (!points) { showToast('กรุณาระบุคะแนนที่ไม่ใช่ 0', 'warn'); return; }
+      const btn = document.getElementById('btnSubmitAwardPoints');
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
+      try {
+        const res = await callGas('awardPoints', authPayload({
+          targetType: gamiAwardMode,
+          targetIds: [targetId],
+          points: points,
+          note: note
+        }));
+        if (res && res.ok) {
+          showToast('บันทึกคะแนน ' + (points > 0 ? '+' : '') + points + ' ให้ ' + res.addedCount + ' คนเรียบร้อยแล้ว', 'success');
+          document.getElementById('awardNoteInput').value = '';
+          await loadGamificationAdmin(true);
+        } else {
+          showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+        }
+      } catch (err) { showToast(err.message, 'error'); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = '✨ บันทึกคะแนนทันที'; } }
+    }
+
+    async function deletePointLogFromUi(logId) {
+      if (!confirm('ยืนยันลบรายการคะแนนนี้?')) return;
+      try {
+        const res = await callGas('deletePointLog', authPayload({ logId: logId }));
+        if (res && res.ok) { showToast('ลบรายการคะแนนแล้ว', 'success'); await loadGamificationAdmin(true); }
+        else showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function submitImportExamScoresFromUi() {
+      const examCode = (document.getElementById('examCodeInput').value || '').trim().toUpperCase();
+      const examTitle = (document.getElementById('examTitleInput').value || '').trim() || examCode;
+      const maxScore = Number(document.getElementById('examMaxInput').value || 100);
+      const passScore = Number(document.getElementById('examPassInput').value || 60);
+      const rawText = (document.getElementById('examPasteInput').value || '').trim();
+      if (!examCode) { showToast('กรุณาระบุรหัสการสอบ (เช่น POST-01)', 'warn'); return; }
+      if (!rawText) { showToast('กรุณาวางข้อมูลรหัสผู้เข้าอบรมและคะแนนสอบ', 'warn'); return; }
+
+      const rows = [];
+      rawText.split(/\r?\n/).forEach(function (line) {
+        const clean = line.trim();
+        if (!clean) return;
+        const parts = clean.split(/[\t, ]+/).filter(Boolean);
+        if (parts.length >= 2) {
+          const sc = Number(parts[1]);
+          if (!isNaN(sc)) rows.push({ participantId: parts[0], score: sc, note: parts.slice(2).join(' ') });
+        }
+      });
+      if (!rows.length) { showToast('ไม่พบรูปแบบ "รหัส คะแนน" ที่ถูกต้อง', 'warn'); return; }
+
+      const btn = document.getElementById('btnImportExamScores');
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังนำเข้า...'; }
+      try {
+        const res = await callGas('importExamScores', authPayload({
+          examCode: examCode, examTitle: examTitle, maxScore: maxScore, passScore: passScore, rows: rows
+        }));
+        if (res && res.ok) {
+          const skipMsg = res.skipped && res.skipped.length ? (' (ข้าม ' + res.skipped.length + ' รายการ)') : '';
+          showToast('นำเข้าคะแนนสอบแล้ว: เพิ่ม ' + res.inserted + ' / อัปเดต ' + res.updated + ' คน' + skipMsg, 'success');
+          document.getElementById('examPasteInput').value = '';
+          await loadGamificationAdmin(true);
+        } else {
+          showToast((res && res.error) || 'นำเข้าไม่สำเร็จ', 'error');
+        }
+      } catch (err) { showToast(err.message, 'error'); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = '📥 บันทึก / อัปเดตคะแนนสอบ'; } }
+    }
+
+    async function deleteExamScoreFromUi(examRecordId) {
+      if (!confirm('ยืนยันลบคะแนนสอบรายการนี้?')) return;
+      try {
+        const res = await callGas('deleteExamScore', authPayload({ examRecordId: examRecordId }));
+        if (res && res.ok) { showToast('ลบคะแนนสอบแล้ว', 'success'); await loadGamificationAdmin(true); }
+        else showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function submitCreateDailyQuizFromUi() {
+      const question = (document.getElementById('quizQuestionInput').value || '').trim();
+      const rawChoices = [
+        (document.getElementById('quizChoice1').value || '').trim(),
+        (document.getElementById('quizChoice2').value || '').trim(),
+        (document.getElementById('quizChoice3').value || '').trim(),
+        (document.getElementById('quizChoice4').value || '').trim()
+      ];
+      const correctIdx = Number(document.getElementById('quizCorrectIdx').value || 0);
+      const correctAnswer = rawChoices[correctIdx] || '';
+      const choices = rawChoices.filter(Boolean);
+      const rewardPoints = Number(document.getElementById('quizPointsInput').value || 10);
+      if (!question || choices.length < 2 || !correctAnswer) {
+        showToast('กรุณากรอกคำถาม ตัวเลือกอย่างน้อย 2 ข้อ และระบุข้อที่ถูกให้ตรงกับช่องที่มีข้อความ', 'warn');
+        return;
+      }
+      const btn = document.getElementById('btnCreateDailyQuiz');
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังสร้าง...'; }
+      try {
+        const res = await callGas('upsertDailyQuiz', authPayload({
+          question: question, choices: choices, correctAnswer: correctAnswer, rewardPoints: rewardPoints, status: 'OPEN'
+        }));
+        if (res && res.ok) {
+          showToast('เปิดรับคำตอบ Daily Quiz แล้ว!', 'success');
+          ['quizQuestionInput', 'quizChoice1', 'quizChoice2', 'quizChoice3', 'quizChoice4'].forEach(function (id) {
+            const el = document.getElementById(id); if (el) el.value = '';
+          });
+          await loadGamificationAdmin(true);
+        } else { showToast((res && res.error) || 'สร้าง Quiz ไม่สำเร็จ', 'error'); }
+      } catch (err) { showToast(err.message, 'error'); }
+      finally { if (btn) { btn.disabled = false; btn.textContent = '🚀 สร้างและเปิดรับคำตอบทันที'; } }
+    }
+
+    async function setDailyQuizStatusFromUi(quizId, nextStatus) {
+      try {
+        const res = await callGas('setDailyQuizStatus', authPayload({ quizId: quizId, status: nextStatus }));
+        if (res && res.ok) { showToast('อัปเดตสถานะ Quiz แล้ว', 'success'); await loadGamificationAdmin(true); }
+        else showToast((res && res.error) || 'อัปเดตไม่สำเร็จ', 'error');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function deleteDailyQuizFromUi(quizId) {
+      if (!confirm('ยืนยันลบคำถาม Quiz นี้?')) return;
+      try {
+        const res = await callGas('deleteDailyQuiz', authPayload({ quizId: quizId }));
+        if (res && res.ok) { showToast('ลบ Quiz แล้ว', 'success'); await loadGamificationAdmin(true); }
+        else showToast((res && res.error) || 'ลบไม่สำเร็จ', 'error');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function exportGamificationExecCsv() {
+      const d = state.gamiAdminData;
+      if (!d) { showToast('กรุณากดรีเฟรชข้อมูลก่อนส่งออก', 'warn'); return; }
+      const examMap = {};
+      (d.examIndividuals || []).forEach(function (e) { examMap[e.ParticipantID] = e; });
+      const headers = ['อันดับมีส่วนร่วม', 'รหัส', 'ชื่อ-สกุล', 'กลุ่มหลัก', 'สังกัด', 'ตรงเวลา(คะแนน)', 'FunMode', 'eLearningโบนัส', 'Quiz', 'กิจกรรม/กลุ่ม', 'รวมคะแนนมีส่วนร่วม', 'อันดับเรียนดี', 'คะแนนสอบรวม', 'เต็ม', 'ร้อยละสอบ'];
+      const rows = (d.participationIndividuals || []).map(function (r) {
+        const ex = examMap[r.ParticipantID] || null;
+        return [r.rank, r.ParticipantID, r.FullName, r.TeamGroupName || '', r.Department || '', r.autoAttendPts, r.autoFunPts, r.elearnBonusPts, r.quizPts, r.manualPts, r.totalPts, ex ? ex.rank : '-', ex ? ex.examTotalScore : '-', ex ? ex.examTotalMax : '-', ex ? ex.examAvgPercent + '%' : '-'];
+      });
+      const csv = toCsv(headers, rows);
+      downloadFile('sao-awards-report-2570.csv', csv, 'text/csv;charset=utf-8;');
+    }
+
+    // ---- Trainee Portal Menu 7: คะแนนสะสม & ผลสอบของฉัน ----
+    async function loadTraineeGamification(force) {
+      if (!state.traineeToken) return;
+      if (state.traineeGamification && !force) {
+        renderTraineeGamificationUi();
+        return;
+      }
+      try {
+        const res = await callGasWithRetry('getTraineeGamification', { traineeToken: state.traineeToken }, { maxRetries: 2 });
+        if (res && res.ok) {
+          state.traineeGamification = res;
+          renderTraineeGamificationUi();
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function switchTraineeLbAward(award) {
+      tpLbAward = award === 'exam' ? 'exam' : 'part';
+      const bP = document.getElementById('btnTpLbAwardPart');
+      const bE = document.getElementById('btnTpLbAwardExam');
+      if (bP) bP.className = 'py-2 rounded-xl text-xs sm:text-sm ' + (tpLbAward === 'part' ? 'bg-amber-500 text-white font-bold' : 'bg-slate-100 text-slate-700 font-semibold');
+      if (bE) bE.className = 'py-2 rounded-xl text-xs sm:text-sm ' + (tpLbAward === 'exam' ? 'bg-emerald-600 text-white font-bold' : 'bg-slate-100 text-slate-700 font-semibold');
+      renderTraineeLeaderboardOnly();
+    }
+
+    function switchTraineeLbScope(scope) {
+      tpLbScope = scope === 'grp' ? 'grp' : 'ind';
+      const bI = document.getElementById('btnTpLbScopeInd');
+      const bG = document.getElementById('btnTpLbScopeGrp');
+      if (bI) bI.className = 'py-1.5 rounded-lg text-xs ' + (tpLbScope === 'ind' ? 'bg-blue-900 text-white font-bold' : 'bg-slate-100 text-slate-700 font-semibold');
+      if (bG) bG.className = 'py-1.5 rounded-lg text-xs ' + (tpLbScope === 'grp' ? 'bg-blue-900 text-white font-bold' : 'bg-slate-100 text-slate-700 font-semibold');
+      renderTraineeLeaderboardOnly();
+    }
+
+    function renderTraineeGamificationUi() {
+      const d = state.traineeGamification;
+      if (!d) return;
+      const mp = d.myParticipation || {};
+      const badge = document.getElementById('tpGamiBtnBadge');
+      if (badge) badge.textContent = (mp.totalPts || 0) + ' คะแนน';
+      const ptsEl = document.getElementById('tpGamiMyPoints');
+      const tierEl = document.getElementById('tpGamiMyTier');
+      const rankEl = document.getElementById('tpGamiMyRank');
+      const brkEl = document.getElementById('tpGamiMyBreakdown');
+      const grpBan = document.getElementById('tpGamiMyGroupBanner');
+      if (ptsEl) ptsEl.textContent = (mp.totalPts || 0) + ' คะแนน';
+      if (tierEl) tierEl.textContent = (mp.tier && mp.tier.label) || '🌱 มือใหม่ไฟแรง';
+      if (rankEl) rankEl.textContent = 'อันดับ ' + (mp.rank || '-') + ' / ' + (mp.totalParticipants || '-');
+      if (brkEl) {
+        brkEl.innerHTML =
+          '<div class="p-1.5 rounded-xl bg-white/15"><div class="text-amber-100">ตรงเวลา</div><div class="font-bold">+' + escHtml(mp.autoAttendPts || 0) + '</div></div>' +
+          '<div class="p-1.5 rounded-xl bg-white/15"><div class="text-amber-100">Fun Mode</div><div class="font-bold">+' + escHtml(mp.autoFunPts || 0) + '</div></div>' +
+          '<div class="p-1.5 rounded-xl bg-white/15"><div class="text-amber-100">Quiz/กิจกรรม</div><div class="font-bold">+' + escHtml((mp.quizPts || 0) + (mp.manualPts || 0)) + '</div></div>' +
+          '<div class="p-1.5 rounded-xl bg-white/15"><div class="text-amber-100">e-Learning</div><div class="font-bold">+' + escHtml(mp.elearnBonusPts || 0) + '</div></div>';
+      }
+      if (grpBan) {
+        if (d.myGroupParticipation) {
+          grpBan.classList.remove('hidden');
+          grpBan.innerHTML = '<span>🤝 กลุ่มของฉัน: <b>' + escHtml(d.myGroupParticipation.GroupName) + '</b></span><span class="font-bold">อันดับ #' + escHtml(d.myGroupParticipation.rank) + ' (เฉลี่ย ' + escHtml(d.myGroupParticipation.avgPoints) + '/คน)</span>';
+        } else {
+          grpBan.classList.add('hidden');
+        }
+      }
+
+      // Open Daily Quizzes
+      const qBox = document.getElementById('tpGamiQuizBox');
+      const quizzes = d.openQuizzes || [];
+      if (qBox) {
+        if (quizzes.length) {
+          qBox.classList.remove('hidden');
+          qBox.innerHTML = quizzes.map(function (q) {
+            if (q.alreadyAnswered) {
+              return '<div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs space-y-1">' +
+                '<div class="font-bold text-indigo-950">🎯 ' + escHtml(q.Question) + '</div>' +
+                '<div class="text-emerald-700 font-semibold">✅ คุณตอบคำถามข้อนี้แล้ว (' + (q.pointsEarned > 0 ? 'รับ +' + q.pointsEarned + ' คะแนน' : 'บันทึกคำตอบแล้ว') + ')</div>' +
+              '</div>';
+            }
+            return '<div class="p-3.5 rounded-2xl bg-indigo-50 border-2 border-indigo-300 text-xs space-y-2">' +
+              '<div class="flex items-center justify-between gap-2"><span class="font-bold text-indigo-950">🎯 เกมตอบคำถามไว (+' + escHtml(q.RewardPoints) + ' คะแนน)</span><span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">กำลังเปิดรับคำตอบ</span></div>' +
+              '<div class="text-sm font-bold text-slate-900">' + escHtml(q.Question) + '</div>' +
+              '<div class="grid grid-cols-1 gap-1.5">' +
+                (q.Choices || []).map(function (ch) {
+                  return '<button type="button" data-qid="' + escHtml(q.QuizID) + '" data-ans="' + escHtml(ch) + '" onclick="submitTraineeQuizFromUi(this.dataset.qid, this.dataset.ans, this)" class="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-indigo-600 hover:text-white border border-indigo-200 font-semibold transition">' + escHtml(ch) + '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+          }).join('');
+        } else {
+          qBox.classList.add('hidden');
+          qBox.innerHTML = '';
+        }
+      }
+
+      // My Exam Scores (Actual Scores)
+      const exBox = document.getElementById('tpGamiMyExamBox');
+      const exSum = document.getElementById('tpGamiMyExamSummary');
+      const exRank = document.getElementById('tpGamiMyExamRankBadge');
+      const exList = document.getElementById('tpGamiMyExamList');
+      if (exBox) {
+        if (d.config && d.config.showExamScores && d.myExams) {
+          exBox.classList.remove('hidden');
+          const items = d.myExams.items || [];
+          if (items.length) {
+            if (exSum) exSum.textContent = 'คะแนนสอบรวม: ' + d.myExams.totalScore + ' / ' + d.myExams.totalMax + ' (' + d.myExams.avgPercent + '%)';
+            if (exRank) exRank.textContent = 'อันดับ ' + (d.myExams.rank || '-') + ' / ' + (d.myExams.totalTested || '-');
+            if (exList) {
+              exList.innerHTML = items.map(function (ex) {
+                return '<div class="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-center justify-between gap-2">' +
+                  '<div class="min-w-0"><div class="font-bold text-slate-900">' + escHtml(ex.ExamTitle) + '</div><div class="text-[10px] text-slate-500">เกณฑ์ผ่าน ' + escHtml(ex.PassScore) + '/' + escHtml(ex.MaxScore) + '</div></div>' +
+                  '<div class="text-right shrink-0"><div class="font-extrabold text-sm ' + (ex.Passed ? 'text-emerald-700' : 'text-rose-700') + '">' + escHtml(ex.Score + ' / ' + ex.MaxScore) + '</div><div class="text-[10px] font-bold ' + (ex.Passed ? 'text-emerald-600' : 'text-rose-600') + '">' + (ex.Passed ? '✅ ผ่านเกณฑ์' : 'ยังไม่ผ่านเกณฑ์') + ' (' + escHtml(ex.Percent) + '%)</div></div>' +
+                '</div>';
+              }).join('');
+            }
+          } else {
+            if (exSum) exSum.textContent = 'ยังไม่มีผลคะแนนสอบที่บันทึกในระบบ';
+            if (exRank) exRank.textContent = 'รอผลสอบ';
+            if (exList) exList.innerHTML = '';
+          }
+        } else {
+          exBox.classList.add('hidden');
+        }
+      }
+
+      // Recent Logs
+      const logList = document.getElementById('tpGamiMyLogsList');
+      if (logList) {
+        const logs = mp.recentLogs || [];
+        logList.innerHTML = logs.length ? logs.map(function (l) {
+          const sign = Number(l.Points) >= 0 ? '+' : '';
+          return '<div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">' +
+            '<span class="text-slate-700 truncate">' + escHtml(l.Note || l.SourceType) + '</span>' +
+            '<span class="font-bold ' + (Number(l.Points) >= 0 ? 'text-emerald-700' : 'text-rose-700') + ' shrink-0">' + sign + escHtml(l.Points) + '</span>' +
+          '</div>';
+        }).join('') : '<div class="text-slate-400 text-center p-2">คะแนนเข้าเรียนตรงเวลาและ Fun Mode จะบวกให้อัตโนมัติ</div>';
+      }
+
+      renderTraineeLeaderboardOnly();
+    }
+
+    function renderTraineeLeaderboardOnly() {
+      const d = state.traineeGamification;
+      const box = document.getElementById('tpGamiLeaderboardList');
+      if (!d || !box) return;
+      const medal = function (rk) { return rk === 1 ? '🥇' : (rk === 2 ? '🥈' : (rk === 3 ? '🥉' : '#' + rk)); };
+
+      if (tpLbAward === 'exam' && !(d.config && d.config.showExamScores)) {
+        box.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-center text-slate-500">เจ้าหน้าที่จะเปิดประกาศผลคะแนนสอบและอันดับเรียนดีเมื่อตรวจครบเรียบร้อยครับ</div>';
+        return;
+      }
+
+      if (tpLbAward === 'part' && tpLbScope === 'ind') {
+        const list = (d.participationLeaderboard && d.participationLeaderboard.individuals) || [];
+        box.innerHTML = list.length ? list.map(function (r) {
+          return '<div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ' + (r.isMe ? 'bg-amber-100 border-amber-400' : 'bg-slate-50 border-slate-200') + '">' +
+            '<div class="min-w-0"><span class="font-extrabold mr-1.5">' + medal(r.rank) + '</span><span class="font-semibold text-slate-900">' + escHtml(r.FullName) + (r.isMe ? ' (ฉัน)' : '') + '</span>' + (r.TeamGroupName ? ' <span class="text-[10px] text-slate-500">• ' + escHtml(r.TeamGroupName) + '</span>' : '') + '</div>' +
+            '<span class="font-extrabold text-amber-800 whitespace-nowrap">' + escHtml(r.totalPts) + ' คะแนน</span>' +
+          '</div>';
+        }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลคะแนน</div>';
+      } else if (tpLbAward === 'part' && tpLbScope === 'grp') {
+        const list = (d.participationLeaderboard && d.participationLeaderboard.groups) || [];
+        const myGid = d.myGroupParticipation ? d.myGroupParticipation.GroupID : '';
+        box.innerHTML = list.length ? list.map(function (g) {
+          const isMine = myGid && g.GroupID === myGid;
+          return '<div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ' + (isMine ? 'bg-amber-100 border-amber-400' : 'bg-slate-50 border-slate-200') + '">' +
+            '<div class="min-w-0"><span class="font-extrabold mr-1.5">' + medal(g.rank) + '</span><span class="font-bold text-slate-900">' + escHtml(g.GroupName) + (isMine ? ' (กลุ่มฉัน)' : '') + '</span> <span class="text-[10px] text-slate-500">(' + g.memberCount + ' คน • รวม ' + g.totalPoints + ')</span></div>' +
+            '<span class="font-extrabold text-amber-800 whitespace-nowrap">เฉลี่ย ' + escHtml(g.avgPoints) + '/คน</span>' +
+          '</div>';
+        }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่ได้จัดกลุ่มหลัก</div>';
+      } else if (tpLbAward === 'exam' && tpLbScope === 'ind') {
+        const list = (d.examLeaderboard && d.examLeaderboard.individuals) || [];
+        box.innerHTML = list.length ? list.map(function (r) {
+          return '<div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ' + (r.isMe ? 'bg-emerald-100 border-emerald-400' : 'bg-slate-50 border-slate-200') + '">' +
+            '<div class="min-w-0"><span class="font-extrabold mr-1.5">' + medal(r.rank) + '</span><span class="font-semibold text-slate-900">' + escHtml(r.FullName) + (r.isMe ? ' (ฉัน)' : '') + '</span>' + (r.TeamGroupName ? ' <span class="text-[10px] text-slate-500">• ' + escHtml(r.TeamGroupName) + '</span>' : '') + '</div>' +
+            '<span class="font-extrabold text-emerald-800 whitespace-nowrap">' + escHtml(r.examTotalScore + '/' + r.examTotalMax + ' (' + r.examAvgPercent + '%)') + '</span>' +
+          '</div>';
+        }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลผลสอบ</div>';
+      } else {
+        const list = (d.examLeaderboard && d.examLeaderboard.groups) || [];
+        const myGid = d.myGroupExam ? d.myGroupExam.GroupID : '';
+        box.innerHTML = list.length ? list.map(function (g) {
+          const isMine = myGid && g.GroupID === myGid;
+          return '<div class="p-2.5 rounded-xl border flex items-center justify-between gap-2 ' + (isMine ? 'bg-emerald-100 border-emerald-400' : 'bg-slate-50 border-slate-200') + '">' +
+            '<div class="min-w-0"><span class="font-extrabold mr-1.5">' + medal(g.rank) + '</span><span class="font-bold text-slate-900">' + escHtml(g.GroupName) + (isMine ? ' (กลุ่มฉัน)' : '') + '</span> <span class="text-[10px] text-slate-500">(สอบแล้ว ' + g.testedCount + '/' + g.memberCount + ' คน)</span></div>' +
+            '<span class="font-extrabold text-emerald-800 whitespace-nowrap">เฉลี่ย ' + escHtml(g.examAvgPercent) + '%</span>' +
+          '</div>';
+        }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลคะแนนสอบรายกลุ่ม</div>';
+      }
+    }
+
+    async function submitTraineeQuizFromUi(quizId, answer, btnEl) {
+      if (!state.traineeToken) return;
+      if (btnEl) btnEl.disabled = true;
+      try {
+        const res = await callGasWithRetry('submitQuizAnswer', {
+          traineeToken: state.traineeToken,
+          quizId: quizId,
+          answer: answer
+        }, { maxRetries: 2 });
+        if (res && res.ok) {
+          showToast(res.message || 'ส่งคำตอบแล้ว', res.isCorrect ? 'success' : 'info');
+          await loadTraineeGamification(true);
+        } else {
+          showToast((res && res.error) || 'ส่งคำตอบไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
