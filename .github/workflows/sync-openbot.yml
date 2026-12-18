@@ -12,13 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Download latest index.html
-        run: curl -fsSL "https://dynamic-qr-https-google-sheets-ai-code-nzytw5fa3h.openbot.site/" -o index.html
+        run: curl -fsSL "https://dynamic-qr-https-google-sheets-ai-code-nzytw5fa3h.openbot.site/?v=20.3" -o index.html
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           if ! git diff --cached --quiet; then
-            git commit -m "Sync v20.2 index.html (ลาพักผ่อน + 4-menu Trainee Portal)"
+            git commit -m "Deploy v20.3: 5 UX fixes (Trainee Portal auto-enroll, back button, Thai labels, wrapping header)"
             git push
           fi
