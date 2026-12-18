@@ -10616,7 +10616,7 @@
         if (q) {
           const p = partById[rec.ParticipantID] || {};
           const s = sessById[rec.SessionID] || {};
-          const hay = (rec.RecordID + ' ' + rec.ParticipantID + ' ' + (p.FullName || '') + ' ' + (p.Nickname || '') + ' ' + rec.SessionID + ' ' + (s.Topic || '') + ' ' + (rec.Note || '') + ' ' + (rec.MakeupNote || '')).toLowerCase();
+          const hay = (rec.RecordID + ' ' + rec.ParticipantID + ' ' + (p.FullName || '') + ' ' + (p.Nickname || '') + ' ' + (p.Department || '') + ' ' + rec.SessionID + ' ' + (s.Topic || '') + ' ' + (rec.Note || '') + ' ' + (rec.MakeupNote || '')).toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -10660,6 +10660,7 @@
             '<div class="min-w-0 space-y-0.5">' +
               '<div class="flex flex-wrap items-center gap-1.5">' +
                 '<span class="font-bold text-slate-900 text-xs sm:text-sm">' + escHtml(p.FullName) + (p.Nickname ? ' (' + escHtml(p.Nickname) + ')' : '') + '</span>' +
+                (p.Department ? '<span class="text-xs text-slate-600 font-medium">• ' + escHtml(p.Department) + '</span>' : '') +
                 '<span class="font-mono text-[11px] text-slate-500">' + escHtml(rec.ParticipantID) + '</span>' +
                 '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">' + escHtml(roundTxt) + '</span>' +
                 mkBadge +
