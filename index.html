@@ -1440,6 +1440,12 @@
                       <button type="button" onclick="openTraineePortalShareModal()" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">เปิด QR Code</button>
                     </div>
                   </div>
+                  <div class="pt-2 border-t border-blue-200/70 space-y-1.5">
+                    <label for="cfgELearningCertFormUrl" class="block text-[11px] font-semibold text-blue-950">📤 ลิงก์ Google Form ส่งใบประกาศ e-Learning (ไม่บังคับ)</label>
+                    <input id="cfgELearningCertFormUrl" type="url" placeholder="https://docs.google.com/forms/... (เว้นว่างไว้เพื่อซ่อนปุ่ม)"
+                           class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs text-slate-800 placeholder:text-slate-400" />
+                    <div class="text-[10px] text-blue-800/80">เว้นว่างไว้ = ซ่อนปุ่มบนหน้าผู้เข้าอบรม • เมื่อสร้าง Form เสร็จให้วางลิงก์แล้วกดบันทึก ปุ่มส่งใบประกาศจะโผล่ในเมนู 6 ทันที</div>
+                  </div>
                 </div>
                 <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
                   <label class="flex items-center justify-between cursor-pointer">
@@ -2540,6 +2546,23 @@
               <div class="font-bold">⏰ กำหนดส่งสำคัญ (ห้ามลืม!)</div>
               <div>• <b>วิชาจริยธรรมวิชาชีพการตรวจเงินแผ่นดิน (LMS สตง.):</b> เรียนให้จบภายใน <b>17 มกราคม 2570</b></div>
               <div>• <b>ครบทั้ง 19 วิชา (48 ชั่วโมง):</b> เรียนให้จบภายใน <b>5 มีนาคม 2570</b></div>
+            </div>
+
+            <!-- ปุ่มส่งใบประกาศ e-Learning (ซ่อนอัตโนมัติจนกว่าจะใส่ลิงก์ Google Form ในแท็บ 7 Config) -->
+            <div id="tpELearningCertUploadBox" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-emerald-950">📤 ส่งหลักฐาน / ใบประกาศนียบัตร e-Learning</div>
+                  <div class="text-[11px] text-emerald-800">อัปโหลดไฟล์ใบประกาศผ่าน Google Form เพื่อให้เจ้าหน้าที่ตรวจสอบและรับรองชั่วโมง</div>
+                </div>
+                <a id="tpELearningCertUploadLink" href="#" target="_blank" rel="noopener"
+                   class="min-h-[38px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
+                  📤 เปิดฟอร์มส่งใบประกาศ ↗
+                </a>
+              </div>
+              <div class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                💡 <b>คำแนะนำ:</b> ควรเปิดลิงก์นี้ใน <b>Chrome หรือ Safari</b> (นอกแอป LINE) เพื่อให้ล็อกอิน Google และแนบไฟล์ใบประกาศได้สะดวก
+              </div>
             </div>
 
             <!-- 5 เว็บไซต์เข้าเรียน -->
@@ -8724,6 +8747,11 @@
         tpChk.checked = String(state.config.TRAINEE_PORTAL_ENABLED !== undefined ? state.config.TRAINEE_PORTAL_ENABLED : 'TRUE').toUpperCase() !== 'FALSE';
         tpChk.disabled = !isAdmin;
       }
+      const elCertUrlEl = document.getElementById('cfgELearningCertFormUrl');
+      if (elCertUrlEl) {
+        elCertUrlEl.value = String(state.config.ELEARNING_CERT_FORM_URL || '').trim();
+        elCertUrlEl.disabled = !isAdmin;
+      }
       const qrRotSecEl = document.getElementById('cfgPersonalQrRotateSec');
       if (qrRotSecEl) qrRotSecEl.textContent = String(state.config.QR_ROTATE_SECONDS || state.qrWindowSec || '30');
       const publicBase = getPublicBaseUrl();
@@ -8796,6 +8824,7 @@
         BULK_CHECKIN_ROLE: document.getElementById('cfgBulkCheckInRole') ? document.getElementById('cfgBulkCheckInRole').value : 'ADMIN',
         PERSONAL_QR_ENABLED: document.getElementById('cfgPersonalQrEnabled') && document.getElementById('cfgPersonalQrEnabled').checked ? 'TRUE' : 'FALSE',
         TRAINEE_PORTAL_ENABLED: document.getElementById('cfgTraineePortalEnabled') && !document.getElementById('cfgTraineePortalEnabled').checked ? 'FALSE' : 'TRUE',
+        ELEARNING_CERT_FORM_URL: (document.getElementById('cfgELearningCertFormUrl') ? document.getElementById('cfgELearningCertFormUrl').value : '').trim(),
         FUN_MODE_ENABLED: document.getElementById('cfgFunMode').checked ? 'TRUE' : 'FALSE',
         SELF_ENROLL_OPEN: document.getElementById('cfgSelfEnroll').checked ? 'TRUE' : 'FALSE',
         FACE_AUTO_APPROVE: document.getElementById('cfgFaceAutoApprove').checked ? 'TRUE' : 'FALSE',
@@ -13666,6 +13695,20 @@
         } else {
           ojtBlock.classList.add('hidden');
           ojtList.innerHTML = '';
+        }
+      }
+
+      // อัปเดตปุ่มส่งใบประกาศ e-Learning (แสดงเฉพาะเมื่อตั้งค่า ELEARNING_CERT_FORM_URL ในแท็บ 7)
+      const certFormUrl = String((data.featureFlags && data.featureFlags.elearningCertFormUrl) || '').trim();
+      const certBox = document.getElementById('tpELearningCertUploadBox');
+      const certLink = document.getElementById('tpELearningCertUploadLink');
+      if (certBox && certLink) {
+        if (certFormUrl && /^https?:\/\//i.test(certFormUrl)) {
+          certLink.href = certFormUrl;
+          certBox.classList.remove('hidden');
+        } else {
+          certLink.removeAttribute('href');
+          certBox.classList.add('hidden');
         }
       }
 
