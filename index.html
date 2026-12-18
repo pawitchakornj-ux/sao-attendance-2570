@@ -1622,7 +1622,7 @@
               </div>
             </div>
 
-            <!-- หมวด 5.5: ระบบคะแนนสะสม เกม & ประกาศผลสอบ (v28) -->
+            <!-- หมวด 5.5: ระบบคะแนนสะสม เกม & ประกาศผลสอบ (v29) -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
               <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
                 <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-base shrink-0">🏆</span>
@@ -2033,7 +2033,7 @@
         </div>
       </div>
 
-      <!-- ===== TAB 10: ระบบคะแนนสะสม, เกมตอบคำถามไว & คะแนนสอบ (v28) ===== -->
+      <!-- ===== TAB 10: ระบบคะแนนสะสม, เกมตอบคำถามไว & คะแนนสอบ (v29) ===== -->
       <div id="tab-gamification" class="tab-panel hidden space-y-4">
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -2926,7 +2926,7 @@
           </div>
         </div>
 
-        <!-- Section 7: คะแนนสะสม, เกมตอบไว & ผลสอบของฉัน (v28) -->
+        <!-- Section 7: คะแนนสะสม, เกมตอบไว & ผลสอบของฉัน (v29) -->
         <div id="tpSectionGamification" class="hidden space-y-4">
           <!-- การ์ดคะแนนการมีส่วนร่วมของฉัน -->
           <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-4">
@@ -14686,7 +14686,7 @@
         });
     }
 
-    // ==================== GAMIFICATION + DAILY QUIZ + EXAM SCORES (v28) ====================
+    // ==================== GAMIFICATION + DAILY QUIZ + EXAM SCORES (v29) ====================
     let gamiAwardMode = 'PERSON';
     let tpLbAward = 'part'; // 'part' | 'exam'
     let tpLbScope = 'ind';  // 'ind'  | 'grp'
@@ -14719,6 +14719,7 @@
       const q = (document.getElementById('awardPersonSearch') ? document.getElementById('awardPersonSearch').value : '').trim().toLowerCase();
       const sel = document.getElementById('awardPersonSelect');
       if (!sel) return;
+      const previousValue = sel.value;
       const list = (state.participants || []).filter(function (p) {
         if (String(p.Status || 'ACTIVE').toUpperCase() === 'INACTIVE') return false;
         if (!q) return true;
@@ -14727,11 +14728,13 @@
       sel.innerHTML = list.map(function (p) {
         return '<option value="' + escHtml(p.ParticipantID) + '">' + escHtml(p.ParticipantID + ' — ' + p.FullName + (p.Nickname ? ' (' + p.Nickname + ')' : '')) + '</option>';
       }).join('');
+      if (list.some(function (p) { return String(p.ParticipantID) === previousValue; })) sel.value = previousValue;
     }
 
     function populateAwardGroupSelect() {
       const sel = document.getElementById('awardGroupSelect');
       if (!sel) return;
+      const previousValue = sel.value;
       const groups = state.trainingGroups || [];
       if (!groups.length) {
         sel.innerHTML = '<option value="">(ยังไม่ได้สร้างกลุ่มหลักในแท็บ 8)</option>';
@@ -14741,6 +14744,7 @@
         const cnt = (state.participants || []).filter(function (p) { return String(p.TeamGroupID || '').toUpperCase() === String(g.GroupID || '').toUpperCase() && String(p.Status || 'ACTIVE').toUpperCase() !== 'INACTIVE'; }).length;
         return '<option value="' + escHtml(g.GroupID) + '">' + escHtml(g.GroupName + ' (' + cnt + ' คน)') + '</option>';
       }).join('');
+      if (groups.some(function (g) { return String(g.GroupID) === previousValue; })) sel.value = previousValue;
     }
 
     async function loadGamificationAdmin(force) {
@@ -14874,6 +14878,17 @@
       const note = (document.getElementById('awardNoteInput').value || '').trim();
       if (!targetId) { showToast('กรุณาเลือกเป้าหมายก่อนบันทึก', 'warn'); return; }
       if (!points) { showToast('กรุณาระบุคะแนนที่ไม่ใช่ 0', 'warn'); return; }
+      const targetSelect = document.getElementById(gamiAwardMode === 'GROUP' ? 'awardGroupSelect' : 'awardPersonSelect');
+      let targetLabel = targetId;
+      if (gamiAwardMode === 'GROUP') {
+        const option = targetSelect && targetSelect.options[targetSelect.selectedIndex];
+        targetLabel = (option ? option.textContent : targetId) + ' (สมาชิกทุกคน)';
+      } else {
+        const person = (state.participants || []).find(function (p) { return String(p.ParticipantID) === targetId; });
+        if (person) targetLabel = targetId + ' ' + person.FullName;
+      }
+      const signedPoints = (points > 0 ? '+' : '') + points;
+      if (!confirm('ให้ ' + signedPoints + ' คะแนน กับ ' + targetLabel + ' ใช่ไหม?')) return;
       const btn = document.getElementById('btnSubmitAwardPoints');
       if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
       try {
@@ -14884,7 +14899,7 @@
           note: note
         }));
         if (res && res.ok) {
-          showToast('บันทึกคะแนน ' + (points > 0 ? '+' : '') + points + ' ให้ ' + res.addedCount + ' คนเรียบร้อยแล้ว', 'success');
+          showToast('บันทึก ' + signedPoints + ' คะแนนให้ ' + targetLabel + ' แล้ว (' + res.addedCount + ' คน)', 'success');
           document.getElementById('awardNoteInput').value = '';
           await loadGamificationAdmin(true);
         } else {
@@ -15016,6 +15031,14 @@
     }
 
     // ---- Trainee Portal Menu 7: คะแนนสะสม & ผลสอบของฉัน ----
+    function showTraineeGamificationLoadError(message) {
+      const box = document.getElementById('tpGamiLeaderboardList');
+      if (box) {
+        box.innerHTML = '<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-center text-rose-800">' + escHtml(message) + '</div>';
+      }
+      showToast(message, 'error');
+    }
+
     async function loadTraineeGamification(force) {
       if (!state.traineeToken) return;
       if (state.traineeGamification && !force) {
@@ -15027,9 +15050,11 @@
         if (res && res.ok) {
           state.traineeGamification = res;
           renderTraineeGamificationUi();
+        } else {
+          showTraineeGamificationLoadError((res && res.error) || 'โหลดคะแนนสะสมและกระดานจัดอันดับไม่สำเร็จ กรุณากดรีเฟรชอีกครั้ง');
         }
       } catch (err) {
-        showToast(err.message, 'error');
+        showTraineeGamificationLoadError(err.message || 'โหลดคะแนนสะสมและกระดานจัดอันดับไม่สำเร็จ');
       }
     }
 
