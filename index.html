@@ -1359,239 +1359,336 @@
         </div>
       </div>
 
-      <!-- ===== TAB 6: ตั้งค่า & สำรองข้อมูล ===== -->
+      <!-- ===== TAB 7: ตั้งค่าระบบ & สำรองข้อมูล (จัดหมวดหมู่ชัดเจน + ตัวอักษรใหญ่ขึ้น) ===== -->
       <div id="tab-settings" class="tab-panel hidden space-y-5">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Project Settings -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-            <h2 class="font-bold text-slate-900">ตั้งค่าโครงการ &amp; สวิตช์หน้างาน</h2>
-            <div class="space-y-3 text-sm">
-              <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อโครงการ</label>
-                <input id="cfgProjectName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div class="grid grid-cols-2 gap-3">
+        <!-- แถบหัวหน้า & ปุ่มบันทึกด่วน -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">⚙️ ตั้งค่าระบบ &amp; การจัดการหลังบ้าน</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">จัดแยกตามหมวดหมู่การทำงาน • กดปุ่ม <b>บันทึกการตั้งค่าทั้งหมด</b> หลังแก้ไขเสร็จ</p>
+          </div>
+          <button type="button" onclick="saveSettingsConfig()"
+                  class="min-h-[44px] px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow-sm inline-flex items-center justify-center gap-2">
+            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>บันทึกการตั้งค่าทั้งหมด</span>
+          </button>
+        </div>
+
+        <!-- โครงสร้าง 2 คอลัมน์ แบ่งตามหมวดหมู่ -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
+          <!-- คอลัมน์ซ้าย: หมวด 1, 2, 3 -->
+          <div class="space-y-5">
+            <!-- หมวด 1: ข้อมูลโครงการ & เกณฑ์ชั่วโมง/มาสาย -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                <span class="w-8 h-8 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center text-base shrink-0">📋</span>
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">ชั่วโมงเป้าหมายหลักสูตร (ชม.)</label>
-                  <input id="cfgTotalHours" type="number" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">เกณฑ์ผ่านวุฒิบัตร (%)</label>
-                  <input id="cfgPassPercent" type="number" min="1" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">รอบเปลี่ยน Dynamic QR (วินาที)</label>
-                  <input id="cfgQrRotateSec" type="number" min="15" max="60" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">มุมใบหน้าขั้นต่ำ (1–5 มุม)</label>
-                  <input id="cfgFaceMinSamples" type="number" min="1" max="5" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">เวลามาสายมาตรฐานรอบเช้า (HH:mm)</label>
-                  <input id="cfgLateMorning" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">เวลามาสายมาตรฐานรอบบ่าย (HH:mm)</label>
-                  <input id="cfgLateAfternoon" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  <h3 class="text-base font-bold text-slate-900">1. ข้อมูลโครงการ &amp; เกณฑ์การนับชั่วโมง</h3>
+                  <p class="text-xs text-slate-500">ชื่อโครงการ, ชั่วโมงเป้าหมาย, เกณฑ์ผ่าน, และการนับมาสาย</p>
                 </div>
               </div>
-              <div class="space-y-2 pt-1">
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+
+              <div class="space-y-3.5 text-sm">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">ชื่อโครงการ</label>
+                  <input id="cfgProjectName" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-slate-900" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <div class="text-xs font-semibold text-amber-950">เปิดใช้งานการนับสถานะมาสาย</div>
-                    <div class="text-[11px] text-amber-800/80">หากปิดสวิตช์นี้ ทุกคนที่เช็คชื่อจะได้รับสถานะตรงเวลา</div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">ชั่วโมงเป้าหมายหลักสูตร (ชม.)</label>
+                    <input id="cfgTotalHours" type="number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
                   </div>
-                  <input id="cfgLateCheckEnabled" type="checkbox" class="w-4 h-4 accent-amber-600 shrink-0 ml-2" />
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">เกณฑ์ผ่านวุฒิบัตร (%)</label>
+                    <input id="cfgPassPercent" type="number" min="1" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">เวลามาสายมาตรฐานรอบเช้า</label>
+                    <input id="cfgLateMorning" type="time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">เวลามาสายมาตรฐานรอบบ่าย</label>
+                    <input id="cfgLateAfternoon" type="time" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                </div>
+
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+                  <div>
+                    <div class="text-sm font-semibold text-amber-950">เปิดใช้งานการนับสถานะมาสาย</div>
+                    <div class="text-xs text-amber-800/85 mt-0.5">หากปิดสวิตช์นี้ ทุกคนที่เช็คชื่อจะได้รับสถานะตรงเวลา</div>
+                  </div>
+                  <input id="cfgLateCheckEnabled" type="checkbox" class="w-5 h-5 accent-amber-600 shrink-0" />
                 </label>
-                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2.5">
-                  <label class="flex items-center justify-between cursor-pointer">
-                    <div>
-                      <div class="text-xs font-semibold text-indigo-950">เปิดใช้งานโหมดเช็คชื่อด่วน (เช็คชื่อทุกคนพร้อมกัน)</div>
-                      <div class="text-[11px] text-indigo-800/80">ใช้ช่วงวันแรกๆ ที่ลงทะเบียนใบหน้าไม่ทัน และปิดได้ทันทีหลังจบงานเพื่อกันกดพลาด</div>
+
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">แบ่งคิดชั่วโมงครึ่งเช้า 50% / ครึ่งบ่าย 50%</div>
+                    <div class="text-xs text-slate-500 mt-0.5">เช่น วันละ 6 ชม. = เช้า 3 ชม. + บ่าย 3 ชม.</div>
+                  </div>
+                  <input id="cfgHalfDaySplit" type="checkbox" class="w-5 h-5 accent-blue-900 shrink-0" />
+                </label>
+              </div>
+            </div>
+
+            <!-- หมวด 2: ศูนย์รวมผู้เข้าอบรม & ลิงก์ส่งใบประกาศ -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-900 flex items-center justify-center text-base shrink-0">🎓</span>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">2. ศูนย์รวมผู้เข้าอบรม &amp; e-Learning</h3>
+                  <p class="text-xs text-slate-500">ลิงก์ส่งเข้ากลุ่ม LINE และช่องตั้งค่าลิงก์ฟอร์มส่งใบประกาศ</p>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-3">
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <div>
+                    <div class="text-sm font-bold text-blue-950 flex flex-wrap items-center gap-1.5">
+                      <span>เปิดใช้งานศูนย์รวมผู้เข้าอบรม (ลิงก์เดียวจบ)</span>
+                      <span class="px-2 py-0.5 rounded bg-blue-800 text-white text-[11px] font-bold">v20</span>
                     </div>
-                    <input id="cfgBulkCheckInEnabled" type="checkbox" class="w-4 h-4 accent-indigo-600 shrink-0 ml-2" />
+                    <div class="text-xs text-blue-800/85 mt-0.5">ผู้เข้าอบรมเปิดลิงก์นี้แล้วเห็นเฉพาะเมนูของตัวเอง (ไม่มีหน้ากรอก PIN เจ้าหน้าที่)</div>
+                  </div>
+                  <input id="cfgTraineePortalEnabled" type="checkbox" checked class="w-5 h-5 accent-blue-700 shrink-0" />
+                </label>
+                <div class="pt-2.5 border-t border-blue-200/80 space-y-1.5">
+                  <div class="text-xs font-semibold text-blue-950">ลิงก์ส่งเข้ากลุ่ม LINE ให้ผู้เข้าอบรม</div>
+                  <div class="flex flex-wrap gap-2">
+                    <input id="traineePortalUrlInput" type="text" readonly class="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-blue-200 bg-white text-xs font-mono text-slate-700" />
+                    <button type="button" onclick="copyInputValue('traineePortalUrlInput')" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold whitespace-nowrap">คัดลอกลิงก์</button>
+                    <button type="button" onclick="openTraineePortalShareModal()" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap">เปิด QR Code</button>
+                  </div>
+                </div>
+                <div class="pt-2.5 border-t border-blue-200/80 space-y-1.5">
+                  <label for="cfgELearningCertFormUrl" class="block text-xs sm:text-sm font-semibold text-blue-950">📤 ลิงก์ Google Form ส่งใบประกาศ e-Learning (ไม่บังคับ)</label>
+                  <input id="cfgELearningCertFormUrl" type="url" placeholder="https://docs.google.com/forms/... (เว้นว่างไว้เพื่อซ่อนปุ่ม)"
+                         class="w-full px-3 py-2 rounded-lg border border-blue-200 bg-white text-sm text-slate-800 placeholder:text-slate-400" />
+                  <div class="text-xs text-blue-800/80">เว้นว่างไว้ = ซ่อนปุ่มบนหน้าผู้เข้าอบรม • เมื่อสร้าง Form เสร็จให้วางลิงก์แล้วกดบันทึก ปุ่มส่งใบประกาศจะโผล่ในเมนู 6 ทันที</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- หมวด 3: การเช็คชื่อหน้างาน & QR Code -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-900 flex items-center justify-center text-base shrink-0">📱</span>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">3. การเช็คชื่อหน้างาน &amp; QR Code</h3>
+                  <p class="text-xs text-slate-500">Dynamic QR, บัตร QR ประจำตัว, พิกัด GPS, เช็คชื่อด่วน, และโหมดสนุก</p>
+                </div>
+              </div>
+
+              <div class="space-y-3 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">รอบเปลี่ยน Dynamic QR (วินาที)</label>
+                    <input id="cfgQrRotateSec" type="number" min="15" max="60" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  </div>
+                  <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer min-h-[46px]">
+                    <span class="text-sm font-semibold text-slate-800">บังคับตรวจพิกัด GPS ตอนสแกน QR</span>
+                    <input id="cfgGpsEnforce" type="checkbox" class="w-5 h-5 accent-blue-900 shrink-0" />
                   </label>
-                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-200/70">
-                    <span class="text-xs font-medium text-indigo-950">สิทธิ์ผู้กดเช็คชื่อทุกคนพร้อมกัน</span>
-                    <select id="cfgBulkCheckInRole" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-white text-xs font-semibold text-slate-800">
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
+                  <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                      <div class="text-sm font-bold text-teal-950 flex flex-wrap items-center gap-1.5">
+                        <span>บัตร QR ประจำตัว (เปลี่ยนทุก <span id="cfgPersonalQrRotateSec">30</span> วิ)</span>
+                        <span class="px-2 py-0.5 rounded bg-teal-700 text-white text-[11px] font-bold">เฉพาะ ADMIN</span>
+                      </div>
+                      <div id="cfgPersonalQrHint" class="text-xs text-teal-800/85 mt-0.5">ผู้เข้าอบรมเปิดหน้าบัตร QR เพื่อแสดงรหัสเปลี่ยนอัตโนมัติ (ใช้รอบเวลาเปลี่ยน QR ด้านบนร่วมกัน)</div>
+                    </div>
+                    <input id="cfgPersonalQrEnabled" type="checkbox" class="w-5 h-5 accent-teal-600 shrink-0" />
+                  </label>
+                  <div class="pt-2 border-t border-teal-200/80 space-y-1.5">
+                    <div class="text-xs font-semibold text-teal-900">ลิงก์เปิด QR ประจำตัวสำหรับผู้เข้าอบรม</div>
+                    <div class="flex gap-2">
+                      <input id="myQrUrlInput" type="text" readonly class="flex-1 px-3 py-2 rounded-lg border border-teal-200 bg-white text-xs font-mono text-slate-700" />
+                      <button type="button" onclick="copyInputValue('myQrUrlInput')" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold whitespace-nowrap">คัดลอก</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2.5">
+                  <label class="flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                      <div class="text-sm font-bold text-indigo-950">โหมดเช็คชื่อด่วน (เช็คชื่อทุกคนพร้อมกัน)</div>
+                      <div class="text-xs text-indigo-800/85 mt-0.5">ใช้ช่วงวันแรกๆ ที่ลงทะเบียนใบหน้าไม่ทัน และปิดได้ทันทีหลังจบงานเพื่อกันกดพลาด</div>
+                    </div>
+                    <input id="cfgBulkCheckInEnabled" type="checkbox" class="w-5 h-5 accent-indigo-600 shrink-0" />
+                  </label>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-200/80">
+                    <span class="text-xs sm:text-sm font-semibold text-indigo-950">สิทธิ์ผู้กดเช็คชื่อทุกคนพร้อมกัน</span>
+                    <select id="cfgBulkCheckInRole" class="px-3 py-2 rounded-lg border border-indigo-300 bg-white text-xs sm:text-sm font-semibold text-slate-800">
                       <option value="ADMIN">เฉพาะผู้ดูแลระบบ (ADMIN)</option>
                       <option value="ALL_STAFF">เจ้าหน้าที่ทุกคน (ADMIN + STAFF)</option>
                     </select>
                   </div>
                 </div>
-                <!-- ลิงก์สำหรับผู้เข้าอบรม (Trainee Portal — v20) -->
-                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-2.5">
-                  <label class="flex items-center justify-between cursor-pointer">
-                    <div>
-                      <div class="text-xs font-semibold text-blue-950 flex flex-wrap items-center gap-1.5">
-                        <span>🎓 เปิดใช้งานศูนย์รวมผู้เข้าอบรม (ลิงก์เดียวจบสำหรับผู้เข้าอบรม)</span>
-                        <span class="px-1.5 py-0.5 rounded bg-blue-800 text-white text-[10px] font-bold">v20</span>
-                      </div>
-                      <div class="text-[11px] text-blue-800/85 mt-0.5">ผู้เข้าอบรมเปิดลิงก์นี้แล้วเห็นเฉพาะ 5 เมนูของตัวเอง (ไม่มีหน้ากรอก PIN เจ้าหน้าที่)</div>
-                    </div>
-                    <input id="cfgTraineePortalEnabled" type="checkbox" checked class="w-4 h-4 accent-blue-700 shrink-0 ml-2" />
-                  </label>
-                  <div class="pt-2 border-t border-blue-200/70 space-y-1.5">
-                    <div class="text-[11px] font-medium text-blue-950">ลิงก์ส่งเข้ากลุ่ม LINE ให้ผู้เข้าอบรม</div>
-                    <div class="flex flex-wrap gap-1.5">
-                      <input id="traineePortalUrlInput" type="text" readonly class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-[11px] font-mono text-slate-700" />
-                      <button type="button" onclick="copyInputValue('traineePortalUrlInput')" class="min-h-[34px] px-3 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">คัดลอกลิงก์</button>
-                      <button type="button" onclick="openTraineePortalShareModal()" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">เปิด QR Code</button>
-                    </div>
+
+                <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">🎉 เปิดใช้งาน โหมดสนุก (Fun Check-in)</div>
+                    <div class="text-xs text-slate-500 mt-0.5">สุ่มภารกิจยิ้ม/ทักทายตอนสแกนเช็คชื่อหน้าห้อง</div>
                   </div>
-                  <div class="pt-2 border-t border-blue-200/70 space-y-1.5">
-                    <label for="cfgELearningCertFormUrl" class="block text-[11px] font-semibold text-blue-950">📤 ลิงก์ Google Form ส่งใบประกาศ e-Learning (ไม่บังคับ)</label>
-                    <input id="cfgELearningCertFormUrl" type="url" placeholder="https://docs.google.com/forms/... (เว้นว่างไว้เพื่อซ่อนปุ่ม)"
-                           class="w-full px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white text-xs text-slate-800 placeholder:text-slate-400" />
-                    <div class="text-[10px] text-blue-800/80">เว้นว่างไว้ = ซ่อนปุ่มบนหน้าผู้เข้าอบรม • เมื่อสร้าง Form เสร็จให้วางลิงก์แล้วกดบันทึก ปุ่มส่งใบประกาศจะโผล่ในเมนู 6 ทันที</div>
-                  </div>
+                  <input id="cfgFunMode" type="checkbox" class="w-5 h-5 accent-blue-900 shrink-0" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- คอลัมน์ขวา: หมวด 4, 5, 6 -->
+          <div class="space-y-5">
+            <!-- หมวด 4: ระบบใบหน้า AI & ความปลอดภัย -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center text-base shrink-0">🤖</span>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">4. ระบบใบหน้า AI &amp; ความปลอดภัย</h3>
+                  <p class="text-xs text-slate-500">การลงทะเบียนใบหน้าเอง (Self-Enrollment) และป้องกันการใช้รูปถ่ายสแกน</p>
                 </div>
-                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
-                  <label class="flex items-center justify-between cursor-pointer">
-                    <div>
-                      <div class="text-xs font-semibold text-teal-950 flex flex-wrap items-center gap-1.5">
-                        <span>เปิดใช้งานการเช็คชื่อด้วยบัตร QR ประจำตัว (เปลี่ยนทุก <span id="cfgPersonalQrRotateSec">30</span> วินาที)</span>
-                        <span class="px-1.5 py-0.5 rounded bg-teal-700 text-white text-[10px] font-bold">เฉพาะ ADMIN</span>
-                      </div>
-                      <div id="cfgPersonalQrHint" class="text-[11px] text-teal-800/85 mt-0.5">ผู้เข้าอบรมเปิดหน้าบัตร QR เพื่อแสดงรหัสเปลี่ยนอัตโนมัติ (ใช้รอบเวลาเปลี่ยน QR ด้านบนร่วมกัน)</div>
-                    </div>
-                    <input id="cfgPersonalQrEnabled" type="checkbox" class="w-4 h-4 accent-teal-600 shrink-0 ml-2" />
-                  </label>
-                  <div class="pt-2 border-t border-teal-200/70 space-y-1">
-                    <div class="text-[11px] font-medium text-teal-900">ลิงก์เปิด QR ประจำตัวสำหรับผู้เข้าอบรม</div>
-                    <div class="flex gap-1.5">
-                      <input id="myQrUrlInput" type="text" readonly class="flex-1 px-2.5 py-1.5 rounded-lg border border-teal-200 bg-white text-[11px] font-mono text-slate-700" />
-                      <button type="button" onclick="copyInputValue('myQrUrlInput')" class="min-h-[34px] px-3 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold whitespace-nowrap">คัดลอก</button>
-                    </div>
-                  </div>
+              </div>
+
+              <div class="space-y-3 text-sm">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">มุมใบหน้าขั้นต่ำ (1–5 มุม)</label>
+                  <input id="cfgFaceMinSamples" type="number" min="1" max="5" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
                 </div>
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span class="text-xs font-medium">เปิดใช้งาน โหมดสนุก (Fun Check-in)</span>
-                  <input id="cfgFunMode" type="checkbox" class="w-4 h-4 accent-blue-900 shrink-0 ml-2" />
-                </label>
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span class="text-xs font-medium">เปิดรับ Self-Enrollment (ให้ผู้เข้าอบรมส่งใบหน้าเอง)</span>
-                  <input id="cfgSelfEnroll" type="checkbox" class="w-4 h-4 accent-blue-900 shrink-0 ml-2" />
-                </label>
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span class="text-xs font-medium">อนุมัติใบหน้าลงทะเบียนเองอัตโนมัติ</span>
-                  <input id="cfgFaceAutoApprove" type="checkbox" class="w-4 h-4 accent-blue-900 shrink-0 ml-2" />
-                </label>
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span class="text-xs font-medium">เปิดปุ่มอัปโหลดรูปถ่ายสำรองในหน้าลงทะเบียนเอง</span>
-                  <input id="cfgFaceAllowUpload" type="checkbox" class="w-4 h-4 accent-blue-900 shrink-0 ml-2" />
-                </label>
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span class="text-xs font-medium">เก็บภาพย่อขนาดเล็ก (&lt; 8KB) สำหรับตรวจเทียบใบหน้า</span>
-                  <input id="cfgFaceSaveThumb" type="checkbox" class="w-4 h-4 accent-blue-900 shrink-0 ml-2" />
-                </label>
 
                 <!-- ป้องกันการสแกนด้วยภาพถ่าย (Face Liveness Detection — v18.1) -->
-                <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                      <span>🛡️ ป้องกันการสแกนด้วยภาพถ่าย (Face Liveness Detection)</span>
-                      <span class="px-1.5 py-0.5 rounded bg-amber-700 text-white text-[10px] font-bold">เฉพาะ ADMIN</span>
-                    </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/85 border border-amber-200 space-y-2">
+                  <div class="text-sm font-bold text-amber-950 flex flex-wrap items-center gap-1.5">
+                    <span>🛡️ ป้องกันการสแกนด้วยภาพถ่าย (Face Liveness)</span>
+                    <span class="px-2 py-0.5 rounded bg-amber-700 text-white text-[11px] font-bold">เฉพาะ ADMIN</span>
                   </div>
                   <select id="cfgFaceLivenessMode"
-                          class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs font-semibold text-slate-800">
+                          class="w-full px-3 py-2.5 rounded-lg border border-amber-300 bg-white text-xs sm:text-sm font-semibold text-slate-800">
                     <option value="PASSIVE">PASSIVE (แนะนำ) — ต้องกะพริบตา หรือขยับมุมหน้า 3 มิติเล็กน้อย (~1–2 วิ • กันรูปถ่ายบน iPad/กระดาษ)</option>
                     <option value="CHALLENGE">CHALLENGE (เข้มงวด) — สุ่มสั่งทำท่า กะพริบตา / ยิ้ม / หันหน้า (~2–3 วิ • กันทั้งรูปถ่ายและคลิปอัดไว้)</option>
                     <option value="OFF">OFF (ปิดชั่วคราว) — สแกนผ่านทันที (~0.5 วิ • เหมาะเมื่อมีเจ้าหน้าที่ยืนเฝ้าหน้ากล้อง)</option>
                   </select>
-                  <p id="cfgFaceLivenessHint" class="text-[11px] text-amber-900/85 leading-relaxed">
+                  <p id="cfgFaceLivenessHint" class="text-xs text-amber-900/85 leading-relaxed">
                     ทำงานด้วยจุดใบหน้า 68 จุด (ไม่ต้องใช้กล้อง 3D) และแจ้งเตือนสีแดงให้เจ้าหน้าที่เห็นทันทีหากค้างภาพนิ่งเกิน 5 วินาที
                   </p>
                 </div>
 
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span class="text-xs font-medium">บังคับตรวจพิกัด GPS ตอนสแกน Dynamic QR</span>
-                  <input id="cfgGpsEnforce" type="checkbox" class="w-4 h-4 accent-blue-900 shrink-0 ml-2" />
-                </label>
-                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span class="text-xs font-medium">แบ่งคิดชั่วโมงครึ่งเช้า 50% / ครึ่งบ่าย 50%</span>
-                  <input id="cfgHalfDaySplit" type="checkbox" class="w-4 h-4 accent-blue-900 shrink-0 ml-2" />
-                </label>
-
-                <!-- โหมดแจ้งเตือนวันเกิดและใกล้วันเกิด (v17) -->
-                <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2">
-                  <div class="text-xs font-bold text-rose-950">🎂 โหมดแจ้งเตือนวันเกิดผู้เข้าอบรม (v17)</div>
-                  <label class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-medium text-slate-800">เปิดแถบแจ้งเตือนวันเกิดและใกล้วันเกิด (แท็บ 1 &amp; แท็บ 4)</span>
-                    <input id="cfgBirthdayAlertEnabled" type="checkbox" class="w-4 h-4 accent-rose-600 shrink-0" />
+                <div class="space-y-2">
+                  <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <span class="text-sm font-medium text-slate-800">เปิดรับ Self-Enrollment (ให้ผู้เข้าอบรมส่งใบหน้าเอง)</span>
+                    <input id="cfgSelfEnroll" type="checkbox" class="w-5 h-5 accent-blue-900 shrink-0" />
                   </label>
-                  <div class="flex items-center justify-between gap-2 text-xs">
-                    <label for="cfgBirthdayLookaheadDays" class="font-medium text-slate-800">แจ้งเตือนล่วงหน้า (วัน, 0–30):</label>
-                    <input id="cfgBirthdayLookaheadDays" type="number" min="0" max="30" step="1" value="7"
-                           class="w-20 px-2.5 py-1 rounded-lg border border-rose-300 bg-white text-xs text-center font-mono" />
-                  </div>
-                  <label class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-medium text-slate-800">แสดงข้อความอวยพรวันเกิดตอนสแกนเช็คชื่อ (AI / QR)</span>
-                    <input id="cfgBirthdayCheckInGreeting" type="checkbox" class="w-4 h-4 accent-rose-600 shrink-0" />
+                  <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <span class="text-sm font-medium text-slate-800">อนุมัติใบหน้าลงทะเบียนเองอัตโนมัติ</span>
+                    <input id="cfgFaceAutoApprove" type="checkbox" class="w-5 h-5 accent-blue-900 shrink-0" />
+                  </label>
+                  <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <span class="text-sm font-medium text-slate-800">เปิดปุ่มอัปโหลดรูปถ่ายสำรองในหน้าลงทะเบียนเอง</span>
+                    <input id="cfgFaceAllowUpload" type="checkbox" class="w-5 h-5 accent-blue-900 shrink-0" />
+                  </label>
+                  <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <span class="text-sm font-medium text-slate-800">เก็บภาพย่อขนาดเล็ก (&lt; 8KB) สำหรับตรวจเทียบใบหน้า</span>
+                    <input id="cfgFaceSaveThumb" type="checkbox" class="w-5 h-5 accent-blue-900 shrink-0" />
                   </label>
                 </div>
               </div>
-              <button type="button" onclick="saveSettingsConfig()"
-                      class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold inline-flex items-center justify-center gap-2">
-                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                <span>บันทึกการตั้งค่า</span>
-              </button>
             </div>
-          </div>
 
-          <!-- Staff Accounts -->
-          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="font-bold text-slate-900">บัญชีเจ้าหน้าที่</h2>
-                <span class="text-[11px] text-slate-500">เข้ารหัส PIN อย่างปลอดภัย • สร้างรหัส STF-XX อัตโนมัติเมื่อเพิ่มใหม่</span>
+            <!-- หมวด 5: แจ้งเตือนวันเกิด -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <div class="flex items-center gap-2 pb-2.5 border-b border-slate-100">
+                <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center text-base shrink-0">🎂</span>
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">5. แจ้งเตือนวันเกิดผู้เข้าอบรม</h3>
+                  <p class="text-xs text-slate-500">แถบแจ้งเตือนใกล้วันเกิดและข้อความอวยพรตอนสแกนเช็คชื่อ</p>
+                </div>
               </div>
-              <button type="button" onclick="addStaffDraftRow()"
-                      class="min-h-[38px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">
-                + เพิ่มเจ้าหน้าที่
+
+              <div class="p-3.5 rounded-xl bg-rose-50/75 border border-rose-200 space-y-3 text-sm">
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <span class="font-medium text-slate-800">เปิดแถบแจ้งเตือนวันเกิดและใกล้วันเกิด (แท็บ 1 &amp; แท็บ 4)</span>
+                  <input id="cfgBirthdayAlertEnabled" type="checkbox" class="w-5 h-5 accent-rose-600 shrink-0" />
+                </label>
+                <div class="flex items-center justify-between gap-3 pt-1 border-t border-rose-200/70">
+                  <label for="cfgBirthdayLookaheadDays" class="font-medium text-slate-800">แจ้งเตือนล่วงหน้า (วัน, 0–30):</label>
+                  <input id="cfgBirthdayLookaheadDays" type="number" min="0" max="30" step="1" value="7"
+                         class="w-24 px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-sm text-center font-mono" />
+                </div>
+                <label class="flex items-center justify-between gap-3 pt-1 border-t border-rose-200/70 cursor-pointer">
+                  <span class="font-medium text-slate-800">แสดงข้อความอวยพรวันเกิดตอนสแกนเช็คชื่อ (AI / QR)</span>
+                  <input id="cfgBirthdayCheckInGreeting" type="checkbox" class="w-5 h-5 accent-rose-600 shrink-0" />
+                </label>
+              </div>
+            </div>
+
+            <!-- หมวด 6: บัญชีเจ้าหน้าที่ -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-900 flex items-center justify-center text-base shrink-0">👥</span>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">6. บัญชีเจ้าหน้าที่</h3>
+                    <span class="text-xs text-slate-500">เข้ารหัส PIN อย่างปลอดภัย • สร้างรหัส STF-XX อัตโนมัติเมื่อเพิ่มใหม่</span>
+                  </div>
+                </div>
+                <button type="button" onclick="addStaffDraftRow()"
+                        class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap">
+                  + เพิ่มเจ้าหน้าที่
+                </button>
+              </div>
+              <div id="staffListBox" class="space-y-3"></div>
+              <button type="button" onclick="saveStaffList()"
+                      class="w-full py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>บันทึกบัญชีเจ้าหน้าที่</span>
               </button>
             </div>
-            <div id="staffListBox" class="space-y-3"></div>
-            <button type="button" onclick="saveStaffList()"
-                    class="w-full py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-sm inline-flex items-center justify-center gap-2">
-              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-              <span>บันทึกบัญชีเจ้าหน้าที่</span>
-            </button>
           </div>
         </div>
 
-        <!-- Backup & Maintenance -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="font-bold text-slate-900">สำรองข้อมูล &amp; ตรวจสอบฐานข้อมูล</h3>
-            <p class="text-xs text-slate-500">ดาวน์โหลดไฟล์สำรอง JSON/CSV ตรวจสอบหัวตารางทั้ง 8 แท็บ หรือซ่อมคอลัมน์ Audit_Log</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="exportFullBackupJson()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Export JSON ทั้งระบบ</button>
-            <button type="button" onclick="exportAttendanceCsv()" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Export Attendance CSV</button>
-            <button type="button" onclick="runRepairAuditLogFromUi()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">ซ่อมคอลัมน์ Audit_Log</button>
-            <button type="button" onclick="runSetupSheetFromUi()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold">ตรวจ/อัปเกรดหัวตาราง (setupSheet)</button>
-          </div>
+        <!-- ปุ่มบันทึกการตั้งค่าหลัก (ด้านล่าง) -->
+        <div class="flex justify-end">
+          <button type="button" onclick="saveSettingsConfig()"
+                  class="w-full sm:w-auto min-h-[46px] px-8 py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm sm:text-base font-bold shadow-md inline-flex items-center justify-center gap-2">
+            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>บันทึกการตั้งค่าทั้งหมด (หมวด 1–5)</span>
+          </button>
         </div>
 
-        <!-- Audit Log Table -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-          <h3 class="font-bold text-slate-900">ประวัติการแก้ไขหลังบ้านล่าสุด</h3>
-          <div class="overflow-x-auto max-h-80">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-100 text-slate-700 sticky top-0">
-                <tr>
-                  <th class="p-2.5">เวลา</th>
-                  <th class="p-2.5">เจ้าหน้าที่</th>
-                  <th class="p-2.5">การกระทำ</th>
-                  <th class="p-2.5">เป้าหมาย</th>
-                  <th class="p-2.5">รายละเอียด / เหตุผล</th>
-                </tr>
-              </thead>
-              <tbody id="auditLogTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
+        <!-- หมวด 7: สำรองข้อมูล, ซ่อมฐานข้อมูล & ประวัติการแก้ไข -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center text-base shrink-0">💾</span>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">7. สำรองข้อมูล &amp; ตรวจสอบฐานข้อมูล</h3>
+                <p class="text-xs sm:text-sm text-slate-500">ดาวน์โหลดไฟล์สำรอง JSON/CSV ตรวจสอบหัวตาราง หรือซ่อมคอลัมน์ Audit_Log</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportFullBackupJson()" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold">Export JSON ทั้งระบบ</button>
+              <button type="button" onclick="exportAttendanceCsv()" class="min-h-[40px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Export Attendance CSV</button>
+              <button type="button" onclick="runRepairAuditLogFromUi()" class="min-h-[40px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">ซ่อมคอลัมน์ Audit_Log</button>
+              <button type="button" onclick="runSetupSheetFromUi()" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-semibold">ตรวจ/อัปเกรดหัวตาราง (setupSheet)</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <h4 class="text-sm sm:text-base font-bold text-slate-900">📜 ประวัติการแก้ไขหลังบ้านล่าสุด</h4>
+            <div class="overflow-x-auto max-h-80 rounded-xl border border-slate-200">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                  <tr>
+                    <th class="p-3">เวลา</th>
+                    <th class="p-3">เจ้าหน้าที่</th>
+                    <th class="p-3">การกระทำ</th>
+                    <th class="p-3">เป้าหมาย</th>
+                    <th class="p-3">รายละเอียด / เหตุผล</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
