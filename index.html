@@ -68,6 +68,31 @@
       }
     }
     #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+    /* v31 UX-1: แถบสถานะซิงก์ / UX-4: โฟกัสมองเห็นชัด / UX-2: ผลสแกนอ่านง่าย */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+    textarea:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+      outline: 3px solid #1d4ed8 !important;
+      outline-offset: 2px !important;
+    }
+    .sync-status-bar { position: relative; z-index: 29; }
+    .sync-status-bar .sync-dot { width: .55rem; height: .55rem; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
+    #scanBanner { max-height: 42vh; overflow-y: auto; }
+    #pqrFsBanner { max-height: 45vh; overflow-y: auto; }
+    @media (max-width: 640px) {
+      #kioskCameraStage { height: 60vh !important; min-height: 340px !important; max-height: 72vh !important; }
+      #scanBanner { max-height: 38vh; }
+      .tab-btn { font-size: 13px !important; }
+    }
+    /* v31 UX-6: บนจอเล็ก/แท็บเล็ต ให้แถบเลือกรอบอบรมเกาะใต้หัวเว็บตลอดเวลา */
+    @media (max-width: 1023px) {
+      .scan-session-bar {
+        position: sticky;
+        top: var(--app-header-h, 0px);
+        z-index: 24;
+        box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.25);
+      }
+    }
     @media print {
       #viewLogin, #viewAdmin, #viewMobileQr, #viewMobileEnroll, #viewMobileMyQr, #toastBox, #confettiCanvas,
       #modalParticipant, #modalSession, #modalExecSummary, #modalLateSettings, #modalBulkQuickCheckIn, #modalAdvanceLeave,
@@ -113,6 +138,80 @@
 
   <!-- Toast Notification -->
   <div id="toastBox" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- v31 UX-1: รายการเช็คชื่อที่ยังไม่ขึ้นชีต (ดูได้ทุกเมื่อ) -->
+  <div id="pendingQueuePanel" class="hidden fixed inset-0 z-[80] bg-slate-950/60 p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between gap-3 p-4 border-b border-slate-200">
+        <div class="min-w-0">
+          <h2 class="font-bold text-slate-900 text-base">รายการเช็คชื่อที่ยังไม่ขึ้นชีต</h2>
+          <p id="pendingQueueSummary" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closePendingQueuePanel()"
+                class="shrink-0 min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          ปิด ✕
+        </button>
+      </div>
+      <div id="pendingQueueList" class="p-4 space-y-2 max-h-[52vh] overflow-y-auto text-sm"></div>
+      <div class="p-4 border-t border-slate-200 flex flex-wrap gap-2 justify-end">
+        <button type="button" onclick="copyPendingQueueText()"
+                class="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-semibold">
+          คัดลอกไว้สำรอง
+        </button>
+        <button type="button" onclick="flushOfflineQueue(true)"
+                class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+          ลองซิงก์อีกครั้ง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v31 UX-8: รายงานปัญหาเช็คชื่อ (เก็บในเครื่อง/คัดลอกส่งเจ้าหน้าที่ ไม่เก็บภาพใบหน้าหรือข้อมูลอ่อนไหว) -->
+  <div id="issueReportPanel" class="hidden fixed inset-0 z-[85] bg-slate-950/60 p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-lg mx-auto bg-white rounded-2xl shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between gap-3 p-4 border-b border-slate-200">
+        <div class="min-w-0">
+          <h2 class="font-bold text-slate-900 text-base">⚠️ รายงานปัญหาเช็คชื่อ</h2>
+          <p id="issueReportContext" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeIssueReportPanel()"
+                class="compact-touch-exempt shrink-0 min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">ปิด ✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-sm">
+        <div>
+          <label for="issueReportType" class="block text-xs font-semibold text-slate-700 mb-1">ปัญหาที่พบ</label>
+          <select id="issueReportType"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none">
+            <option value="สแกนใบหน้าไม่ผ่าน">สแกนใบหน้าไม่ผ่าน</option>
+            <option value="กล้องเปิดไม่ได้">กล้องเปิดไม่ได้</option>
+            <option value="สแกน QR แล้วไม่พบชื่อ">สแกน QR แล้วไม่พบชื่อ</option>
+            <option value="ขึ้นมาสายทั้งที่มาตรงเวลา">ขึ้นมาสายทั้งที่มาตรงเวลา</option>
+            <option value="ข้อมูลชั่วโมง/การเข้าเรียนไม่ถูกต้อง">ข้อมูลชั่วโมง/การเข้าเรียนไม่ถูกต้อง</option>
+            <option value="อื่น ๆ">อื่น ๆ</option>
+          </select>
+        </div>
+        <div>
+          <label for="issueReportNote" class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดเพิ่มเติม (ไม่บังคับ)</label>
+          <textarea id="issueReportNote" rows="3" maxlength="300"
+                    placeholder="เช่น ชื่อผู้เข้าอบรมและเวลาที่เกิดเหตุ (ไม่ต้องพิมพ์เลขบัตรหรือรหัส PIN)"
+                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"></textarea>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+          รายงานนี้บันทึกไว้ในเครื่องนี้ก่อน ยังไม่ถูกส่งเข้าระบบกลางโดยอัตโนมัติ — กด "คัดลอกข้อความส่งเจ้าหน้าที่" แล้วส่งต่อในแชตของทีมงานได้เลย ระบบไม่เก็บรูปหรือข้อมูลใบหน้าในรายงาน
+        </div>
+        <div class="flex flex-wrap gap-2 justify-end">
+          <button type="button" onclick="copyIssueReportText()"
+                  class="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-sm font-semibold">คัดลอกข้อความส่งเจ้าหน้าที่</button>
+          <button type="button" onclick="saveIssueReport()"
+                  class="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">บันทึกไว้ในเครื่องนี้</button>
+        </div>
+        <div class="pt-2 border-t border-slate-200">
+          <div class="text-xs font-bold text-slate-700 mb-1.5">รายงานที่บันทึกไว้ในเครื่องนี้ (<span id="issueReportCount">0</span>)</div>
+          <div id="issueReportList" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== 1. หน้าแรก: แยกชัดเจน ผู้เข้าอบรม vs เจ้าหน้าที่ (v20 UX) ==================== -->
   <section id="viewLogin" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-950 via-blue-900 to-indigo-900">
@@ -178,13 +277,25 @@
                  placeholder="กรอก PIN 6 หลัก"
                  class="w-full px-4 py-3 text-center text-2xl tracking-[0.4em] border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none" required />
           <p class="text-xs text-slate-400 mt-1.5 text-center">เฉพาะเจ้าหน้าที่โครงการ (กรอกผิดเกิน 5 ครั้ง ระบบจะล็อกชั่วคราว 15 นาที)</p>
-          <div id="loginErrorBox" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center"></div>
+          <div id="loginErrorBox" role="alert" aria-live="assertive" tabindex="-1" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center"></div>
         </div>
         <button id="loginBtn" type="submit"
                 class="w-full min-h-[48px] py-3 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-semibold transition">
           เข้าสู่ระบบเจ้าหน้าที่ / จุดสแกนหน้าห้อง
         </button>
       </form>
+
+      <!-- v31 UX-7: สรุปการใช้กล้อง/ตำแหน่งแบบภาษาคนทั่วไป ก่อนเริ่มใช้งาน -->
+      <details id="privacyNotice" class="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 leading-relaxed">
+        <summary class="cursor-pointer font-semibold text-slate-800">🔒 ระบบใช้กล้องและตำแหน่งทำอะไรบ้าง (อ่าน 15 วินาที)</summary>
+        <ul class="mt-2 space-y-1.5 list-disc pl-4">
+          <li><b>กล้อง/ใบหน้า:</b> ใช้ตอนลงทะเบียนใบหน้าและตอนเช็คชื่อหน้าห้อง เพื่อยืนยันว่าเป็นผู้เข้าอบรมตัวจริง ข้อมูลใบหน้าเก็บในระบบของโครงการ ไม่ได้ฝังอยู่ในหน้าเว็บสาธารณะ</li>
+          <li><b>ตำแหน่ง (GPS):</b> ใช้เฉพาะตอนเช็คชื่อผ่าน QR เมื่อผู้ดูแลเปิดใช้ เพื่อดูว่าอยู่ในบริเวณที่จัดอบรมหรือไม่</li>
+          <li><b>ข้อมูลการเข้าเรียน:</b> เก็บใน Google Sheets ของโครงการ เฉพาะเจ้าหน้าที่ที่ได้รับสิทธิ์จึงเข้าถึงได้</li>
+          <li><b>ไม่สะดวกสแกนใบหน้า:</b> แจ้งเจ้าหน้าที่หน้าห้องเพื่อให้เช็คชื่อด้วยวิธีอื่นได้ทุกครั้ง</li>
+          <li><b>ขอดูหรือขอแก้ไขข้อมูล:</b> ติดต่อเจ้าหน้าที่โครงการที่หน้างาน หรือผู้ดูแลระบบของโครงการ</li>
+        </ul>
+      </details>
     </div>
   </section>
 
@@ -246,6 +357,28 @@
           <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="gamification" onclick="openAdminTab('gamification')">10. 🏆 คะแนน &amp; ผลสอบ</button>
         </div>
       </nav>
+
+      <!-- v31 UX-1: แถบสถานะข้อมูล/ซิงก์ มองเห็นตลอดเวลา -->
+      <div id="syncStatusBar" class="sync-status-bar bg-slate-900 text-slate-100 border-t border-white/10">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="syncStatusDot" class="sync-dot bg-emerald-400"></span>
+            <span id="syncStatusText" class="font-semibold truncate">พร้อมใช้งาน</span>
+            <span id="syncStatusTime" class="text-slate-400 whitespace-nowrap"></span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openPendingQueuePanel()"
+                    class="compact-touch-exempt min-h-[30px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-semibold inline-flex items-center gap-1.5">
+              <span>ดูรายการค้าง</span>
+              <span id="syncStatusQueueChip" class="px-1.5 rounded bg-amber-400/20 text-amber-200 font-bold">0</span>
+            </button>
+            <button type="button" onclick="flushOfflineQueue(true)"
+                    class="compact-touch-exempt min-h-[30px] px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+              ซิงก์เดี๋ยวนี้
+            </button>
+          </div>
+        </div>
+      </div>
     </header>
 
     <!-- Main Content Container -->
@@ -253,8 +386,48 @@
 
       <!-- ===== TAB 1: จุดสแกนเช็คชื่อ (Hybrid + Fun Check-in) ===== -->
       <div id="tab-scan" class="tab-panel space-y-5">
+        <!-- v31 UX-5: งานวันนี้ (สรุปสั้น + ทางลัดงานประจำ) -->
+        <div id="todayWorkPanel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2.5 py-0.5 rounded-full bg-blue-900 text-white text-[11px] font-bold shrink-0">📌 งานวันนี้</span>
+              <span id="todayWorkSession" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">-</span>
+              <span id="todayWorkRound" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold whitespace-nowrap">-</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="toggleKioskCamera()"
+                      class="min-h-[40px] px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">📷 เปิด/ปิดกล้อง</button>
+              <button type="button" onclick="flushOfflineQueue(true)"
+                      class="min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">ซิงก์ข้อมูล</button>
+              <button type="button" onclick="openExecSummaryModal()"
+                      class="min-h-[40px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold whitespace-nowrap">สรุปส่งผู้บริหาร</button>
+              <button type="button" onclick="openIssueReportPanel()"
+                      class="min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold whitespace-nowrap">รายงานปัญหา</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-[11px] text-emerald-700">มาตรงเวลา</div>
+              <div id="todayWorkPresent" class="text-xl font-bold text-emerald-800">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-[11px] text-amber-700">มาสาย</div>
+              <div id="todayWorkLate" class="text-xl font-bold text-amber-800">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-[11px] text-rose-700">ยังไม่เช็คชื่อ</div>
+              <div id="todayWorkRemaining" class="text-xl font-bold text-rose-800">0</div>
+            </div>
+            <div class="p-2 rounded-xl bg-amber-50 border border-amber-300">
+              <div class="text-[11px] text-amber-800">รอซิงก์ขึ้นชีต</div>
+              <div id="todayWorkQueue" class="text-xl font-bold text-amber-900">0</div>
+            </div>
+          </div>
+          <div id="todayWorkNote" class="text-[11px] sm:text-xs text-slate-600"></div>
+        </div>
+
         <!-- Session Bar & Actions -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-2.5">
+        <div class="scan-session-bar bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-2.5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
             <div class="flex flex-col sm:flex-row gap-2 flex-1 min-w-0">
               <select id="activeSessionSelect" onchange="onSessionChange()"
@@ -423,6 +596,36 @@
                       aria-expanded="false">
                 <span>⚙️ ตั้งค่ากล้อง ▾</span>
               </button>
+              <button id="btnCameraHelp" type="button" onclick="toggleCameraHelp()"
+                      class="min-h-[42px] px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 whitespace-nowrap"
+                      aria-expanded="false" aria-controls="cameraHelpCard">
+                <span>❓ เปิดกล้องไม่ได้?</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- v31 UX-3: การ์ดช่วยเหลือเมื่อกล้องถูกปฏิเสธสิทธิ์/ไม่พบกล้อง -->
+          <div id="cameraHelpCard" class="hidden p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5" role="region" aria-label="วิธีแก้เมื่อเปิดกล้องไม่ได้">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-amber-950">เปิดกล้องไม่ได้? ใช้ทางสำรองได้ทันที</div>
+                <div id="cameraHelpReason" class="text-xs text-amber-800 mt-0.5">ทำตาม 3 ขั้นนี้ หรือเลือกใช้วิธีสำรองด้านล่างแทนการสแกนใบหน้า</div>
+              </div>
+              <button type="button" onclick="toggleCameraHelp(false)" aria-label="ปิดคำแนะนำการเปิดกล้อง"
+                      class="compact-touch-exempt w-9 h-9 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold shrink-0">✕</button>
+            </div>
+            <ol class="list-decimal pl-5 space-y-1 text-xs sm:text-sm text-amber-950">
+              <li>กดไอคอนกุญแจหรือกล้องข้างช่องที่อยู่เว็บ แล้วเลือก <b>"อนุญาต"</b> กล้อง จากนั้นกดเปิดกล้องอีกครั้ง</li>
+              <li>ถ้าเปิดผ่าน LINE หรือ Facebook ให้แตะ ⋮ หรือ 🧭 แล้วเลือก <b>"เปิดใน Safari / Chrome"</b></li>
+              <li>ถ้าใช้คอมพิวเตอร์ ให้เสียบกล้อง USB แล้วกด <b>"⚙️ ตั้งค่ากล้อง" → "↻ รีเฟรชกล้อง"</b> (ปิดโปรแกรมอื่นที่ใช้กล้องอยู่)</li>
+            </ol>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="openAdminTab('qr')"
+                      class="min-h-[44px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold">ใช้โหมด Dynamic QR แทน</button>
+              <button type="button" onclick="openAdminTab('scan'); setTimeout(focusQuickCheckIn, 50);"
+                      class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs sm:text-sm font-semibold">เช็คชื่อด่วนจากรายชื่อ</button>
+              <button type="button" onclick="refreshCameraDevices(true)"
+                      class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs sm:text-sm font-semibold">↻ ค้นหากล้องอีกครั้ง</button>
             </div>
           </div>
 
@@ -675,16 +878,20 @@
               </div>
 
               <!-- Overlay Banner when recognized (รองรับ 3 สถานะ: PRESENT เขียว / LATE ส้ม / DUPLICATE น้ำเงิน) -->
-              <div id="scanBanner" class="hidden pointer-events-auto w-full max-w-2xl p-3.5 sm:p-4 rounded-xl bg-emerald-600/95 text-white shadow-xl flex items-center justify-between gap-3">
+              <div id="scanBanner" role="status" aria-live="assertive" aria-atomic="true" class="hidden pointer-events-auto w-full max-w-2xl p-3.5 sm:p-4 rounded-xl bg-emerald-600/95 text-white shadow-xl flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div id="scanBannerIcon" class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0"></div>
+                  <div id="scanBannerIcon" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white/20 flex items-center justify-center shrink-0"></div>
                   <div class="min-w-0">
-                    <div id="scanBannerTitle" class="font-bold text-base sm:text-xl truncate">สแกนสำเร็จแล้ว!</div>
-                    <div id="scanBannerSub" class="text-xs sm:text-sm opacity-95"></div>
+                    <div id="scanBannerTitle" class="font-extrabold text-lg sm:text-2xl leading-snug break-words">สแกนสำเร็จแล้ว!</div>
+                    <div id="scanBannerSub" class="text-sm sm:text-base font-medium opacity-95 mt-0.5"></div>
                     <div id="scanBannerGroupWrap" class="hidden mt-1.5 flex flex-wrap items-center gap-1.5"></div>
                   </div>
                 </div>
-                <div id="scanBannerBadge" class="px-3 py-1.5 rounded-lg bg-white/20 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0">PRESENT</div>
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <button type="button" onclick="hideScanBanner()" aria-label="ปิดข้อความผลสแกน"
+                          class="compact-touch-exempt w-9 h-9 rounded-lg bg-white/20 hover:bg-white/30 text-white text-base font-bold leading-none">✕</button>
+                  <div id="scanBannerBadge" class="px-3 py-1.5 rounded-lg bg-white/20 text-xs sm:text-sm font-bold whitespace-nowrap">PRESENT</div>
+                </div>
               </div>
 
               <!-- Single Manual Scan Trigger (disabled เมื่อยังไม่เปิดกล้องหรือไม่พบกล้อง) -->
@@ -1185,6 +1392,50 @@
             <tbody id="sessionsTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+
+        <section id="evaluationBuilderCard" class="hidden bg-white rounded-2xl shadow-sm border border-indigo-200 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-indigo-950">📝 จัดการแบบประเมินรายวิชา</h3>
+              <p class="text-xs text-slate-600 mt-1">เริ่มรายการตั้งแต่ 8 ม.ค. 2570 เลือกวัน/ช่วงและหัวข้อ แล้วเพิ่มวิทยากรพร้อมตำแหน่งก่อนสร้างแบบประเมิน</p>
+            </div>
+            <button type="button" onclick="loadEvaluationBuilderData(true)" class="min-h-[38px] px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold">↻ โหลดตารางล่าสุด</button>
+          </div>
+          <div id="evaluationBuilderError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs" role="alert"></div>
+          <div>
+            <label for="evaluationSessionSelect" class="block text-xs font-semibold text-slate-700 mb-1">วันอบรม / ช่วงเวลา / หัวข้อ</label>
+            <select id="evaluationSessionSelect" onchange="onEvaluationSessionChange()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+              <option value="">กำลังโหลดตาราง...</option>
+            </select>
+            <div id="evaluationSessionInfo" class="mt-1 text-[11px] text-slate-500"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <input id="evaluationInstructorId" type="hidden" />
+            <div>
+              <label for="evaluationInstructorName" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อวิทยากร</label>
+              <input id="evaluationInstructorName" type="text" maxlength="120" placeholder="กรอกชื่อ-นามสกุล" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="evaluationInstructorPosition" class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง</label>
+              <input id="evaluationInstructorPosition" type="text" maxlength="160" placeholder="เช่น ผู้อำนวยการสำนัก..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="button" onclick="saveEvaluationInstructor()" class="min-h-[40px] flex-1 px-3 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold">บันทึกวิทยากร</button>
+              <button type="button" onclick="resetEvaluationInstructorForm()" class="min-h-[40px] px-3 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs">ล้าง</button>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+            <label for="evaluationDriveFolder" class="block text-xs font-semibold text-amber-950">โฟลเดอร์ Drive กลุ่มปลายทาง</label>
+            <input id="evaluationDriveFolder" type="url" placeholder="วางลิงก์โฟลเดอร์ Drive ที่ทีมใช้ร่วมกัน" class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs" />
+            <p class="text-[11px] text-amber-900">บันทึกไว้เฉพาะเบราว์เซอร์เครื่องนี้ แบบฟอร์มและชีตคำตอบจะถูกสร้างเมื่อกดปุ่มสร้างเท่านั้น</p>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 mb-2">วิทยากรและแบบประเมินของหัวข้อที่เลือก</h4>
+            <div id="evaluationInstructorList" class="space-y-2">
+              <div class="p-3 rounded-xl border border-slate-200 text-xs text-slate-500">เลือกหัวข้อเพื่อแสดงรายชื่อวิทยากร</div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- ===== TAB 6: สรุปชั่วโมง & วุฒิบัตร (ครบ 107 คนในหน้าเดียว) ===== -->
@@ -2214,7 +2465,12 @@
           ✅ ยืนยันเช็คชื่อทันที (พร้อมตรวจ GPS)
         </button>
       </div>
-      <div id="mobQrResult" class="hidden p-4 rounded-xl text-sm font-medium text-center"></div>
+      <div id="mobQrResult" role="status" aria-live="polite" class="hidden p-4 rounded-xl text-base sm:text-lg font-bold text-center"></div>
+      <!-- v31 UX-8: ปิดวงจรหลังเช็คชื่อ — ผู้เข้าอบรมแจ้งปัญหาได้โดยไม่ต้องให้ข้อมูลใบหน้าเพิ่ม -->
+      <button type="button" onclick="openIssueReportPanel('trainee')"
+              class="mt-3 w-full min-h-[44px] py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold">
+        ⚠️ พบปัญหาเช็คชื่อ? กดเพื่อแจ้งเจ้าหน้าที่
+      </button>
     </div>
   </section>
 
@@ -3883,6 +4139,7 @@
       publicBootstrap: null,
       participants: [],
       sessions: [],
+      evaluationBuilderData: { sessions: [], instructors: [], forms: [] },
       attendance: [],
       staff: [],
       config: {},
@@ -3899,6 +4156,8 @@
       faceModelsBaseUrl: '',
       parsedFaces: [],
       isFlushingQueue: false,
+      lastSyncAt: '',
+      sessionDuplicateCount: 0,
       isFetchingQr: false,
       isPullingSync: false,
       autoSyncTimer: null,
@@ -4353,9 +4612,12 @@
       };
       const el = document.createElement('div');
       el.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition ' + (colors[type] || colors.info);
+      // v31 UX-4: ให้โปรแกรมอ่านหน้าจอประกาศข้อความแจ้งเตือน และให้ข้อความผิดพลาดค้างนานขึ้น
+      el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+      el.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(function () { el.remove(); }, 4200);
+      setTimeout(function () { el.remove(); }, (type === 'error' || type === 'warn') ? 6500 : 4200);
     }
 
     function getDeviceId() {
@@ -4378,15 +4640,32 @@
         badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-200';
         badge.textContent = '● ออฟไลน์ (บันทึกคิวในเครื่อง)';
       }
+      renderSyncStatusBar();
     }
 
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
 
     // ==================== App Bootstrapping ====================
+    // v31 UX-6: วัดความสูงหัวเว็บจริง เพื่อให้แถบรอบอบรมบนมือถือเกาะใต้หัวเว็บพอดี
+    function syncAppHeaderHeight() {
+      const header = document.querySelector('#viewAdmin > header');
+      if (!header) return;
+      const h = header.offsetHeight || 0;
+      if (h > 0) document.documentElement.style.setProperty('--app-header-h', h + 'px');
+    }
+    window.addEventListener('resize', syncAppHeaderHeight);
+    (function () {
+      try {
+        const hdr = document.querySelector('#viewAdmin > header');
+        if (hdr && typeof ResizeObserver !== 'undefined') new ResizeObserver(syncAppHeaderHeight).observe(hdr);
+      } catch (_e) {}
+    })();
+
     async function initApp() {
       detectInAppBrowser();
       unlockAudioOnFirstGesture();
+      syncAppHeaderHeight();
       updateOnlineStatus();
       updateQueueBadge();
       applyCameraMirrorUi();
@@ -4597,6 +4876,8 @@
       if (errBox) {
         errBox.textContent = msg || 'รหัส PIN ไม่ถูกต้อง กรุณาตรวจสอบและลองอีกครั้ง';
         errBox.classList.remove('hidden');
+        // v31 UX-4: ย้ายโฟกัสไปยังข้อความผิดพลาดเพื่อให้อ่าน/ได้ยินทันที
+        try { errBox.focus({ preventScroll: false }); } catch (_e) { try { errBox.focus(); } catch (_e2) {} }
       }
     }
 
@@ -4812,6 +5093,7 @@
         b.classList.toggle('hover:bg-slate-100', !isActive);
       });
       if (tabName === 'qr') syncQrTabInfo();
+      if (tabName === 'sessions') loadEvaluationBuilderData(false);
       if (tabName === 'enroll') renderFaceEnrollTab();
       if (tabName === 'participants') renderParticipantsTable();
       if (tabName === 'summary') renderSummaryTable();
@@ -4979,6 +5261,49 @@
       if (state.qrInterval) fetchAndRenderQr();
     }
 
+    // ==================== v31 UX-5: แผง "งานวันนี้" ====================
+    function renderTodayPanel() {
+      const elSession = document.getElementById('todayWorkSession');
+      if (!elSession) return;
+      const sess = getCurrentSession();
+      const cType = getCurrentCheckInType();
+      const activeParts = state.participants.filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
+      const attMap = getAttendanceMapForCurrent();
+      const leaveMap = getLeaveMapForCurrent();
+      let present = 0, late = 0, leave = 0;
+      activeParts.forEach(function (p) {
+        const rec = attMap[p.ParticipantID];
+        if (rec && rec.Status === 'PRESENT') present++;
+        else if (rec && rec.Status === 'LATE') late++;
+        else if (leaveMap[p.ParticipantID]) leave++;
+      });
+      const remaining = Math.max(0, activeParts.length - present - late - leave);
+      const q = getOfflineQueue().length;
+      const setTxt = function (id, v) { const n = document.getElementById(id); if (n) n.textContent = v; };
+
+      elSession.textContent = sess
+        ? (String(sess.Date || '').trim() + ' • ' + String(sess.Topic || sess.SessionID || '').trim())
+        : 'ยังไม่ได้เลือกรอบอบรม';
+      setTxt('todayWorkRound', sess ? (getCheckInTypeLabel(cType) + ' (' + (present + late) + '/' + activeParts.length + ' คน)') : '-');
+      setTxt('todayWorkPresent', present);
+      setTxt('todayWorkLate', late);
+      setTxt('todayWorkRemaining', remaining);
+      setTxt('todayWorkQueue', q);
+
+      const note = document.getElementById('todayWorkNote');
+      if (note) {
+        const parts = [];
+        if (!navigator.onLine) parts.push('ออฟไลน์อยู่: รายการใหม่จะถูกเก็บไว้ในเครื่องก่อน');
+        if (q > 0) parts.push('มี ' + q + ' รายการรอส่งขึ้นชีต (เปิด "ดูรายการค้าง" ที่แถบด้านบนได้ตลอดเวลา)');
+        else parts.push('ข้อมูลในเครื่องตรงกับชีตแล้ว');
+        if (leave > 0) parts.push('ลาล่วงหน้า ' + leave + ' คน');
+        if (state.sessionDuplicateCount > 0) parts.push('สแกนซ้ำระหว่างเปิดหน้านี้ ' + state.sessionDuplicateCount + ' ครั้ง (คงเวลาเดิม ไม่บันทึกทับ)');
+        const last = fmtClock(getLastSyncAt());
+        if (last) parts.push('ซิงก์ล่าสุด ' + last + ' น.');
+        note.textContent = parts.join(' • ');
+      }
+    }
+
     function renderKpiAndRecent() {
       const activeParts = state.participants.filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
       const attMap = getAttendanceMapForCurrent();
@@ -4999,6 +5324,7 @@
       if (kpiLeaveEl) kpiLeaveEl.textContent = leave;
       document.getElementById('kpiRemaining').textContent = Math.max(0, activeParts.length - present - late - leave);
       renderCurrentLateCutoffBadge();
+      renderTodayPanel();
 
       const partById = {};
       state.participants.forEach(function (p) { partById[p.ParticipantID] = p; });
@@ -5387,6 +5713,226 @@
     function updateQueueBadge() {
       const badge = document.getElementById('queueCountBadge');
       if (badge) badge.textContent = getOfflineQueue().length;
+      renderSyncStatusBar();
+      renderTodayPanel();
+    }
+
+    // ==================== v31 UX-1: สถานะซิงก์ที่มองเห็นตลอดเวลา ====================
+    const LAST_SYNC_KEY = 'SAO_LAST_SYNC_AT_V1';
+
+    function getLastSyncAt() {
+      if (state.lastSyncAt) return state.lastSyncAt;
+      try { return localStorage.getItem(LAST_SYNC_KEY) || ''; } catch (_e) { return ''; }
+    }
+
+    function markQueueSyncedAt() {
+      const iso = getLocalIsoNow();
+      state.lastSyncAt = iso;
+      try { localStorage.setItem(LAST_SYNC_KEY, iso); } catch (_e) {}
+      renderSyncStatusBar();
+    }
+
+    function fmtClock(iso) {
+      const m = String(iso || '').match(/T(\d{2}:\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function renderSyncStatusBar() {
+      const textEl = document.getElementById('syncStatusText');
+      if (!textEl) return;
+      const q = getOfflineQueue().length;
+      const dot = document.getElementById('syncStatusDot');
+      const timeEl = document.getElementById('syncStatusTime');
+      const chip = document.getElementById('syncStatusQueueChip');
+      const last = fmtClock(getLastSyncAt());
+      if (chip) chip.textContent = q;
+
+      let text = 'พร้อมใช้งาน';
+      let dotCls = 'bg-emerald-400';
+      let extra = '';
+      if (!navigator.onLine) {
+        text = q > 0 ? ('ออฟไลน์ • บันทึกในเครื่องแล้ว ' + q + ' รายการ รอส่ง') : 'ออฟไลน์ • ยังไม่มีรายการค้าง';
+        dotCls = 'bg-amber-400';
+      } else if (q > 0) {
+        text = 'รอส่งขึ้นชีต ' + q + ' รายการ';
+        dotCls = 'bg-amber-400';
+        extra = last ? ('ซิงก์ล่าสุด ' + last + ' น.') : '';
+      } else {
+        text = last ? 'ส่งขึ้นชีตครบแล้ว' : 'พร้อมใช้งาน';
+        extra = last ? ('ล่าสุด ' + last + ' น.') : '';
+      }
+      textEl.textContent = text;
+      if (timeEl) timeEl.textContent = extra;
+      if (dot) dot.className = 'sync-dot ' + dotCls;
+
+      const panel = document.getElementById('pendingQueuePanel');
+      if (panel && !panel.classList.contains('hidden')) renderPendingQueueList();
+    }
+
+    function pendingQueueRows() {
+      const partById = {};
+      state.participants.forEach(function (p) { partById[p.ParticipantID] = p; });
+      return getOfflineQueue().map(function (r) {
+        const p = partById[r.ParticipantID] || {};
+        return {
+          name: p.FullName || r.ParticipantID || '-',
+          status: String(r.Status || '').toUpperCase(),
+          time: fmtClock(r.CheckInTime),
+          round: getCheckInTypeLabel(r.CheckInType)
+        };
+      });
+    }
+
+    function renderPendingQueueList() {
+      const listEl = document.getElementById('pendingQueueList');
+      const sumEl = document.getElementById('pendingQueueSummary');
+      if (!listEl) return;
+      const rows = pendingQueueRows();
+      if (sumEl) {
+        sumEl.textContent = rows.length === 0
+          ? 'ไม่มีรายการค้าง ทุกอย่างขึ้นชีตแล้ว'
+          : (rows.length + ' รายการ • ' + (navigator.onLine
+              ? 'ออนไลน์อยู่ กด "ลองซิงก์อีกครั้ง" ได้เลย'
+              : 'ออฟไลน์อยู่ ระบบจะส่งให้อัตโนมัติเมื่อกลับมามีเน็ต'));
+      }
+      if (rows.length === 0) {
+        listEl.innerHTML = '<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold text-center">✓ ไม่มีรายการค้างซิงก์</div>';
+        return;
+      }
+      listEl.innerHTML = rows.map(function (r) {
+        const late = r.status === 'LATE';
+        return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">' +
+          '<div class="min-w-0"><div class="font-semibold text-slate-800 truncate">' + escHtml(r.name) + '</div>' +
+          '<div class="text-[11px] text-slate-500">' + escHtml(r.round + ' • ' + (r.time ? r.time + ' น.' : 'ไม่ทราบเวลา')) + '</div></div>' +
+          '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ' + (late ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') + '">' +
+          escHtml(late ? 'มาสาย' : 'ตรงเวลา') + '</span></div>';
+      }).join('');
+    }
+
+    function openPendingQueuePanel() {
+      const panel = document.getElementById('pendingQueuePanel');
+      if (!panel) return;
+      renderPendingQueueList();
+      panel.classList.remove('hidden');
+      const btn = panel.querySelector('button');
+      if (btn) btn.focus();
+    }
+
+    function closePendingQueuePanel() {
+      const panel = document.getElementById('pendingQueuePanel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function copyPendingQueueText() {
+      const rows = pendingQueueRows();
+      const lines = rows.map(function (r, i) {
+        return (i + 1) + '. ' + r.name + ' • ' + r.round + ' • ' + (r.time || '-') + ' น. • ' + (r.status === 'LATE' ? 'มาสาย' : 'ตรงเวลา');
+      });
+      const text = 'รายการเช็คชื่อรอซิงก์ ' + rows.length + ' รายการ (คัดลอกเมื่อ ' + getLocalIsoNow().slice(0, 16).replace('T', ' ') + ' น.)\n' + lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(function () { showToast('คัดลอกรายการค้างแล้ว', 'success'); })
+          .catch(function () { fallbackCopyText(text); });
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    // ==================== v31 UX-8: รายงานปัญหา (ไม่เก็บข้อมูลใบหน้า/ภาพถ่าย) ====================
+    const ISSUE_REPORTS_KEY = 'SAO_ISSUE_REPORTS_V1';
+
+    function getIssueReports() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(ISSUE_REPORTS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (_e) { return []; }
+    }
+
+    function buildIssueReportText() {
+      const typeEl = document.getElementById('issueReportType');
+      const noteEl = document.getElementById('issueReportNote');
+      const type = typeEl ? typeEl.value : 'อื่น ๆ';
+      const note = noteEl ? String(noteEl.value || '').trim().slice(0, 300) : '';
+      const sess = getCurrentSession();
+      const nowIso = getLocalIsoNow();
+      const lines = [
+        'รายงานปัญหาเช็คชื่อ (ระบบลงทะเบียนอบรม สพต. สตง.)',
+        'ประเภท: ' + type,
+        'รอบอบรม: ' + (sess ? (sess.SessionID + ' ' + (sess.Topic || '')) : '-'),
+        'รอบเช็ค: ' + getCheckInTypeLabel(getCurrentCheckInType()),
+        'เวลาเกิดเหตุ: ' + nowIso.slice(0, 10) + ' ' + nowIso.slice(11, 16) + ' น.',
+        'อุปกรณ์: ' + getDeviceId()
+      ];
+      if (note) lines.push('รายละเอียด: ' + note);
+      return lines.join('\n');
+    }
+
+    function openIssueReportPanel() {
+      const panel = document.getElementById('issueReportPanel');
+      if (!panel) return;
+      const sess = getCurrentSession();
+      const ctx = document.getElementById('issueReportContext');
+      if (ctx) {
+        ctx.textContent = 'รอบ: ' + (sess ? (sess.SessionID + ' • ' + getCheckInTypeLabel(getCurrentCheckInType())) : 'ไม่ระบุรอบ') + ' • ไม่เก็บรูปหรือข้อมูลใบหน้าในรายงาน';
+      }
+      renderIssueReportList();
+      panel.classList.remove('hidden');
+      const sel = document.getElementById('issueReportType');
+      if (sel) { try { sel.focus(); } catch (_e) {} }
+    }
+
+    function closeIssueReportPanel() {
+      const panel = document.getElementById('issueReportPanel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function renderIssueReportList() {
+      const box = document.getElementById('issueReportList');
+      const cnt = document.getElementById('issueReportCount');
+      const list = getIssueReports();
+      if (cnt) cnt.textContent = list.length;
+      if (!box) return;
+      if (list.length === 0) {
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-2">ยังไม่มีรายงานที่บันทึกไว้ในเครื่องนี้</div>';
+        return;
+      }
+      box.innerHTML = list.slice(-10).reverse().map(function (r) {
+        return '<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">' +
+          '<div class="font-bold">' + escHtml(r.type || '-') + ' • ' + escHtml(r.timeText || '-') + '</div>' +
+          (r.note ? '<div class="mt-0.5 break-words">' + escHtml(r.note) + '</div>' : '') +
+          '<div class="text-[10px] text-rose-700/80 mt-1">' + escHtml(r.sessionLabel || '-') + '</div></div>';
+      }).join('');
+    }
+
+    function saveIssueReport() {
+      const typeEl = document.getElementById('issueReportType');
+      const noteEl = document.getElementById('issueReportNote');
+      const nowIso = getLocalIsoNow();
+      const sess = getCurrentSession();
+      const rec = {
+        type: typeEl ? typeEl.value : 'อื่น ๆ',
+        note: noteEl ? String(noteEl.value || '').trim().slice(0, 300) : '',
+        timeText: nowIso.slice(0, 10) + ' ' + nowIso.slice(11, 16) + ' น.',
+        sessionLabel: sess ? (sess.SessionID + ' ' + (sess.Topic || '')) : '-',
+        savedAt: nowIso
+      };
+      const list = getIssueReports();
+      list.push(rec);
+      try { localStorage.setItem(ISSUE_REPORTS_KEY, JSON.stringify(list.slice(-50))); } catch (_e) {}
+      if (noteEl) noteEl.value = '';
+      renderIssueReportList();
+      showToast('บันทึกรายงานไว้ในเครื่องนี้แล้ว — กด "คัดลอกข้อความส่งเจ้าหน้าที่" เพื่อส่งต่อ', 'success');
+    }
+
+    function copyIssueReportText() {
+      const text = buildIssueReportText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(function () { showToast('คัดลอกข้อความรายงานปัญหาแล้ว', 'success'); })
+          .catch(function () { fallbackCopyText(text); });
+      } else {
+        fallbackCopyText(text);
+      }
     }
 
     async function triggerManualCheckIn(participantId) {
@@ -5408,11 +5954,13 @@
       if (existingRec && (existingRec.Status === 'PRESENT' || existingRec.Status === 'LATE')) {
         const oldTime = String(existingRec.CheckInTime || '').slice(11, 16) || '-';
         showScanBanner(
-          'สแกนซ้ำ! ' + participant.FullName,
+          'เช็คชื่อแล้ว — ' + participant.FullName,
           'เช็คชื่อรอบนี้แล้วเมื่อ ' + oldTime + ' น. (คงสถานะเดิม: ' + (existingRec.Status === 'LATE' ? 'มาสาย' : 'ตรงเวลา') + ')',
           'DUPLICATE',
           [participant]
         );
+        state.sessionDuplicateCount = (state.sessionDuplicateCount || 0) + 1;
+        renderTodayPanel();
         playScanBeep('DUPLICATE');
         showToast('สแกนซ้ำ! คุณ' + (participant.Nickname || participant.FullName) + ' เช็คชื่อรอบนี้แล้วเมื่อ ' + oldTime + ' น.', 'warn');
         return;
@@ -5469,8 +6017,8 @@
       const bdayGreet = getCheckInBirthdayGreetingUi(participant);
       showScanBanner(
         participant.FullName,
-        (status === 'LATE' ? 'สแกนสำเร็จแล้ว — มาสาย (' + nowHHMM + ' น.)' : 'สแกนสำเร็จแล้ว — ตรงเวลา (' + nowHHMM + ' น.)') +
-          (participant.Nickname ? ' • ' + participant.Nickname : '') +
+        ('บันทึกเวลา ' + nowHHMM + ' น. • ' + (status === 'LATE' ? 'มาสาย' : 'ตรงเวลา')) +
+          (participant.Nickname ? ' • ชื่อเล่น ' + participant.Nickname : '') +
           (funMission ? ' • ' + funMission : '') +
           (prevLeaveRec ? ' • หมายเหตุ: เคยลงวันลาล่วงหน้าไว้' : '') +
           (bdayGreet ? ' • ' + bdayGreet : ''),
@@ -5642,8 +6190,8 @@
         const p = it.participant;
         showScanBanner(
           p.FullName,
-          (status === 'LATE' ? 'สแกนสำเร็จแล้ว — มาสาย (' + nowHHMM + ' น.)' : 'สแกนสำเร็จแล้ว — ตรงเวลา (' + nowHHMM + ' น.)') +
-            (p.Nickname ? ' • ' + p.Nickname : '') +
+          ('บันทึกเวลา ' + nowHHMM + ' น. • ' + (status === 'LATE' ? 'มาสาย' : 'ตรงเวลา')) +
+            (p.Nickname ? ' • ชื่อเล่น ' + p.Nickname : '') +
             (it.prevLeaveRec ? ' • หมายเหตุ: เคยลงวันลาล่วงหน้าไว้' : '') +
             (it.bdayGreet ? ' • ' + it.bdayGreet : ''),
           status,
@@ -5688,6 +6236,7 @@
             return !syncedKeys.has(r.RecordID + '|' + r.UpdatedAt);
           });
           setOfflineQueue(remaining);
+          markQueueSyncedAt();
           // หากเซิร์ฟเวอร์แจ้งรายการเช็คชื่อซ้ำ ให้คืนสถานะและเวลาเดิมจากเซิร์ฟเวอร์ลงหน้าจอทันที
           if (Array.isArray(res.duplicateRecords) && res.duplicateRecords.length > 0) {
             res.duplicateRecords.forEach(function (dup) {
@@ -5775,16 +6324,16 @@
         box.classList.add('bg-blue-800/95', 'text-white', 'border-2', 'border-amber-300');
         if (iconBox) iconBox.innerHTML = '<svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
         titleEl.textContent = title;
-        badgeEl.textContent = 'สแกนซ้ำ';
+        badgeEl.textContent = 'เช็คชื่อแล้ว (ซ้ำ)';
       } else if (st === 'LATE') {
         box.classList.add('bg-amber-500/95', 'text-slate-950');
         if (iconBox) iconBox.innerHTML = '<svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
-        titleEl.textContent = 'สแกนสำเร็จแล้ว — ' + title;
+        titleEl.textContent = 'มาสาย — ' + title;
         badgeEl.textContent = 'มาสาย (LATE)';
       } else {
         box.classList.add('bg-emerald-600/95', 'text-white');
         if (iconBox) iconBox.innerHTML = '<svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-        titleEl.textContent = 'สแกนสำเร็จแล้ว — ' + title;
+        titleEl.textContent = 'เช็คชื่อสำเร็จ — ' + title;
         badgeEl.textContent = 'ตรงเวลา (PRESENT)';
       }
 
@@ -5824,7 +6373,15 @@
       }
       box.classList.remove('hidden');
       clearTimeout(box._timer);
-      box._timer = setTimeout(function () { box.classList.add('hidden'); }, 4500);
+      // v31 UX-2: แสดงนานขึ้น (8 วิ) และปิดเองได้ด้วยปุ่ม ✕
+      box._timer = setTimeout(function () { box.classList.add('hidden'); }, 8000);
+    }
+
+    function hideScanBanner() {
+      const box = document.getElementById('scanBanner');
+      if (!box) return;
+      clearTimeout(box._timer);
+      box.classList.add('hidden');
     }
 
     // ==================== Fun Mode (112 BPM Beat + Mic Sing + Confetti + Thai Speech) ====================
@@ -6843,6 +7400,29 @@
       }
     }
 
+    // ==================== v31 UX-3: การ์ดช่วยเหลือเมื่อเปิดกล้องไม่ได้ ====================
+    function toggleCameraHelp(force) {
+      const card = document.getElementById('cameraHelpCard');
+      const btn = document.getElementById('btnCameraHelp');
+      if (!card) return;
+      const show = typeof force === 'boolean' ? force : card.classList.contains('hidden');
+      card.classList.toggle('hidden', !show);
+      if (btn) btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+      if (show && typeof force !== 'boolean') {
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_e) {}
+      }
+    }
+
+    function showCameraHelpForError(kind) {
+      const reason = document.getElementById('cameraHelpReason');
+      if (reason) {
+        if (kind === 'blocked') reason.textContent = 'ยังไม่ได้อนุญาตให้เว็บใช้กล้อง — เปิดสิทธิ์ตามข้อ 1–2 หรือใช้ทางสำรองด้านล่างแทนได้เลย';
+        else if (kind === 'notfound') reason.textContent = 'ไม่พบกล้อง หรือกล้องถูกโปรแกรมอื่นใช้อยู่ — ลองข้อ 3 หรือใช้ทางสำรองด้านล่างแทนได้เลย';
+        else reason.textContent = 'ลิงก์นี้ไม่เปิดกล้องสด — กดเปิดเวอร์ชัน HTTPS หรือใช้ทางสำรองด้านล่างแทนได้เลย';
+      }
+      toggleCameraHelp(true);
+    }
+
     async function toggleKioskCamera() {
       if (state.kioskStream) {
         stopKioskCamera();
@@ -6872,6 +7452,7 @@
         btn.innerHTML = '<span>⏹ ปิดกล้อง</span>';
         updateManualScanButtonAvailability();
         updateKioskLiveInfoPill();
+        toggleCameraHelp(false);
 
         const okAi = await ensureFaceModels('aiStatusText');
         if (okAi) startFaceRecognitionLoop();
@@ -6887,16 +7468,19 @@
           if (tEl) tEl.textContent = 'ลิงก์ Google Apps Script บล็อกการเปิดกล้องสด';
           if (sEl) sEl.textContent = 'กดปุ่ม "เปิดเวอร์ชันใช้กล้องได้ (HTTPS)" ด้านล่าง หรือใช้โหมดฉาย Dynamic QR / เช็คชื่อด่วนแทนได้ทันทีครับ';
           if (aEl) aEl.classList.remove('hidden');
+          showCameraHelpForError('gas');
           showToast('ลิงก์ GAS บล็อกกล้อง กรุณากดเปิดเวอร์ชัน HTTPS ด้านล่าง หรือใช้ Dynamic QR แทนครับ', 'warn');
         } else if (blocked) {
           if (tEl) tEl.textContent = 'ยังไม่ได้อนุญาตสิทธิ์ใช้งานกล้องในเบราว์เซอร์';
           if (sEl) sEl.textContent = 'กดไอคอนแม่กุญแจ/ตั้งค่าด้านซ้ายช่อง URL แล้วเลือก "อนุญาต (Allow)" กล้อง จากนั้นกดเปิดกล้องอีกครั้ง หรือใช้ Dynamic QR / เช็คชื่อด่วนแทนครับ';
           if (aEl) aEl.classList.remove('hidden');
+          showCameraHelpForError('blocked');
           showToast('กรุณากดอนุญาตสิทธิ์กล้องที่แถบด้านบนของเบราว์เซอร์ แล้วลองเปิดกล้องอีกครั้งครับ', 'warn');
         } else {
           if (tEl) tEl.textContent = 'ไม่พบกล้องในเครื่อง หรือกล้องถูกโปรแกรมอื่นใช้งานอยู่';
           if (sEl) sEl.textContent = 'กรุณาตรวจสอบการเชื่อมต่อกล้อง/ปิดแอปที่ใช้กล้องค้างไว้ หรือใช้โหมด Dynamic QR / เช็คชื่อด่วนด้านล่างแทนครับ';
           if (aEl) aEl.classList.remove('hidden');
+          showCameraHelpForError('notfound');
           showToast('ไม่พบกล้องหรือเปิดกล้องไม่สำเร็จ ใช้โหมด Dynamic QR หรือเช็คชื่อด่วนแทนได้ครับ', 'warn');
         }
         updateManualScanButtonAvailability();
@@ -8585,6 +9169,207 @@
           '<button type="button" data-sid="' + escHtml(s.SessionID) + '" onclick="openSessionModal(this.dataset.sid)" class="min-h-[36px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">แก้ไข</button></div></td>' +
           '</tr>';
       }).join('');
+    }
+
+    const EVALUATION_FOLDER_LOCAL_KEY = 'SAO2570_EVALUATION_FOLDER_URL';
+
+    async function loadEvaluationBuilderData(showNotification) {
+      const card = document.getElementById('evaluationBuilderCard');
+      const errorBox = document.getElementById('evaluationBuilderError');
+      const isAdmin = Boolean(state.currentStaff && String(state.currentStaff.Role || '').toUpperCase() === 'ADMIN');
+      if (card) card.classList.toggle('hidden', !isAdmin);
+      if (!isAdmin) return;
+      if (errorBox) errorBox.classList.add('hidden');
+
+      const folderInput = document.getElementById('evaluationDriveFolder');
+      if (folderInput && !folderInput.value) {
+        try {
+          folderInput.value = localStorage.getItem(EVALUATION_FOLDER_LOCAL_KEY) || '';
+        } catch (_e) {
+          showToast('เบราว์เซอร์ไม่อนุญาตให้จำลิงก์โฟลเดอร์ กรุณาวางลิงก์ใหม่เมื่อเปิดหน้านี้', 'warn');
+        }
+      }
+
+      try {
+        const res = await callGas('getEvaluationBuilderData', authPayload());
+        if (!res || !res.ok) throw new Error(res ? res.error : 'โหลดข้อมูลแบบประเมินไม่สำเร็จ');
+        const previousSession = document.getElementById('evaluationSessionSelect').value;
+        state.evaluationBuilderData = {
+          sessions: res.sessions || [],
+          instructors: res.instructors || [],
+          forms: res.forms || []
+        };
+        renderEvaluationBuilder(previousSession);
+        if (showNotification) showToast('โหลดตารางและข้อมูลวิทยากรล่าสุดแล้ว', 'success');
+      } catch (err) {
+        if (errorBox) {
+          errorBox.textContent = err.message;
+          errorBox.classList.remove('hidden');
+        }
+        if (showNotification) showToast(err.message, 'error');
+      }
+    }
+
+    function renderEvaluationBuilder(preferredSessionId) {
+      const data = state.evaluationBuilderData || { sessions: [], instructors: [], forms: [] };
+      const select = document.getElementById('evaluationSessionSelect');
+      const info = document.getElementById('evaluationSessionInfo');
+      const list = document.getElementById('evaluationInstructorList');
+      if (!select || !list) return;
+
+      const sessions = data.sessions || [];
+      select.innerHTML = '<option value="">-- เลือกวันอบรมและหัวข้อ --</option>' + sessions.map(function (s) {
+        const label = formatThaiDateReadable(s.Date) || s.Date;
+        return '<option value="' + escHtml(s.SessionID) + '">' + escHtml(label + ' • ' + (s.Period || 'เต็มวัน') + ' • ' + s.Topic) + '</option>';
+      }).join('');
+      const preferred = preferredSessionId || select.value;
+      if (preferred && sessions.some(function (s) { return s.SessionID === preferred; })) select.value = preferred;
+
+      const sessionId = select.value;
+      const session = sessions.find(function (s) { return s.SessionID === sessionId; });
+      if (!session) {
+        if (info) info.textContent = sessions.length ? '' : 'ไม่พบหัวข้ออบรมตั้งแต่วันที่ 8 ม.ค. 2570 ในตารางระบบ';
+        list.innerHTML = '<div class="p-3 rounded-xl border border-slate-200 text-xs text-slate-500">' +
+          (sessions.length ? 'เลือกหัวข้อเพื่อแสดงรายชื่อวิทยากร' : 'ตรวจสอบวันที่และหัวข้อในตารางอบรมก่อน') + '</div>';
+        resetEvaluationInstructorForm();
+        return;
+      }
+      if (info) {
+        info.textContent = session.SessionID + ' • ' + (formatThaiDateReadable(session.Date) || session.Date) +
+          ' • ' + (session.Period || 'เต็มวัน') +
+          (session.Speakers ? ' • ข้อมูลวิทยากรเดิม: ' + session.Speakers : '');
+      }
+      const instructors = (data.instructors || []).filter(function (i) { return i.SessionID === sessionId; });
+      if (!instructors.length) {
+        list.innerHTML = '<div class="p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-900">ยังไม่มีรายชื่อวิทยากรที่บันทึกในระบบ กรุณากรอกชื่อและตำแหน่งด้านบนก่อน</div>';
+        resetEvaluationInstructorForm();
+        return;
+      }
+
+      list.innerHTML = instructors.map(function (i) {
+        const formRecord = (data.forms || []).find(function (f) {
+          return f.SessionID === sessionId && f.InstructorID === i.InstructorID;
+        });
+        const status = formRecord ? String(formRecord.Status || '').trim().toUpperCase() : '';
+        const hasFormId = Boolean(formRecord && String(formRecord.FormId || '').trim());
+        const canEditInstructor = !formRecord || (status === 'FAILED' && !hasFormId);
+        const statusText = status === 'READY' ? 'สร้างแล้ว' :
+          (status === 'PARTIAL' ? 'สร้างไม่ครบ โปรดตรวจลิงก์' :
+            (status === 'FAILED' ? (hasFormId ? 'มีฟอร์มแล้ว แต่สร้างไม่ครบ โปรดตรวจลิงก์เดิม' : 'สร้างไม่สำเร็จ กดลองใหม่ได้') :
+              (status ? 'กำลังสร้าง / ต้องตรวจสอบ' : 'ยังไม่สร้าง')));
+        const links = formRecord
+          ? ((formRecord.FormUrl ? '<a href="' + escHtml(formRecord.FormUrl) + '" target="_blank" rel="noopener noreferrer" class="text-blue-800 underline">เปิดแบบประเมิน</a>' : '') +
+            (formRecord.ResponseSpreadsheetUrl ? ' <span class="text-slate-400">|</span> <a href="' + escHtml(formRecord.ResponseSpreadsheetUrl) + '" target="_blank" rel="noopener noreferrer" class="text-blue-800 underline">ชีตคำตอบ</a>' : ''))
+          : '';
+        return '<div class="p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">' +
+          '<div class="min-w-0"><div class="font-semibold text-sm text-slate-900">' + escHtml(i.FullName) + '</div>' +
+          '<div class="text-xs text-slate-600">' + escHtml(i.Position) + '</div>' +
+          '<div class="text-[11px] text-slate-500 mt-1">สถานะ: ' + escHtml(statusText) + (links ? ' • ' + links : '') + '</div>' +
+          (formRecord && formRecord.LastError ? '<div class="text-[11px] text-rose-700 mt-1">' + escHtml(formRecord.LastError) + '</div>' : '') +
+          '</div><div class="flex gap-2 shrink-0">' +
+          '<button type="button" data-instructor-id="' + escHtml(i.InstructorID) + '" onclick="editEvaluationInstructor(this.dataset.instructorId)"' +
+            (canEditInstructor ? ' class="min-h-[36px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">แก้ไข' :
+              ' disabled aria-disabled="true" title="มีรายการแบบประเมินแล้วหรือกำลังดำเนินการ จึงล็อกข้อมูลวิทยากร" class="min-h-[36px] px-3 py-2 rounded-lg bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">แก้ไขไม่ได้') +
+            '</button>' +
+          (!formRecord || (status === 'FAILED' && !hasFormId)
+            ? '<button type="button" data-instructor-id="' + escHtml(i.InstructorID) + '" onclick="createSessionEvaluationFormForInstructor(this.dataset.instructorId)" class="min-h-[36px] px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold">สร้างแบบประเมิน</button>'
+            : '') +
+          '</div></div>';
+      }).join('');
+    }
+
+    function onEvaluationSessionChange() {
+      resetEvaluationInstructorForm();
+      renderEvaluationBuilder(document.getElementById('evaluationSessionSelect').value);
+    }
+
+    function editEvaluationInstructor(instructorId) {
+      const record = (state.evaluationBuilderData.instructors || []).find(function (i) {
+        return i.InstructorID === instructorId;
+      });
+      if (!record) return;
+      document.getElementById('evaluationInstructorId').value = record.InstructorID;
+      document.getElementById('evaluationInstructorName').value = record.FullName || '';
+      document.getElementById('evaluationInstructorPosition').value = record.Position || '';
+      document.getElementById('evaluationInstructorName').focus();
+    }
+
+    function resetEvaluationInstructorForm() {
+      const idEl = document.getElementById('evaluationInstructorId');
+      const nameEl = document.getElementById('evaluationInstructorName');
+      const positionEl = document.getElementById('evaluationInstructorPosition');
+      if (idEl) idEl.value = '';
+      if (nameEl) nameEl.value = '';
+      if (positionEl) positionEl.value = '';
+    }
+
+    async function saveEvaluationInstructor() {
+      const sessionId = document.getElementById('evaluationSessionSelect').value;
+      const fullName = document.getElementById('evaluationInstructorName').value.trim();
+      const position = document.getElementById('evaluationInstructorPosition').value.trim();
+      if (!sessionId || !fullName || !position) {
+        showToast('กรุณาเลือกหัวข้อและกรอกชื่อกับตำแหน่งวิทยากรให้ครบ', 'warn');
+        return;
+      }
+      try {
+        const res = await callGas('upsertSessionInstructor', authPayload({
+          sessionId: sessionId,
+          instructorId: document.getElementById('evaluationInstructorId').value.trim(),
+          fullName: fullName,
+          position: position
+        }));
+        if (!res || !res.ok) throw new Error(res ? res.error : 'บันทึกข้อมูลวิทยากรไม่สำเร็จ');
+        showToast(res.message || 'บันทึกข้อมูลวิทยากรแล้ว', 'success');
+        resetEvaluationInstructorForm();
+        await loadEvaluationBuilderData(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function createSessionEvaluationFormForInstructor(instructorId) {
+      const sessionId = document.getElementById('evaluationSessionSelect').value;
+      const folderUrl = document.getElementById('evaluationDriveFolder').value.trim();
+      const instructor = (state.evaluationBuilderData.instructors || []).find(function (i) {
+        return i.InstructorID === instructorId;
+      });
+      if (!sessionId || !instructor) {
+        showToast('กรุณาเลือกหัวข้อและวิทยากรให้ถูกต้อง', 'warn');
+        return;
+      }
+      if (!folderUrl) {
+        showToast('กรุณาวางลิงก์โฟลเดอร์ Drive กลุ่มปลายทางก่อนสร้าง', 'warn');
+        return;
+      }
+      const session = (state.evaluationBuilderData.sessions || []).find(function (s) { return s.SessionID === sessionId; });
+      const title = session ? session.Topic : 'หัวข้อที่เลือก';
+      if (!confirm('สร้าง Google Form และชีตคำตอบสำหรับ "' + title + '" โดยประเมินวิทยากร ' + instructor.FullName + ' ในโฟลเดอร์ที่ระบุหรือไม่?')) return;
+      try {
+        try {
+          localStorage.setItem(EVALUATION_FOLDER_LOCAL_KEY, folderUrl);
+        } catch (_storageError) {
+          showToast('สร้างต่อได้ แต่เบราว์เซอร์ไม่สามารถจำลิงก์โฟลเดอร์ไว้ได้', 'warn');
+        }
+        const res = await callGas('createSessionEvaluationForm', authPayload({
+          sessionId: sessionId,
+          instructorId: instructorId,
+          folderId: folderUrl
+        }));
+        if (!res || !res.ok) {
+          const error = res ? res.error : 'สร้างแบบประเมินไม่สำเร็จ';
+          if (res && res.data && res.data.formUrl) {
+            showToast(error + ' • แบบประเมินที่สร้างไว้: ' + res.data.formUrl, 'error');
+          } else {
+            showToast(error, 'error');
+          }
+          await loadEvaluationBuilderData(false);
+          return;
+        }
+        showToast(res.message || 'สร้างแบบประเมินแล้ว', 'success');
+        await loadEvaluationBuilderData(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
     }
 
     function openSessionModal(sid) {
@@ -10403,7 +11188,7 @@
             onRetry: function (attempt, maxRetries) {
               btn.textContent = '⏳ กำลังต่อคิวบันทึกอัตโนมัติ (' + attempt + '/' + maxRetries + ')...';
               resultBox.classList.remove('hidden');
-              resultBox.className = 'p-4 rounded-xl text-sm font-semibold text-center bg-amber-50 border-2 border-amber-300 text-amber-900';
+              resultBox.className = 'p-4 rounded-xl text-base sm:text-lg font-bold text-center bg-amber-50 border-2 border-amber-300 text-amber-900';
               resultBox.textContent = '⏳ มีผู้เช็คชื่อพร้อมกันจำนวนมาก กำลังต่อคิวบันทึกให้คุณอัตโนมัติ (รอบที่ ' + attempt + '/' + maxRetries + ') กรุณารอสักครู่โดยไม่ต้องกดซ้ำ...';
             }
           });
@@ -10416,26 +11201,26 @@
               ? ('\n' + res.birthdayGreeting)
               : '';
             if (res.alreadyCheckedIn) {
-              resultBox.className = 'p-4 rounded-xl text-sm font-semibold text-center bg-blue-50 border-2 border-blue-400 text-blue-900 whitespace-pre-line';
+              resultBox.className = 'p-4 rounded-xl text-base sm:text-lg font-bold text-center bg-blue-50 border-2 border-blue-400 text-blue-900 whitespace-pre-line';
               const dupMsg = String(res.message || '');
               resultBox.textContent = dupMsg.startsWith('สแกนซ้ำ') ? dupMsg : ('สแกนซ้ำ! ' + dupMsg);
               playScanBeep('DUPLICATE');
             } else if (res.status === 'LATE') {
-              resultBox.className = 'p-4 rounded-xl text-sm font-semibold text-center bg-amber-50 border-2 border-amber-400 text-amber-900 whitespace-pre-line';
+              resultBox.className = 'p-4 rounded-xl text-base sm:text-lg font-bold text-center bg-amber-50 border-2 border-amber-400 text-amber-900 whitespace-pre-line';
               resultBox.textContent = 'สแกนสำเร็จแล้ว (มาสาย) — ' + res.message + gpsSuffix + bdayMobLine;
               playScanBeep('LATE');
             } else {
-              resultBox.className = 'p-4 rounded-xl text-sm font-semibold text-center bg-emerald-50 border-2 border-emerald-400 text-emerald-800 whitespace-pre-line';
+              resultBox.className = 'p-4 rounded-xl text-base sm:text-lg font-bold text-center bg-emerald-50 border-2 border-emerald-400 text-emerald-800 whitespace-pre-line';
               resultBox.textContent = 'สแกนสำเร็จแล้ว (ตรงเวลา) — ' + res.message + gpsSuffix + bdayMobLine;
               playScanBeep('PRESENT');
             }
           } else {
-            resultBox.className = 'p-4 rounded-xl text-sm font-semibold text-center bg-rose-50 border border-rose-300 text-rose-800';
+            resultBox.className = 'p-4 rounded-xl text-base sm:text-lg font-bold text-center bg-rose-50 border border-rose-300 text-rose-800';
             resultBox.textContent = 'ไม่สามารถเช็คชื่อได้: ' + (res ? res.error : 'เช็คชื่อไม่สำเร็จ');
           }
         } catch (err) {
           resultBox.classList.remove('hidden');
-          resultBox.className = 'p-4 rounded-xl text-sm font-semibold text-center bg-rose-50 border border-rose-300 text-rose-800';
+          resultBox.className = 'p-4 rounded-xl text-base sm:text-lg font-bold text-center bg-rose-50 border border-rose-300 text-rose-800';
           resultBox.textContent = '❌ ' + err.message;
         } finally {
           state.mobQrSubmitting = false;
