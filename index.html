@@ -346,7 +346,14 @@
       <nav class="bg-white border-b border-slate-200 text-slate-700">
         <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center gap-1.5">
           <button class="tab-btn active px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition" data-tab="scan" onclick="openAdminTab('scan')">1. เช็คชื่อ</button>
-          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย QR</button>
+          <button id="tabBtnQr" style="display:none" class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย QR (สำรอง)</button>
+          <!-- ปุ่มซ่อน/เปิดระบบเช็คชื่อด้วย QR Code (ช่องทางสำรอง ซ่อนเป็นค่าเริ่มต้น จำค่าแยกตามเครื่อง) -->
+          <button id="btnQrBackupToggle" type="button" onclick="toggleQrBackupVisibility()" aria-pressed="false"
+                  title="ระบบเช็คชื่อด้วย QR Code เป็นช่องทางสำรอง ซ่อนไว้ก่อน กดเพื่อเปิดเมื่อต้องใช้"
+                  class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition border border-dashed border-slate-300 text-slate-500 hover:bg-slate-100 inline-flex items-center gap-1.5">
+            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/></svg>
+            <span id="btnQrBackupToggleText">2. QR สำรอง (ซ่อนอยู่) กดเปิด</span>
+          </button>
           <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="enroll" onclick="openAdminTab('enroll')">3. ลงทะเบียนใบหน้า (<span id="tabFaceProgress">0/0</span>)</button>
           <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="participants" onclick="openAdminTab('participants')">4. รายชื่อผู้เข้าอบรม (<span id="tabPartCount">0</span>)</button>
           <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="sessions" onclick="openAdminTab('sessions')">5. ตารางอบรม (<span id="tabSessCount">0</span>)</button>
@@ -580,7 +587,7 @@
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                 <span>เปิดกล้องสแกนใบหน้า</span>
               </button>
-              <button id="btnTogglePersonalQrMode" type="button" onclick="togglePersonalQrScannerPanel()"
+              <button id="btnTogglePersonalQrMode" type="button" data-qr-backup="1" style="display:none" onclick="togglePersonalQrScannerPanel()"
                       class="hidden min-h-[42px] px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap">
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3z"/><path d="M20 14v3h-3"/><path d="M14 20h6"/></svg>
                 <span>สแกน QR ประจำตัว</span>
@@ -621,7 +628,7 @@
             </ol>
             <div class="flex flex-wrap gap-2 pt-1">
               <button type="button" onclick="openAdminTab('qr')"
-                      class="min-h-[44px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold">ใช้โหมด Dynamic QR แทน</button>
+                      data-qr-backup="1" style="display:none" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold">ใช้โหมด Dynamic QR แทน</button>
               <button type="button" onclick="openAdminTab('scan'); setTimeout(focusQuickCheckIn, 50);"
                       class="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 text-xs sm:text-sm font-semibold">เช็คชื่อด่วนจากรายชื่อ</button>
               <button type="button" onclick="refreshCameraDevices(true)"
@@ -861,7 +868,7 @@
               <div id="kioskCamFallbackActions" class="hidden mt-4 flex flex-wrap items-center justify-center gap-2">
                 <a id="kioskOpenHttpsLink" href="https://dynamic-qr-https-google-sheets-ai-code-nzytw5fa3h.openbot.site/" target="_blank" rel="noopener"
                    class="hidden px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-bold shadow">เปิดเวอร์ชันใช้กล้องได้ (HTTPS)</a>
-                <button type="button" onclick="openAdminTab('qr')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold">ใช้โหมด Dynamic QR</button>
+                <button type="button" data-qr-backup="1" style="display:none" onclick="openAdminTab('qr')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold">ใช้โหมด Dynamic QR</button>
                 <button type="button" onclick="focusQuickCheckIn()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold">เช็คชื่อด่วนด้านล่าง</button>
               </div>
             </div>
@@ -2838,7 +2845,7 @@
 
         <!-- 4 ปุ่มใหญ่ กดง่ายบนมือถือ -->
         <div class="grid grid-cols-1 gap-2.5">
-          <button id="btnTpMenuMyQr" type="button" onclick="openTraineeSubFeature('myqr')"
+          <button id="btnTpMenuMyQr" type="button" style="display:none" onclick="openTraineeSubFeature('myqr')"
                   class="w-full min-h-[64px] p-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white shadow-lg flex items-center justify-between gap-3 text-left transition">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-2xl shrink-0">🪪</span>
@@ -5072,6 +5079,7 @@
 
     // ==================== Tab Navigation ====================
     function openAdminTab(tabName) {
+      if (tabName === 'qr' && !isQrBackupVisible()) setQrBackupVisible(true, true);
       if (tabName === 'officials') {
         const isAdminRole = Boolean(state.currentStaff && String(state.currentStaff.Role || '').trim().toUpperCase() === 'ADMIN');
         if (!isAdminRole) {
@@ -5149,6 +5157,7 @@
       renderStationSamplesUi();
       updateBulkQuickButtonsVisibility();
       updatePersonalQrModeVisibility();
+      applyQrBackupVisibility();
       applyFaceMultiModeUi();
       updateFaceLivenessUi();
       renderBirthdayAlertBar();
@@ -11251,6 +11260,69 @@
     }
 
     // ==================== Dynamic Personal QR (v14 — เปลี่ยนทุก 20–30 วิ + สิทธิ์ ADMIN) ====================
+    // ===== ระบบเช็คชื่อด้วย QR Code (ช่องทางสำรอง) =====
+    // ซ่อนเป็นค่าเริ่มต้น เจ้าหน้าที่กดปุ่ม "QR สำรอง" ในแถบเมนูเพื่อเปิดเมื่อต้องใช้ (จำค่าแยกตามเครื่อง ไม่ต้อง Deploy หลังบ้าน)
+    const QR_BACKUP_STORAGE_KEY = 'sao2570_qrBackupVisible';
+
+    function isQrBackupVisible() {
+      try {
+        return localStorage.getItem(QR_BACKUP_STORAGE_KEY) === '1';
+      } catch (e) {
+        return Boolean(state.qrBackupVisible);
+      }
+    }
+
+    function setQrBackupVisible(show, silent) {
+      state.qrBackupVisible = Boolean(show);
+      try { localStorage.setItem(QR_BACKUP_STORAGE_KEY, show ? '1' : '0'); } catch (e) {}
+      applyQrBackupVisibility();
+      if (!silent) {
+        showToast(show
+          ? 'เปิดระบบเช็คชื่อด้วย QR Code (สำรอง) แล้ว ใช้งานได้ที่แท็บ 2'
+          : 'ซ่อนระบบเช็คชื่อด้วย QR Code แล้ว กดปุ่ม "QR สำรอง" เมื่อต้องการใช้อีกครั้ง', 'success');
+      }
+    }
+
+    function toggleQrBackupVisibility() {
+      setQrBackupVisible(!isQrBackupVisible());
+    }
+
+    function applyQrBackupVisibility() {
+      const show = isQrBackupVisible();
+      const tabBtn = document.getElementById('tabBtnQr');
+      if (tabBtn) tabBtn.style.display = show ? '' : 'none';
+      document.querySelectorAll('[data-qr-backup]').forEach(function (el) {
+        el.style.display = show ? '' : 'none';
+      });
+      const toggleBtn = document.getElementById('btnQrBackupToggle');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        toggleBtn.title = show
+          ? 'ซ่อนระบบเช็คชื่อด้วย QR Code (กลับไปใช้การสแกนใบหน้าเป็นหลัก)'
+          : 'ระบบเช็คชื่อด้วย QR Code เป็นช่องทางสำรอง ซ่อนไว้ก่อน กดเพื่อเปิดเมื่อต้องใช้';
+      }
+      const toggleText = document.getElementById('btnQrBackupToggleText');
+      if (toggleText) toggleText.textContent = show ? 'ซ่อน QR' : '2. QR สำรอง (ซ่อนอยู่) กดเปิด';
+      if (!show) {
+        if (state.qrInterval) stopDynamicQrLoop();
+        if (state.personalQrModeOpen) togglePersonalQrScannerPanel(false);
+        const qrPanel = document.getElementById('tab-qr');
+        if (qrPanel && !qrPanel.classList.contains('hidden')) openAdminTab('scan');
+      }
+    }
+
+    function renumberTraineePortalMenu() {
+      let n = 0;
+      ['btnTpMenuMyQr', 'btnTpMenuEnroll', 'btnTpSectionAttendance', 'btnTpSectionGroup', 'btnTpSectionTravel', 'btnTpSectionELearning'].forEach(function (id) {
+        const btn = document.getElementById(id);
+        if (!btn || btn.style.display === 'none' || btn.classList.contains('hidden')) return;
+        const label = btn.querySelector('div.font-bold');
+        if (!label || !/^\s*\d+\.\s*/.test(label.textContent)) return;
+        n += 1;
+        label.textContent = label.textContent.replace(/^\s*\d+\.\s*/, n + '. ');
+      });
+    }
+
     function isPersonalQrEnabled() {
       return String(state.config.PERSONAL_QR_ENABLED || 'FALSE').trim().toUpperCase() === 'TRUE';
     }
@@ -14539,7 +14611,12 @@
       const msg = '🎓 ศูนย์รวมสำหรับผู้เข้าอบรม\n' + proj + '\n\n' +
         '👉 เข้าใช้งานได้ที่ลิงก์เดียวจบ:\n' + url + '\n\n' +
         '🔐 วิธีเข้าใช้งานครั้งแรก: กรอก รหัสผู้เข้าอบรม 5 หลัก + เลขท้ายเบอร์โทร 4 หลัก (ระบบจำเครื่องให้ ไม่ต้องกรอกซ้ำทุกวัน)\n' +
-        '✅ ใช้งานได้ครบ 5 เมนู: บัตร QR ประจำตัว, ลงทะเบียนใบหน้า, ดูชั่วโมงอบรม/สถานะรายงานทดแทนการลา, ดูกำหนดเวรกลุ่มหลัก และคู่มือการเบิกค่าพาหนะครับ (ส่วนการเช็คชื่อเข้าห้อง ให้เปิดกล้องมือถือส่อง QR บนจอหน้าห้องได้เลย)';
+        (isPersonalQrEnabled()
+          ? '✅ ใช้งานได้ครบ 5 เมนู: บัตร QR ประจำตัว, ลงทะเบียนใบหน้า, ดูชั่วโมงอบรม/สถานะรายงานทดแทนการลา, ดูกำหนดเวรกลุ่มหลัก และคู่มือการเบิกค่าพาหนะครับ'
+          : '✅ ใช้งานได้ครบ 4 เมนู: ลงทะเบียนใบหน้า, ดูชั่วโมงอบรม/สถานะรายงานทดแทนการลา, ดูกำหนดเวรกลุ่มหลัก และคู่มือการเบิกค่าพาหนะครับ') +
+        (isQrBackupVisible()
+          ? ' (ส่วนการเช็คชื่อเข้าห้อง ให้เปิดกล้องมือถือส่อง QR บนจอหน้าห้องได้เลย)'
+          : ' (ส่วนการเช็คชื่อเข้าห้อง ให้สแกนใบหน้าที่จุดลงทะเบียนหน้าห้อง)');
       navigator.clipboard.writeText(msg)
         .then(function () { showToast('คัดลอกข้อความและลิงก์ส่ง LINE เรียบร้อยแล้ว', 'success'); })
         .catch(function () { copyInputValue('tpShareUrlModalInput'); });
@@ -14720,6 +14797,11 @@
           if (enrollDesc) enrollDesc.textContent = 'ยังไม่ได้ลงทะเบียนใบหน้า แตะเพื่อลงทะเบียนเอง 4 ขั้นตอน';
         }
       }
+
+      // บัตร QR ประจำตัวเป็นช่องทางสำรอง: แสดงปุ่มเฉพาะเมื่อเจ้าหน้าที่เปิดใช้ในแท็บตั้งค่า แล้วเรียงเลขเมนูใหม่ให้ต่อเนื่อง
+      const tpMyQrBtn = document.getElementById('btnTpMenuMyQr');
+      if (tpMyQrBtn) tpMyQrBtn.style.display = flags.personalQrEnabled ? '' : 'none';
+      renumberTraineePortalMenu();
 
       const myQrDesc = document.getElementById('tpMyQrSubDesc');
       if (myQrDesc) {
