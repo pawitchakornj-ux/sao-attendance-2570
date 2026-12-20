@@ -1347,7 +1347,8 @@
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700">
               <tr>
-                <th class="p-3 whitespace-nowrap">รหัส</th>
+                <th class="p-3 whitespace-nowrap text-center" style="width:48px">ลำดับ</th>
+                <th class="p-3 whitespace-nowrap">รหัสข้าราชการ</th>
                 <th class="p-3 whitespace-nowrap">ชื่อ-นามสกุล (ชื่อเล่น)</th>
                 <th class="p-3 whitespace-nowrap">เพศ / อายุ / วันเกิด</th>
                 <th class="p-3 whitespace-nowrap">เบอร์โทร</th>
@@ -8725,11 +8726,11 @@
 
       const tbody = document.getElementById('participantsTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400">ไม่พบรายชื่อผู้เข้าอบรมตามเงื่อนไขที่เลือก</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400">ไม่พบรายชื่อผู้เข้าอบรมตามเงื่อนไขที่เลือก</td></tr>';
         return;
       }
 
-      tbody.innerHTML = filtered.map(function (p) {
+      tbody.innerHTML = filtered.map(function (p, i) {
         const rec = attMap[p.ParticipantID];
         const hasCheckIn = rec && (rec.Status === 'PRESENT' || rec.Status === 'LATE');
         const leaveRec = !hasCheckIn ? leaveMap[p.ParticipantID] : null;
@@ -8818,6 +8819,7 @@
         const teamBadgeHtml = renderTeamGroupBadgeHtml(p.TeamGroupID, p.TeamRole, true);
         const makeupPillHtml = renderParticipantMakeupPillHtml(p.ParticipantID, makeupByPid[p.ParticipantID]);
         return '<tr class="hover:bg-slate-50">' +
+          '<td class="p-3 text-center font-mono text-slate-500" style="width:48px">' + (i + 1) + '</td>' +
           '<td class="p-3 font-mono font-semibold">' + escHtml(p.ParticipantID) + (p.IsWalkIn ? ' <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Walk-in</span>' : '') + '</td>' +
           '<td class="p-3 font-medium"><div>' + thumbImg + escHtml(p.FullName) + (p.Nickname ? ' <span class="text-slate-500">(' + escHtml(p.Nickname) + ')</span>' : '') + bdayNameBadge + '</div>' +
           ((teamBadgeHtml || makeupPillHtml) ? '<div class="mt-1 flex flex-wrap items-center gap-1">' + teamBadgeHtml + makeupPillHtml + '</div>' : '') + '</td>' +
