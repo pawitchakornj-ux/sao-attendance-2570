@@ -2751,11 +2751,7 @@
           <div class="text-xs text-blue-200 font-semibold">🎓 ศูนย์รวมผู้เข้าอบรม</div>
           <h1 id="tpProjectName" class="text-sm sm:text-base font-bold leading-snug break-words mt-0.5">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</h1>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnTpBackHome" type="button" onclick="switchPublicView('admin')"
-                  class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold whitespace-nowrap transition">
-            ← หน้าหลัก
-          </button>
+        <div class="flex items-center justify-end shrink-0">
           <button id="btnTpLogout" type="button" onclick="logoutTraineePortal()"
                   class="hidden min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold whitespace-nowrap transition">
             ออกจากระบบ
@@ -14628,26 +14624,22 @@
       const loginEl = document.getElementById('tpLoginCard');
       const dashEl = document.getElementById('tpDashboardArea');
       const logoutBtn = document.getElementById('btnTpLogout');
-      const backHomeBtn = document.getElementById('btnTpBackHome');
       if (closedEl) closedEl.classList.toggle('hidden', enabled);
       if (!enabled) {
         if (loginEl) loginEl.classList.add('hidden');
         if (dashEl) dashEl.classList.add('hidden');
         if (logoutBtn) logoutBtn.classList.add('hidden');
-        if (backHomeBtn) backHomeBtn.classList.remove('hidden');
         return;
       }
       if (state.traineeToken) {
         if (loginEl) loginEl.classList.add('hidden');
         if (dashEl) dashEl.classList.remove('hidden');
         if (logoutBtn) logoutBtn.classList.remove('hidden');
-        if (backHomeBtn) backHomeBtn.classList.add('hidden');
         loadTraineePortalSummary(false);
       } else {
         if (loginEl) loginEl.classList.remove('hidden');
         if (dashEl) dashEl.classList.add('hidden');
         if (logoutBtn) logoutBtn.classList.add('hidden');
-        if (backHomeBtn) backHomeBtn.classList.remove('hidden');
       }
     }
 
