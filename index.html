@@ -12422,38 +12422,6 @@
       const sidFilter = document.getElementById('advLeaveListSessionFilter') ? document.getElementById('advLeaveListSessionFilter').value : '';
       const mf = String(advLeaveState.makeupFilter || 'ALL').toUpperCase();
       const sf = String(advLeaveState.scopeFilter || 'ALL').toUpperCase();
-
-    function renderAdvanceLeaveRecordsList() {
-      const allLeaves = state.attendance.filter(function (a) { return a.Status === 'LEAVE'; });
-      const totalBadge = document.getElementById('advLeaveTotalBadge');
-      if (totalBadge) totalBadge.textContent = allLeaves.length;
-
-      const sessById = {};
-      state.sessions.forEach(function (s) { sessById[s.SessionID] = s; });
-
-      let cntPending = 0, cntSubmitted = 0, cntExempt = 0;
-      allLeaves.forEach(function (rec) {
-        const st = getNormalizedMakeupStatusUi(rec, sessById[rec.SessionID]);
-        if (st === 'SUBMITTED') cntSubmitted++;
-        else if (st === 'EXEMPT') cntExempt++;
-        else cntPending++;
-      });
-      const elAll = document.getElementById('advMfCntAll');
-      const elPen = document.getElementById('advMfCntPending');
-      const elSub = document.getElementById('advMfCntSubmitted');
-      const elEx = document.getElementById('advMfCntExempt');
-      if (elAll) elAll.textContent = allLeaves.length;
-      if (elPen) elPen.textContent = cntPending;
-      if (elSub) elSub.textContent = cntSubmitted;
-      if (elEx) elEx.textContent = cntExempt;
-
-      const box = document.getElementById('advLeaveRecordsContainer');
-      if (!box) return;
-
-      const q = (document.getElementById('advLeaveListSearch') ? document.getElementById('advLeaveListSearch').value : '').trim().toLowerCase();
-      const sidFilter = document.getElementById('advLeaveListSessionFilter') ? document.getElementById('advLeaveListSessionFilter').value : '';
-      const mf = String(advLeaveState.makeupFilter || 'ALL').toUpperCase();
-      const sf = String(advLeaveState.scopeFilter || 'ALL').toUpperCase();
       const tr = String(advLeaveState.timeRangeFilter || 'UPCOMING').toUpperCase();
 
       const partById = {};
