@@ -935,6 +935,12 @@
               <h4 class="text-sm font-bold text-slate-800">เช็คชื่อล่าสุดในรอบนี้</h4>
               <button type="button" onclick="refreshFromServer()" class="text-xs text-blue-700 hover:underline">รีเฟรชข้อมูล</button>
             </div>
+            <div class="flex items-center gap-2">
+              <button id="btnMarkAllOnTimeTab1" type="button" onclick="markAllLateAsOnTime('btnMarkAllOnTimeTab1')"
+                      title="เปลี่ยนสถานะ 'มาสาย' ของทุกคนในรอบนี้เป็น 'ตรงเวลา' พร้อมกัน"
+                      class="min-h-[32px] px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-semibold whitespace-nowrap">ทุกคนตรงเวลาปกติ</button>
+              <button type="button" onclick="refreshFromServer()" class="text-xs text-blue-700 hover:underline">รีเฟรชข้อมูล</button>
+            </div>
             <div id="recentCheckIns" class="space-y-1.5 max-h-72 overflow-y-auto text-xs"></div>
           </div>
         </div>
@@ -1292,6 +1298,12 @@
                    placeholder="ค้นหารหัส, ชื่อ-นามสกุล, ชื่อเล่น, สังกัด, ตำแหน่ง, วันเกิด (เช่น ต.ค.), เบอร์โทร..."
                    class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="btnMarkAllOnTimeTab4" type="button" onclick="markAllLateAsOnTime('btnMarkAllOnTimeTab4')"
+                      title="เปลี่ยนสถานะ 'มาสาย' ของทุกคนในรอบนี้เป็น 'ตรงเวลา' พร้อมกัน"
+                      class="min-h-[42px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <span>ทุกคนตรงเวลาปกติ</span>
+              </button>
               <button id="btnBulkQuickTab4" type="button" onclick="openBulkQuickCheckInModal()"
                       class="hidden min-h-[42px] px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -5673,6 +5685,67 @@
         }
       } catch (err) {
         showToast(err.message, 'error');
+      }
+    }
+
+    async function markAllLateAsOnTime(btnId) {
+      const sess = getCurrentSession();
+      if (!sess) {
+        showToast('กรุณาเลือกรอบการอบรมก่อน', 'warn');
+        return;
+      }
+      const sid = state.activeSessionId || sess.SessionID;
+      const cType = String(getCurrentCheckInType() || 'FULL_DAY').trim().toUpperCase();
+      const roundTxt = getCheckInTypeLabel(cType, true);
+      const lateRecords = state.attendance.filter(function (a) {
+        return a.SessionID === sid &&
+          String(a.CheckInType || 'FULL_DAY').trim().toUpperCase() === cType &&
+          String(a.Status || '').trim().toUpperCase() === 'LATE';
+      });
+      if (lateRecords.length === 0) {
+        showToast('ไม่มีผู้ที่ถูกบันทึกว่ามาสายในรอบนี้ (' + roundTxt + ')', 'info');
+        return;
+      }
+      const reason = prompt('จะเปลี่ยนสถานะจาก "มาสาย" เป็น "ตรงเวลาปกติ (PRESENT)" พร้อมกัน ' + lateRecords.length + ' คน ของรอบ ' + sess.SessionID + ' (' + roundTxt + ')\nกรุณาระบุเหตุผลสำหรับบันทึก Audit Log:', 'ปรับสถานะทุกคนเป็นตรงเวลาปกติหน้างาน');
+      if (reason === null) return;
+      const btn = btnId ? document.getElementById(btnId) : null;
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      let successCount = 0;
+      let failedCount = 0;
+      let lastError = '';
+      try {
+        for (let i = 0; i < lateRecords.length; i++) {
+          const rec = lateRecords[i];
+          if (btn) btn.textContent = 'กำลังบันทึก ' + (i + 1) + '/' + lateRecords.length + '...';
+          try {
+            const res = await callGas('updateAttendanceStatus', authPayload({
+              recordId: rec.RecordID,
+              newStatus: 'PRESENT',
+              reason: reason || 'ปรับสถานะทุกคนเป็นตรงเวลาปกติ'
+            }));
+            if (res && res.ok) successCount++;
+            else {
+              failedCount++;
+              lastError = (res && res.error) ? res.error : 'ไม่ทราบสาเหตุ';
+            }
+          } catch (err) {
+            failedCount++;
+            lastError = err && err.message ? err.message : String(err);
+          }
+        }
+        if (successCount > 0) {
+          showToast('ตั้งเป็นตรงเวลาปกติสำเร็จ ' + successCount + ' คน' + (failedCount > 0 ? (' (ไม่สำเร็จ ' + failedCount + ' คน: ' + lastError + ')') : ''), failedCount > 0 ? 'warn' : 'success');
+          await loadAdminDashboard();
+        } else {
+          showToast('เปลี่ยนสถานะไม่สำเร็จ: ' + (lastError || 'ไม่ทราบสาเหตุ'), 'error');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70');
+          btn.innerHTML = origHtml;
+        }
       }
     }
 
