@@ -362,6 +362,7 @@
           <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="groups" onclick="openAdminTab('groups')">8. กลุ่ม &amp; เวรภารกิจ (<span id="tabGroupCount">0</span>)</button>
           <button id="tabBtnOfficials" class="tab-btn hidden px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="officials" onclick="openAdminTab('officials')">9. ข้าราชการ สตง. <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
           <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="gamification" onclick="openAdminTab('gamification')">10. 🏆 คะแนน &amp; ผลสอบ</button>
+          <button id="tabBtnWelfare" class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="welfare" onclick="openAdminTab('welfare')">11. ดูแลผู้เข้าอบรม <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">เจ้าหน้าที่</span></button>
         </div>
       </nav>
 
@@ -2427,6 +2428,105 @@
           </div>
         </div>
       </div>
+
+      <!-- ===== TAB 11: ดูแลผู้เข้าอบรม (อาหาร สุขภาพ และข้อมูลดูแล — เฉพาะเจ้าหน้าที่) ===== -->
+      <div id="tab-welfare" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">ดูแลผู้เข้าอบรม (อาหารและสุขภาพ)</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ข้อมูลเฉพาะเจ้าหน้าที่ ใช้เพื่อการดูแลระหว่างการอบรมเท่านั้น ไม่แสดงในหน้าผู้เข้าอบรม</p>
+              <p id="welfareUpdatedAt" class="text-[11px] text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="loadWelfareData(true)" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold">รีเฟรชข้อมูล</button>
+              <button type="button" onclick="printWelfareNameBadges()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-semibold">พิมพ์ป้ายชื่อ</button>
+              <button type="button" onclick="printWelfareCareList()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold">พิมพ์รายชื่อฝ่ายอาหาร/พยาบาล</button>
+            </div>
+          </div>
+
+          <div id="welfareLoadingBox" class="p-4 rounded-xl bg-slate-50 text-center text-sm text-slate-500">กำลังโหลดข้อมูล...</div>
+          <div id="welfareErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800"></div>
+
+          <div id="welfareContent" class="hidden space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+                <div class="text-[11px] text-blue-800">ผู้เข้าอบรม</div>
+                <div id="welfareStatTotal" class="text-2xl font-extrabold text-blue-900">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] text-amber-800">อาหารมุสลิม</div>
+                <div id="welfareStatMuslim" class="text-2xl font-extrabold text-amber-900">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-orange-50 border border-orange-200">
+                <div class="text-[11px] text-orange-800">แพ้อาหาร/ไม่ทานเนื้อ</div>
+                <div id="welfareStatFoodAllergy" class="text-2xl font-extrabold text-orange-900">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+                <div class="text-[11px] text-rose-800">แพ้ยา</div>
+                <div id="welfareStatDrugAllergy" class="text-2xl font-extrabold text-rose-900">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 col-span-2 sm:col-span-1">
+                <div class="text-[11px] text-purple-800">โรคประจำตัว</div>
+                <div id="welfareStatMedical" class="text-2xl font-extrabold text-purple-900">0</div>
+              </div>
+            </div>
+
+            <div id="welfareReviewWrap" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+              <div class="text-sm font-bold text-amber-950">รายการรอตรวจสอบ (ข้อมูลแบบสำรวจต่างจากทะเบียน Participants)</div>
+              <div class="text-xs text-amber-800">ระบบไม่แก้ทะเบียนให้อัตโนมัติ กรุณาเปิดฟอร์มแก้ไขผู้เข้าอบรมเพื่อยืนยัน</div>
+              <div id="welfareReviewBox" class="space-y-1.5"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+              <button id="btnWelfareSubList" type="button" onclick="switchWelfareSubTab('list')" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-900 text-white text-xs sm:text-sm font-bold">รายชื่อ</button>
+              <button id="btnWelfareSubOverview" type="button" onclick="switchWelfareSubTab('overview')" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">ภาพรวม (ไม่ระบุชื่อ)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub: รายชื่อ -->
+        <div id="welfareSubList" class="space-y-3">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-col lg:flex-row gap-2.5 lg:items-center justify-between">
+              <input id="welfareSearchInput" type="text" oninput="renderWelfareList()"
+                     placeholder="ค้นหารหัส, ชื่อ-สกุล, ชื่อเล่น, สังกัด, ตำแหน่ง, สายงาน..."
+                     class="flex-1 min-w-0 w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+              <div id="welfareFilterGroup" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                <button type="button" data-wfilter="ALL" onclick="setWelfareFilter('ALL')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-900 text-white">ทั้งหมด</button>
+                <button type="button" data-wfilter="MUSLIM" onclick="setWelfareFilter('MUSLIM')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">อาหารมุสลิม</button>
+                <button type="button" data-wfilter="MEDICAL" onclick="setWelfareFilter('MEDICAL')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">มีโรคประจำตัว</button>
+                <button type="button" data-wfilter="ALLERGY" onclick="setWelfareFilter('ALLERGY')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">แพ้อาหารหรือยา</button>
+              </div>
+            </div>
+            <div id="welfareListCount" class="text-xs text-slate-500"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm min-w-[1080px]">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-3 whitespace-nowrap text-center" style="width:48px">ลำดับ</th>
+                  <th class="p-3 whitespace-nowrap">รหัส</th>
+                  <th class="p-3 whitespace-nowrap">ชื่อ-สกุล (ชื่อเล่น)</th>
+                  <th class="p-3 whitespace-nowrap">สังกัด / ต้นสังกัด</th>
+                  <th class="p-3 whitespace-nowrap">ตำแหน่ง / สายงาน</th>
+                  <th class="p-3 whitespace-nowrap">สถานะทดลองงาน</th>
+                  <th class="p-3 whitespace-nowrap">อาหาร</th>
+                  <th class="p-3 whitespace-nowrap">สุขภาพ</th>
+                  <th class="p-3 text-right whitespace-nowrap">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="welfareTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub: ภาพรวม -->
+        <div id="welfareSubOverview" class="hidden space-y-3">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3" id="welfareOverviewGrid"></div>
+        </div>
+      </div>
     </main>
   </section>
 
@@ -3360,6 +3460,78 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
+  <!-- Welfare Edit Modal (เฉพาะเจ้าหน้าที่) -->
+  <div id="modalWelfareEdit" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-bold text-slate-900">แก้ไขข้อมูลดูแลผู้เข้าอบรม</h3>
+        <button type="button" onclick="closeModal('modalWelfareEdit')" class="min-h-[44px] min-w-[44px] text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <div id="welfareEditWho" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">ต้นสังกัด</label>
+          <select id="wfAgencyLevel" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="ส่วนกลาง">ส่วนกลาง</option>
+            <option value="ส่วนภูมิภาค">ส่วนภูมิภาค</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">สถานะการทดลองงาน</label>
+          <select id="wfProbationStatus" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="ผ่านการทดลองปฏิบัติหน้าที่ราชการ">ผ่านการทดลองปฏิบัติหน้าที่ราชการ</option>
+            <option value="ยังไม่ผ่านการทดลองปฏิบัติหน้าที่ราชการ">ยังไม่ผ่านการทดลองปฏิบัติหน้าที่ราชการ</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-600 mb-1">ตำแหน่ง</label>
+          <input id="wfPosition" type="text" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-600 mb-1">สายงาน</label>
+          <select id="wfWorkLine" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="ตรวจสอบการเงิน (FA)">ตรวจสอบการเงิน (FA)</option>
+            <option value="ตรวจสอบปฏิบัติตามกฎหมาย (CA)">ตรวจสอบปฏิบัติตามกฎหมาย (CA)</option>
+            <option value="การตรวจสอบผลสัมฤทธิ์และประสิทธิภาพการดำเนินงาน (PA)">การตรวจสอบผลสัมฤทธิ์และประสิทธิภาพการดำเนินงาน (PA)</option>
+            <option value="สายงานสนับสนุน">สายงานสนับสนุน</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">ประเภทอาหาร</label>
+          <select id="wfFoodType" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="อาหารทั่วไป">อาหารทั่วไป</option>
+            <option value="อาหารมุสลิม (ไม่มีอาหารฮาลาล)">อาหารมุสลิม (ไม่มีอาหารฮาลาล)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-600 mb-1">กรุ๊ปเลือด</label>
+          <select id="wfBloodGroup" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <option value="">ไม่ระบุ</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="AB">AB</option>
+            <option value="O">O</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-600 mb-1">แพ้อาหาร / แพ้ยา / ข้อควรระวังเรื่องอาหาร</label>
+          <textarea id="wfAllergyNote" rows="2" placeholder="เว้นว่างไว้เมื่อไม่มี" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-600 mb-1">โรคประจำตัว / หมายเหตุสุขภาพ</label>
+          <textarea id="wfMedicalNote" rows="2" placeholder="เว้นว่างไว้เมื่อไม่มี" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs text-slate-600 mb-1">เหตุผลที่แก้ไข (บันทึกใน Audit Log)</label>
+          <input id="wfReason" type="text" placeholder="เช่น ผู้เข้าอบรมแจ้งแก้ไขข้อมูล" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button type="button" onclick="closeModal('modalWelfareEdit')" class="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">ยกเลิก</button>
+        <button id="btnSaveWelfareEdit" type="button" onclick="saveWelfareEditForm()" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold">บันทึกข้อมูล</button>
+      </div>
+    </div>
+  </div>
   <!-- Participant Add/Edit Modal -->
   <div id="modalParticipant" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -4990,6 +5162,7 @@
       state.currentStaff = null;
       sessionStorage.removeItem(STORAGE_KEYS.ADMIN_TOKEN);
       sessionStorage.removeItem(STORAGE_KEYS.ADMIN_STAFF);
+      resetWelfareState();
       showView('viewLogin');
     }
 
@@ -5146,6 +5319,13 @@
           return;
         }
       }
+      if (tabName === 'welfare') {
+        const roleNow = state.currentStaff ? String(state.currentStaff.Role || '').trim().toUpperCase() : 'ADMIN';
+        if (roleNow !== 'ADMIN' && roleNow !== 'STAFF') {
+          showToast('ไม่มีสิทธิ์เข้าถึงข้อมูลดูแลผู้เข้าอบรม (เฉพาะเจ้าหน้าที่เท่านั้น)', 'warn');
+          return;
+        }
+      }
       if (tabName !== 'enroll') stopStationCamera();
       if (tabName !== 'scan') {
         if (state.pqrFullscreen) togglePersonalQrFullscreen(false);
@@ -5167,6 +5347,10 @@
       if (tabName === 'groups') renderGroupsTab();
       if (tabName === 'officials' && !state.officialsLoaded) loadSaoOfficials(1);
       if (tabName === 'gamification') loadGamificationAdmin(false);
+      if (tabName === 'welfare') {
+        renderWelfareTab();
+        if (!welfareState.loaded && !welfareState.loading) loadWelfareData(false);
+      }
     }
 
     function toggleKioskMode() {
@@ -9200,6 +9384,7 @@
           closeModal('modalParticipant');
           showToast('บันทึกข้อมูล ' + res.participantId + ' เรียบร้อย', 'success');
           await loadAdminDashboard();
+          if (welfareState.loaded) await loadWelfareData(false);
         } else {
           showToast(res ? res.error : 'บันทึกไม่สำเร็จ', 'error');
         }
@@ -15996,6 +16181,554 @@
       } catch (_e) {}
       if (!silent) showToast('ออกจากระบบผู้เข้าอบรมแล้ว', 'info');
       initTraineePortalView();
+    }
+
+    // ==================== ดูแลผู้เข้าอบรม (Participant_Welfare) — เฉพาะเจ้าหน้าที่ ====================
+    // ข้อมูลทั้งหมดเก็บในหน่วยความจำของเซสชันเจ้าหน้าที่เท่านั้น ไม่บันทึกลงเครื่อง และไม่ฝังในไฟล์หน้าเว็บ
+    const welfareState = {
+      loaded: false,
+      loading: false,
+      items: [],
+      summary: { total: 0, muslim: 0, foodAllergy: 0, drugAllergy: 0, allergy: 0, medical: 0 },
+      reviewItems: [],
+      updatedAt: '',
+      subTab: 'list',
+      filter: 'ALL',
+      search: '',
+      expanded: {},
+      editingPid: ''
+    };
+
+    function resetWelfareState() {
+      welfareState.loaded = false;
+      welfareState.loading = false;
+      welfareState.items = [];
+      welfareState.summary = { total: 0, muslim: 0, foodAllergy: 0, drugAllergy: 0, allergy: 0, medical: 0 };
+      welfareState.reviewItems = [];
+      welfareState.updatedAt = '';
+      welfareState.subTab = 'list';
+      welfareState.filter = 'ALL';
+      welfareState.search = '';
+      welfareState.expanded = {};
+      welfareState.editingPid = '';
+      const body = document.getElementById('welfareTableBody');
+      if (body) body.innerHTML = '';
+      const overview = document.getElementById('welfareOverviewGrid');
+      if (overview) overview.innerHTML = '';
+      const content = document.getElementById('welfareContent');
+      if (content) content.classList.add('hidden');
+      const loading = document.getElementById('welfareLoadingBox');
+      if (loading) loading.classList.remove('hidden');
+      const errBox = document.getElementById('welfareErrorBox');
+      if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+    }
+
+    async function loadWelfareData(showSuccessToast) {
+      if (welfareState.loading) return;
+      welfareState.loading = true;
+      const loading = document.getElementById('welfareLoadingBox');
+      const errBox = document.getElementById('welfareErrorBox');
+      if (loading) loading.classList.remove('hidden');
+      if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+      try {
+        const res = await callGas('getParticipantWelfare', authPayload());
+        if (!res || !res.ok) {
+          const msg = res && res.error ? res.error : 'โหลดข้อมูลดูแลผู้เข้าอบรมไม่สำเร็จ';
+          if (/เซสชัน|token|ยืนยันตัวตน/i.test(msg)) {
+            showToast(msg, 'warn');
+            logoutAdmin();
+            return;
+          }
+          if (errBox) { errBox.textContent = msg; errBox.classList.remove('hidden'); }
+          if (loading) loading.classList.add('hidden');
+          showToast(msg, 'error');
+          return;
+        }
+        welfareState.items = Array.isArray(res.items) ? res.items : [];
+        welfareState.summary = res.summary || { total: welfareState.items.length, muslim: 0, foodAllergy: 0, drugAllergy: 0, allergy: 0, medical: 0 };
+        welfareState.reviewItems = Array.isArray(res.reviewItems) ? res.reviewItems : [];
+        welfareState.updatedAt = res.updatedAt || '';
+        welfareState.loaded = true;
+        if (loading) loading.classList.add('hidden');
+        renderWelfareTab();
+        if (showSuccessToast) showToast('อัปเดตข้อมูลดูแลผู้เข้าอบรมแล้ว', 'success');
+      } catch (err) {
+        if (errBox) { errBox.textContent = err.message || String(err); errBox.classList.remove('hidden'); }
+        if (loading) loading.classList.add('hidden');
+        showToast('โหลดข้อมูลดูแลผู้เข้าอบรมไม่สำเร็จ: ' + (err.message || err), 'error');
+      } finally {
+        welfareState.loading = false;
+      }
+    }
+
+    function isWelfareMuslim(it) {
+      return String(it && it.FoodType || '').indexOf('มุสลิม') !== -1;
+    }
+    function isWelfareDrugAllergy(it) {
+      const a = String(it && it.AllergyNote || '').trim();
+      return a !== '' && a.indexOf('แพ้ยา') !== -1;
+    }
+    function isWelfareFoodAllergy(it) {
+      const a = String(it && it.AllergyNote || '').trim();
+      return a !== '' && a.indexOf('แพ้ยา') === -1;
+    }
+    function getWelfareItemByPid(pid) {
+      const key = String(pid || '').trim();
+      return welfareState.items.find(function (it) { return String(it.ParticipantID || '').trim() === key; }) || null;
+    }
+
+    function renderWelfareTab() {
+      const content = document.getElementById('welfareContent');
+      const loading = document.getElementById('welfareLoadingBox');
+      if (!welfareState.loaded) {
+        if (loading && !welfareState.loading) loading.classList.remove('hidden');
+        if (content) content.classList.add('hidden');
+        return;
+      }
+      if (loading) loading.classList.add('hidden');
+      if (content) content.classList.remove('hidden');
+
+      // คำนวณสรุปจากรายการจริงเพื่อให้ตรงกับตารางเสมอ
+      const calc = { total: welfareState.items.length, muslim: 0, foodAllergy: 0, drugAllergy: 0, medical: 0 };
+      welfareState.items.forEach(function (it) {
+        if (isWelfareMuslim(it)) calc.muslim++;
+        if (isWelfareFoodAllergy(it)) calc.foodAllergy++;
+        if (isWelfareDrugAllergy(it)) calc.drugAllergy++;
+        if (String(it.MedicalNote || '').trim() !== '') calc.medical++;
+      });
+      welfareState.summary = Object.assign({}, welfareState.summary || {}, calc);
+      const setTxt = function (id, val) { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+      setTxt('welfareStatTotal', calc.total);
+      setTxt('welfareStatMuslim', calc.muslim);
+      setTxt('welfareStatFoodAllergy', calc.foodAllergy);
+      setTxt('welfareStatDrugAllergy', calc.drugAllergy);
+      setTxt('welfareStatMedical', calc.medical);
+
+      const updEl = document.getElementById('welfareUpdatedAt');
+      if (updEl) {
+        const upd = String(welfareState.updatedAt || '').slice(0, 10);
+        updEl.textContent = upd ? ('ข้อมูลอัปเดตล่าสุด: ' + upd + ' • แสดงเฉพาะเจ้าหน้าที่ที่เข้าสู่ระบบแล้ว') : 'แสดงเฉพาะเจ้าหน้าที่ที่เข้าสู่ระบบแล้ว';
+      }
+
+      renderWelfareReview();
+      switchWelfareSubTab(welfareState.subTab, true);
+      renderWelfareList();
+      renderWelfareOverview();
+    }
+
+    function renderWelfareReview() {
+      const wrap = document.getElementById('welfareReviewWrap');
+      const box = document.getElementById('welfareReviewBox');
+      if (!wrap || !box) return;
+      const list = welfareState.reviewItems || [];
+      if (!list.length) {
+        wrap.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      box.innerHTML = list.map(function (r) {
+        const p = (state.participants || []).find(function (x) { return String(x.ParticipantID || '').trim() === String(r.ParticipantID || '').trim(); });
+        const nm = p && p.FullName ? (' ' + p.FullName) : '';
+        return '<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-white border border-amber-200 text-xs sm:text-sm">' +
+          '<div class="min-w-0">' +
+          '<span class="font-mono font-bold text-slate-700">' + escHtml(r.ParticipantID) + '</span>' + escHtml(nm) +
+          ' <span class="text-slate-500">• ' + escHtml(r.FieldLabel || r.Field || '') + ':</span> ' +
+          '<span class="text-slate-700">ทะเบียน: ' + escHtml(r.CurrentValue || '-') + '</span>' +
+          ' <span class="text-slate-400">/</span> ' +
+          '<span class="text-amber-900 font-semibold">แบบสำรวจ: ' + escHtml(r.SurveyValue || '-') + '</span>' +
+          '</div>' +
+          '<button type="button" onclick="openParticipantModal(\'' + escHtml(r.ParticipantID) + '\', false)" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold whitespace-nowrap">เปิดฟอร์มแก้ไข</button>' +
+          '</div>';
+      }).join('');
+    }
+
+    function switchWelfareSubTab(sub, silent) {
+      const tab = sub === 'overview' ? 'overview' : 'list';
+      welfareState.subTab = tab;
+      const listPanel = document.getElementById('welfareSubList');
+      const overviewPanel = document.getElementById('welfareSubOverview');
+      const btnList = document.getElementById('btnWelfareSubList');
+      const btnOverview = document.getElementById('btnWelfareSubOverview');
+      if (listPanel) listPanel.classList.toggle('hidden', tab !== 'list');
+      if (overviewPanel) overviewPanel.classList.toggle('hidden', tab !== 'overview');
+      const activeCls = 'min-h-[44px] px-4 py-2 rounded-xl bg-blue-900 text-white text-xs sm:text-sm font-bold';
+      const idleCls = 'min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold';
+      if (btnList) btnList.className = tab === 'list' ? activeCls : idleCls;
+      if (btnOverview) btnOverview.className = tab === 'overview' ? activeCls : idleCls;
+      if (!silent && tab === 'overview') renderWelfareOverview();
+    }
+
+    function setWelfareFilter(f) {
+      welfareState.filter = f || 'ALL';
+      const btns = document.querySelectorAll('#welfareFilterGroup [data-wfilter]');
+      btns.forEach(function (b) {
+        const active = b.getAttribute('data-wfilter') === welfareState.filter;
+        b.className = 'min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold ' + (active ? 'bg-blue-900 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700');
+      });
+      renderWelfareList();
+    }
+
+    function getWelfareFilteredItems() {
+      const q = String(welfareState.search || '').trim().toLowerCase();
+      const f = welfareState.filter || 'ALL';
+      return welfareState.items.filter(function (it) {
+        if (f === 'MUSLIM' && !isWelfareMuslim(it)) return false;
+        if (f === 'MEDICAL' && String(it.MedicalNote || '').trim() === '') return false;
+        if (f === 'ALLERGY' && String(it.AllergyNote || '').trim() === '') return false;
+        if (!q) return true;
+        const hay = [it.ParticipantID, it.FullName, it.Nickname, it.Department, it.Position, it.ParticipantPosition, it.WorkLine, it.AgencyLevel, it.Group].join(' ').toLowerCase();
+        return hay.indexOf(q) !== -1;
+      });
+    }
+
+    function renderWelfareList() {
+      const inp = document.getElementById('welfareSearchInput');
+      if (inp && inp.value !== welfareState.search) inp.value = welfareState.search;
+      const tbody = document.getElementById('welfareTableBody');
+      const countEl = document.getElementById('welfareListCount');
+      if (!tbody) return;
+      if (!welfareState.loaded) { tbody.innerHTML = ''; return; }
+      const rows = getWelfareFilteredItems();
+      const filterLabels = { ALL: 'ทั้งหมด', MUSLIM: 'อาหารมุสลิม', MEDICAL: 'มีโรคประจำตัว', ALLERGY: 'แพ้อาหารหรือยา' };
+      if (countEl) countEl.textContent = 'แสดง ' + rows.length + ' จากทั้งหมด ' + welfareState.items.length + ' คน • ตัวกรอง: ' + (filterLabels[welfareState.filter] || 'ทั้งหมด');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(function (it, idx) {
+        const pid = String(it.ParticipantID || '').trim();
+        const name = String(it.FullName || '').trim() || '-';
+        const nick = String(it.Nickname || '').trim();
+        const dept = String(it.Department || '').trim() || '-';
+        const agency = String(it.AgencyLevel || '').trim() || '-';
+        const pos = String(it.Position || it.ParticipantPosition || '').trim() || '-';
+        const workline = String(it.WorkLine || '').trim() || '-';
+        const probation = String(it.ProbationStatus || '').trim();
+        const probationShort = probation.indexOf('ยังไม่ผ่าน') === 0 ? 'ยังไม่ผ่านการทดลอง' : (probation ? 'ผ่านการทดลอง' : '-');
+        const muslim = isWelfareMuslim(it);
+        const foodTag = muslim
+          ? '<span class="inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold whitespace-nowrap">อาหารมุสลิม (ไม่มีอาหารฮาลาล)</span>'
+          : '<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px] whitespace-nowrap">อาหารทั่วไป</span>';
+        const med = String(it.MedicalNote || '').trim();
+        const allg = String(it.AllergyNote || '').trim();
+        let healthTags = '';
+        if (med) healthTags += '<span class="inline-block px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-300 text-[11px] font-bold whitespace-nowrap">โรคประจำตัว</span> ';
+        if (isWelfareFoodAllergy(it)) healthTags += '<span class="inline-block px-2 py-0.5 rounded-full bg-orange-100 text-orange-900 border border-orange-300 text-[11px] font-bold whitespace-nowrap">แพ้อาหาร/ไม่ทานเนื้อ</span> ';
+        if (isWelfareDrugAllergy(it)) healthTags += '<span class="inline-block px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-[11px] font-bold whitespace-nowrap">แพ้ยา</span>';
+        if (!healthTags) healthTags = '<span class="text-[11px] text-slate-400 whitespace-nowrap">ไม่มีข้อมูลสุขภาพ</span>';
+        const expanded = Boolean(welfareState.expanded[pid]);
+        const detailHtml = expanded
+          ? '<tr id="welfareDetail-' + escHtml(pid) + '" class="bg-slate-50"><td></td><td colspan="8" class="p-3">' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">' +
+            '<div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-slate-500">กรุ๊ปเลือด</div><div class="font-bold text-slate-900 mt-0.5">' + escHtml(it.BloodGroup || 'ไม่ระบุ') + '</div></div>' +
+            '<div class="p-2.5 rounded-xl bg-white border border-purple-200"><div class="text-purple-700">โรคประจำตัว</div><div class="font-bold text-slate-900 mt-0.5 break-words">' + escHtml(med || 'ไม่มี') + '</div></div>' +
+            '<div class="p-2.5 rounded-xl bg-white border border-orange-200"><div class="text-orange-700">แพ้อาหาร / แพ้ยา / ข้อควรระวัง</div><div class="font-bold text-slate-900 mt-0.5 break-words">' + escHtml(allg || 'ไม่มี') + '</div></div>' +
+            '<div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-slate-500">เบอร์โทรติดต่อ</div><div class="font-bold text-slate-900 mt-0.5">' + escHtml(it.Phone || '-') + '</div></div>' +
+            '</div>' +
+            '<div class="mt-2 text-[11px] text-slate-400">ข้อมูลอัปเดต: ' + escHtml(it.UpdatedAt || '-') + ' • โปรดใช้เพื่อการดูแลระหว่างการอบรมเท่านั้น</div>' +
+            '</td></tr>'
+          : '';
+        return '<tr class="align-top">' +
+          '<td class="p-3 text-center text-slate-500">' + (idx + 1) + '</td>' +
+          '<td class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap">' + escHtml(pid) + '</td>' +
+          '<td class="p-3 min-w-[180px]"><div class="font-semibold text-slate-900">' + escHtml(name) + '</div>' + (nick ? '<div class="text-[11px] text-slate-500">ชื่อเล่น: ' + escHtml(nick) + '</div>' : '') + '</td>' +
+          '<td class="p-3 text-slate-700">' + escHtml(dept) + '<div class="text-[11px] text-slate-500">' + escHtml(agency) + '</div></td>' +
+          '<td class="p-3 text-slate-700 min-w-[190px]">' + escHtml(pos) + '<div class="text-[11px] text-slate-500">' + escHtml(workline) + '</div></td>' +
+          '<td class="p-3 text-slate-700 whitespace-nowrap">' + escHtml(probationShort) + '</td>' +
+          '<td class="p-3">' + foodTag + '</td>' +
+          '<td class="p-3">' + healthTags + '</td>' +
+          '<td class="p-3 text-right">' +
+          '<div class="inline-flex flex-col sm:flex-row gap-1.5">' +
+          '<button type="button" onclick="toggleWelfareDetail(\'' + escHtml(pid) + '\')" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold whitespace-nowrap">' + (expanded ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด') + '</button>' +
+          '<button type="button" onclick="openWelfareEditModal(\'' + escHtml(pid) + '\')" class="min-h-[44px] px-3 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold whitespace-nowrap">แก้ไข</button>' +
+          '</div>' +
+          '</td>' +
+          '</tr>' + detailHtml;
+      }).join('');
+    }
+
+    function toggleWelfareDetail(pid) {
+      const key = String(pid || '').trim();
+      if (!key) return;
+      if (welfareState.expanded[key]) delete welfareState.expanded[key];
+      else welfareState.expanded[key] = true;
+      renderWelfareList();
+    }
+
+    function buildWelfareBarCard(title, rows, colorHex, note) {
+      const total = rows.reduce(function (a, r) { return a + Number(r[1] || 0); }, 0);
+      const max = rows.reduce(function (a, r) { return Math.max(a, Number(r[1] || 0)); }, 0);
+      const bars = rows.map(function (r) {
+        const cnt = Number(r[1] || 0);
+        const width = max > 0 ? Math.round((cnt / max) * 100) : 0;
+        const pct = total > 0 ? Math.round((cnt / total) * 1000) / 10 : 0;
+        return '<div class="space-y-1">' +
+          '<div class="flex items-center justify-between gap-2 text-xs sm:text-sm">' +
+          '<span class="text-slate-700 break-words">' + escHtml(r[0]) + '</span>' +
+          '<span class="font-bold text-slate-900 whitespace-nowrap">' + cnt + ' คน <span class="font-normal text-slate-400">(' + pct + '%)</span></span>' +
+          '</div>' +
+          '<div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full" style="width:' + width + '%;background:' + colorHex + ';"></div></div>' +
+          '</div>';
+      }).join('');
+      return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">' +
+        '<div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900 text-sm sm:text-base">' + escHtml(title) + '</h3><span class="text-[11px] text-slate-400 whitespace-nowrap">รวม ' + total + ' คน</span></div>' +
+        (note ? '<div class="text-[11px] text-slate-400">' + escHtml(note) + '</div>' : '') +
+        '<div class="space-y-2.5">' + (bars || '<div class="text-xs text-slate-400">ไม่มีข้อมูล</div>') + '</div>' +
+        '</div>';
+    }
+
+    function renderWelfareOverview() {
+      const grid = document.getElementById('welfareOverviewGrid');
+      if (!grid) return;
+      if (!welfareState.loaded) { grid.innerHTML = ''; return; }
+      const items = welfareState.items || [];
+      const countBy = function (getter, order) {
+        const map = {};
+        items.forEach(function (it) {
+          const raw = String(getter(it) || '').trim();
+          const key = raw || 'ไม่ระบุ';
+          map[key] = (map[key] || 0) + 1;
+        });
+        const out = [];
+        (order || []).forEach(function (k) { out.push([k, map[k] || 0]); delete map[k]; });
+        Object.keys(map).forEach(function (k) { out.push([k, map[k]]); });
+        return out;
+      };
+
+      const genderRows = countBy(function (it) {
+        const g = String(it.Gender || '').trim();
+        if (!g) return 'ไม่ระบุ';
+        if (g.indexOf('อื่น') !== -1) return 'อื่นๆ';
+        return g;
+      }, ['หญิง', 'ชาย', 'อื่นๆ', 'ไม่ระบุ']);
+
+      const ageRows = countBy(function (it) { return String(it.AgeGroup || '').trim() || 'ไม่ระบุ'; },
+        ['ต่ำกว่า 25 ปี', '25-29 ปี', '30-34 ปี', '35-39 ปี', '40 ปีขึ้นไป', 'ไม่ระบุ']);
+
+      const agencyRows = countBy(function (it) { return it.AgencyLevel; }, ['ส่วนกลาง', 'ส่วนภูมิภาค']);
+
+      const worklineRows = countBy(function (it) { return it.WorkLine; },
+        ['ตรวจสอบการเงิน (FA)', 'ตรวจสอบปฏิบัติตามกฎหมาย (CA)', 'การตรวจสอบผลสัมฤทธิ์และประสิทธิภาพการดำเนินงาน (PA)', 'สายงานสนับสนุน']);
+
+      const probationRows = countBy(function (it) { return it.ProbationStatus; },
+        ['ผ่านการทดลองปฏิบัติหน้าที่ราชการ', 'ยังไม่ผ่านการทดลองปฏิบัติหน้าที่ราชการ']);
+
+      const foodRows = countBy(function (it) { return it.FoodType; }, ['อาหารทั่วไป', 'อาหารมุสลิม (ไม่มีอาหารฮาลาล)']);
+
+      let noHealth = 0;
+      let medicalCnt = 0;
+      let foodAllergyCnt = 0;
+      let drugAllergyCnt = 0;
+      items.forEach(function (it) {
+        const hasMed = String(it.MedicalNote || '').trim() !== '';
+        const hasFood = isWelfareFoodAllergy(it);
+        const hasDrug = isWelfareDrugAllergy(it);
+        if (hasMed) medicalCnt++;
+        if (hasFood) foodAllergyCnt++;
+        if (hasDrug) drugAllergyCnt++;
+        if (!hasMed && !hasFood && !hasDrug) noHealth++;
+      });
+      const healthRows = [
+        ['มีโรคประจำตัว', medicalCnt],
+        ['แพ้อาหารหรือไม่ทานเนื้อบางชนิด', foodAllergyCnt],
+        ['แพ้ยา', drugAllergyCnt],
+        ['ไม่มีข้อมูลสุขภาพที่ต้องดูแลเป็นพิเศษ', noHealth]
+      ];
+
+      grid.innerHTML =
+        buildWelfareBarCard('เพศ (จากทะเบียน Participants)', genderRows, '#1d4ed8') +
+        buildWelfareBarCard('กลุ่มอายุ (จากทะเบียน Participants)', ageRows, '#0e7490') +
+        buildWelfareBarCard('ต้นสังกัด', agencyRows, '#4338ca') +
+        buildWelfareBarCard('สายงาน 4 กลุ่ม', worklineRows, '#047857') +
+        buildWelfareBarCard('สถานะการทดลองงาน', probationRows, '#b45309') +
+        buildWelfareBarCard('ประเภทอาหาร', foodRows, '#c2410c') +
+        buildWelfareBarCard('จำนวนผู้มีข้อมูลสุขภาพที่ต้องดูแล', healthRows, '#be123c', 'นับตามรายการที่ระบุในทะเบียนดูแล ไม่ระบุตัวบุคคล');
+    }
+
+    function setWelfareSelectValue(selId, val) {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      const v = String(val || '');
+      let found = false;
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === v) { found = true; break; }
+      }
+      if (!found && v) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      }
+      sel.value = v;
+    }
+
+    function openWelfareEditModal(pid) {
+      const it = getWelfareItemByPid(pid);
+      if (!it) { showToast('ไม่พบข้อมูลผู้เข้าอบรมรหัส ' + pid, 'warn'); return; }
+      welfareState.editingPid = String(it.ParticipantID || '').trim();
+      const who = document.getElementById('welfareEditWho');
+      if (who) {
+        who.innerHTML = '<div class="font-bold text-slate-900">' + escHtml(it.FullName || '-') + (it.Nickname ? ' <span class="font-normal text-slate-500">(ชื่อเล่น: ' + escHtml(it.Nickname) + ')</span>' : '') + '</div>' +
+          '<div class="text-xs text-slate-500 mt-0.5">รหัส ' + escHtml(it.ParticipantID || '') + ' • ' + escHtml(it.Department || '-') + ' • ชื่อ-สกุลและสังกัดแก้ไขได้ที่แท็บรายชื่อผู้เข้าอบรม</div>';
+      }
+      setWelfareSelectValue('wfAgencyLevel', it.AgencyLevel || 'ส่วนกลาง');
+      setWelfareSelectValue('wfProbationStatus', it.ProbationStatus || 'ผ่านการทดลองปฏิบัติหน้าที่ราชการ');
+      setWelfareSelectValue('wfWorkLine', it.WorkLine || 'สายงานสนับสนุน');
+      setWelfareSelectValue('wfFoodType', it.FoodType || 'อาหารทั่วไป');
+      setWelfareSelectValue('wfBloodGroup', it.BloodGroup || '');
+      const pos = document.getElementById('wfPosition');
+      if (pos) pos.value = it.Position || it.ParticipantPosition || '';
+      const al = document.getElementById('wfAllergyNote');
+      if (al) al.value = it.AllergyNote || '';
+      const med = document.getElementById('wfMedicalNote');
+      if (med) med.value = it.MedicalNote || '';
+      const rs = document.getElementById('wfReason');
+      if (rs) rs.value = '';
+      document.getElementById('modalWelfareEdit').classList.remove('hidden');
+    }
+
+    async function saveWelfareEditForm() {
+      const pid = String(welfareState.editingPid || '').trim();
+      if (!pid) return;
+      const btn = document.getElementById('btnSaveWelfareEdit');
+      const patch = {
+        AgencyLevel: document.getElementById('wfAgencyLevel').value,
+        Position: String(document.getElementById('wfPosition').value || '').trim(),
+        WorkLine: document.getElementById('wfWorkLine').value,
+        ProbationStatus: document.getElementById('wfProbationStatus').value,
+        FoodType: document.getElementById('wfFoodType').value,
+        BloodGroup: document.getElementById('wfBloodGroup').value,
+        AllergyNote: String(document.getElementById('wfAllergyNote').value || '').trim(),
+        MedicalNote: String(document.getElementById('wfMedicalNote').value || '').trim()
+      };
+      const reason = String(document.getElementById('wfReason').value || '').trim();
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
+      try {
+        const res = await callGas('saveParticipantWelfare', authPayload({ participantId: pid, patch: patch, reason: reason }));
+        if (res && res.ok) {
+          closeModal('modalWelfareEdit');
+          showToast('บันทึกข้อมูลดูแล ' + pid + ' เรียบร้อยแล้ว', 'success');
+          await loadWelfareData(false);
+        } else {
+          showToast(res && res.error ? res.error : 'บันทึกไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast('บันทึกไม่สำเร็จ: ' + (err.message || err), 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'บันทึกข้อมูล'; }
+      }
+    }
+
+    function getWelfareStaffOnlyAlerts(it) {
+      const parts = [];
+      if (isWelfareMuslim(it)) parts.push('อาหารมุสลิม (ไม่มีอาหารฮาลาล)');
+      if (String(it.MedicalNote || '').trim() !== '') parts.push('มีโรคประจำตัว');
+      if (isWelfareFoodAllergy(it)) parts.push('แพ้อาหาร/ไม่ทานเนื้อ');
+      if (isWelfareDrugAllergy(it)) parts.push('แพ้ยา');
+      return parts;
+    }
+
+    function printWelfareNameBadges() {
+      if (!welfareState.loaded || !welfareState.items.length) {
+        showToast('ยังไม่มีข้อมูลสำหรับพิมพ์ป้ายชื่อ', 'warn');
+        return;
+      }
+      const dynStyle = document.getElementById('dynamicPrintPageStyle');
+      if (dynStyle) dynStyle.textContent = '@media print { @page { size: A4 portrait; margin: 8mm; } }';
+      const projectName = (state.config && state.config.PROJECT_NAME) ? state.config.PROJECT_NAME : 'โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)';
+      const items = welfareState.items.slice();
+      const perPage = 8;
+      let pagesHtml = '';
+      for (let p = 0; p < items.length; p += perPage) {
+        const chunk = items.slice(p, p + perPage);
+        const badges = chunk.map(function (it) {
+          const alerts = getWelfareStaffOnlyAlerts(it);
+          const alertHtml = alerts.length
+            ? '<div style="margin-top:3mm;font-size:10px;font-weight:700;color:#9a3412;border-top:1px dashed #fdba74;padding-top:1.5mm;">จุดดูแล (ฉบับเจ้าหน้าที่): ' + escHtml(alerts.join(' • ')) + '</div>'
+            : '';
+          return '<div style="height:64mm;box-sizing:border-box;border:1px dashed #94a3b8;padding:6mm 5mm;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-inside:avoid;overflow:hidden;">' +
+            '<div style="font-size:9px;color:#64748b;margin-bottom:2mm;">' + escHtml(projectName) + '</div>' +
+            '<div style="font-size:20px;font-weight:800;color:#0f172a;line-height:1.25;">' + escHtml(it.FullName || '-') + '</div>' +
+            (it.Nickname ? '<div style="font-size:14px;font-weight:700;color:#1d4ed8;margin-top:1.5mm;">ชื่อเล่น: ' + escHtml(it.Nickname) + '</div>' : '') +
+            '<div style="font-size:12px;color:#334155;margin-top:2mm;">' + escHtml(it.Department || '-') + '</div>' +
+            '<div style="font-size:11px;color:#475569;">' + escHtml(it.Position || it.ParticipantPosition || '-') + '</div>' +
+            alertHtml +
+            '</div>';
+        }).join('');
+        const brk = p + perPage < items.length ? 'page-break-after:always;' : '';
+        pagesHtml += '<div style="' + brk + 'display:grid;grid-template-columns:1fr 1fr;gap:0;">' + badges + '</div>';
+      }
+      document.getElementById('printArea').innerHTML =
+        '<div style="font-family:\'Sarabun\',\'Prompt\',sans-serif;color:#0f172a;">' + pagesHtml + '</div>';
+      window.print();
+    }
+
+    function getWelfareCareItems() {
+      return welfareState.items.filter(function (it) {
+        return isWelfareMuslim(it) || String(it.MedicalNote || '').trim() !== '' || String(it.AllergyNote || '').trim() !== '';
+      });
+    }
+
+    function printWelfareCareList() {
+      if (!welfareState.loaded) {
+        showToast('ยังไม่มีข้อมูลสำหรับพิมพ์รายชื่อ', 'warn');
+        return;
+      }
+      const rows = getWelfareCareItems();
+      if (!rows.length) {
+        showToast('ไม่มีผู้เข้าอบรมที่ต้องดูแลอาหารพิเศษหรือสุขภาพ', 'info');
+        return;
+      }
+      const dynStyle = document.getElementById('dynamicPrintPageStyle');
+      if (dynStyle) dynStyle.textContent = '@media print { @page { size: A4 landscape; margin: 10mm; } }';
+      const projectName = (state.config && state.config.PROJECT_NAME) ? state.config.PROJECT_NAME : 'โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)';
+      const muslimCnt = rows.filter(isWelfareMuslim).length;
+      const medCnt = rows.filter(function (it) { return String(it.MedicalNote || '').trim() !== ''; }).length;
+      const foodAllergyCnt = rows.filter(isWelfareFoodAllergy).length;
+      const drugAllergyCnt = rows.filter(isWelfareDrugAllergy).length;
+      const rowsHtml = rows.map(function (it, idx) {
+        return '<tr>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">' + (idx + 1) + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;font-family:monospace;">' + escHtml(it.ParticipantID || '') + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;">' + escHtml(it.FullName || '-') + (it.Nickname ? ' <span style="color:#64748b;">(' + escHtml(it.Nickname) + ')</span>' : '') + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;">' + escHtml(it.Department || '-') + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">' + escHtml(it.AgencyLevel || '-') + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;">' + escHtml(isWelfareMuslim(it) ? 'อาหารมุสลิม (ไม่มีอาหารฮาลาล)' : 'อาหารทั่วไป') + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">' + escHtml(it.BloodGroup || '-') + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;">' + escHtml(it.MedicalNote || '-') + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;">' + escHtml(it.AllergyNote || '-') + '</td>' +
+          '<td style="border:1px solid #cbd5e1;padding:4px;text-align:center;">' + escHtml(it.Phone || '-') + '</td>' +
+          '</tr>';
+      }).join('');
+      document.getElementById('printArea').innerHTML =
+        '<div style="font-family:\'Sarabun\',\'Prompt\',sans-serif;color:#0f172a;">' +
+        '<h2 style="font-size:17px;font-weight:700;text-align:center;margin:0 0 4px 0;">รายชื่อสำหรับฝ่ายอาหารและพยาบาล (ฉบับเจ้าหน้าที่)</h2>' +
+        '<div style="font-size:12px;text-align:center;margin-bottom:8px;">' + escHtml(projectName) + '</div>' +
+        '<div style="font-size:11px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:12px;border-bottom:1px solid #94a3b8;padding-bottom:6px;">' +
+        '<span>ผู้ที่ต้องดูแลทั้งหมด: ' + rows.length + ' คน</span>' +
+        '<span>อาหารมุสลิม: ' + muslimCnt + ' คน</span>' +
+        '<span>โรคประจำตัว: ' + medCnt + ' คน</span>' +
+        '<span>แพ้อาหาร/ไม่ทานเนื้อ: ' + foodAllergyCnt + ' คน</span>' +
+        '<span>แพ้ยา: ' + drugAllergyCnt + ' คน</span>' +
+        '<span>ข้อมูลอัปเดต: ' + escHtml(String(welfareState.updatedAt || '').slice(0, 10) || '-') + '</span>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:10.5px;">' +
+        '<thead><tr style="background:#f1f5f9;">' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;width:28px;">ที่</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;width:52px;">รหัส</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;">ชื่อ-สกุล (ชื่อเล่น)</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;">สังกัด</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;width:70px;">ต้นสังกัด</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;width:120px;">อาหาร</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;width:42px;">กรุ๊ปเลือด</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;">โรคประจำตัว</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;">แพ้อาหาร / แพ้ยา / ข้อควรระวัง</th>' +
+        '<th style="border:1px solid #cbd5e1;padding:4px;width:92px;">เบอร์โทรติดต่อ</th>' +
+        '</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+        '<div style="font-size:10px;color:#64748b;margin-top:6px;">เอกสารนี้มีข้อมูลสุขภาพส่วนบุคคล ใช้เพื่อการดูแลระหว่างการอบรมเท่านั้น กรุณาเก็บรักษาและทำลายอย่างเหมาะสม</div>' +
+        '</div>';
+      window.print();
     }
 
     // ==================== Helpers ====================
