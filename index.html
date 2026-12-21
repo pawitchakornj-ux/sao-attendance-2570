@@ -3865,6 +3865,31 @@
               ล่วงหน้ารวม <span id="advLeaveUpcomingCount">0</span> คน • <span id="advLeaveUpcomingDays">0</span> วัน
             </div>
           </div>
+          <div class="flex flex-wrap items-center justify-between gap-2" id="advLeaveViewBar">
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold" id="advLeaveViewToggle">
+              <button type="button" data-view="CALENDAR" onclick="setLeaveViewMode('CALENDAR')" class="adv-view-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm">ปฏิทิน</button>
+              <button type="button" data-view="LIST" onclick="setLeaveViewMode('LIST')" class="adv-view-btn px-3 py-1.5 rounded-lg text-slate-600">รายการ</button>
+            </div>
+            <div id="leaveCalendarSummary" class="px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900 font-semibold">เดือนนี้ ลา 0 คน • 0 วัน</div>
+          </div>
+          <div id="advLeaveCalendarWrap" class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="shiftLeaveCalendarMonth(-1)" aria-label="เดือนก่อน" class="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-lg">‹</button>
+              <div class="text-center min-w-0">
+                <div id="leaveCalendarTitle" class="font-bold text-slate-900 text-sm sm:text-base">-</div>
+                <div class="text-[11px] text-slate-500">คลิกช่องวันเพื่อดูรายชื่อผู้ลา</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="shiftLeaveCalendarMonth(0)" class="min-h-[44px] px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold">วันนี้</button>
+                <button type="button" onclick="shiftLeaveCalendarMonth(1)" aria-label="เดือนถัดไป" class="min-h-[44px] min-w-[44px] px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-lg">›</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500">
+              <div class="py-1">จ.</div><div class="py-1">อ.</div><div class="py-1">พ.</div><div class="py-1">พฤ.</div><div class="py-1">ศ.</div><div class="py-1">ส.</div><div class="py-1">อา.</div>
+            </div>
+            <div id="leaveCalendarGrid" class="grid grid-cols-7 gap-1"></div>
+            <div class="text-[11px] text-slate-500 leading-relaxed">สีเหลืองอ่อน = ลา 1-2 คน • สีเหลืองเข้ม = 3 คนขึ้นไป • กรอบฟ้า = วันนี้ • สีเทา = นอกช่วงโครงการ • จุดเล็ก = วันมีรอบ OJT</div>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="advLeaveListSearch" type="text" oninput="renderAdvanceLeaveRecordsList()"
                    placeholder="ค้นหาชื่อ, สังกัด, รหัส, เลขที่หนังสือ, เหตุผลการลา..."
@@ -3884,6 +3909,23 @@
           </div>
           <div id="advLeaveRecordsContainer" class="space-y-2"></div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Leave Day Sheet (รายละเอียดผู้ลารายวัน) -->
+  <div id="modalLeaveDay" class="hidden fixed inset-0 z-[60] bg-slate-950/60 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-start justify-between gap-3 bg-amber-50/70">
+        <div class="min-w-0">
+          <h3 id="leaveDaySheetTitle" class="font-bold text-slate-900 text-base">รายชื่อผู้ลา</h3>
+          <p class="text-[11px] sm:text-xs text-slate-500">แสดงตามตัวกรองที่เลือกอยู่ในแท็บรายการวันลา</p>
+        </div>
+        <button type="button" onclick="closeModal('modalLeaveDay')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-2 py-1" aria-label="ปิด">&times;</button>
+      </div>
+      <div id="leaveDaySheetBody" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-2.5"></div>
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeModal('modalLeaveDay')" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-sm font-medium">ปิด</button>
       </div>
     </div>
   </div>
@@ -12077,7 +12119,12 @@
       dateMode: 'ONSITE',
       ojtDates: [],
       scopeFilter: 'ALL',
-      timeRangeFilter: 'UPCOMING'
+      timeRangeFilter: 'UPCOMING',
+      viewMode: 'CALENDAR',
+      leaveCalYear: null,
+      leaveCalMonth: null,
+      leaveCalInit: false,
+      daySheetDate: ''
     };
 
     function openAdvanceLeaveModal(opts) {
@@ -12141,6 +12188,10 @@
       advLeaveState.scopeFilter = o.scopeFilter ? String(o.scopeFilter).toUpperCase() : 'ALL';
       advLeaveState.timeRangeFilter = o.timeRangeFilter ? String(o.timeRangeFilter).toUpperCase() : 'UPCOMING';
       advLeaveState.ojtDates = [];
+      advLeaveState.leaveCalInit = false;
+      advLeaveState.daySheetDate = '';
+      const modalDay = document.getElementById('modalLeaveDay');
+      if (modalDay) modalDay.classList.add('hidden');
       const ojtS = document.getElementById('advLeaveOjtStart');
       const ojtE = document.getElementById('advLeaveOjtEnd');
       if (ojtS) ojtS.value = '';
@@ -12149,6 +12200,7 @@
       updateAdvLeaveScopeFilterButtonsUi();
       updateAdvLeaveTimeRangeFilterButtonsUi();
       updateAdvLeaveMakeupFilterButtonsUi();
+      updateAdvanceLeaveViewUi();
 
       renderAdvanceLeaveParticipantPicker();
       renderAdvanceLeaveSessionPicker();
@@ -12464,6 +12516,264 @@
       }
     }
 
+    function getLocalIsoDateUi(d) {
+      const dt = d || new Date();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return dt.getFullYear() + '-' + mm + '-' + dd;
+    }
+
+    function getAdvanceLeaveRecordDateIso(rec) {
+      if (!rec) return '';
+      const m = String(rec.SessionID || '').match(/^OJT-(\d{4}-\d{2}-\d{2})$/);
+      if (m) return m[1];
+      const sid = String(rec.SessionID || '');
+      const s = (state.sessions || []).find(function (x) { return x.SessionID === sid; });
+      const d = s ? String(s.Date || '').slice(0, 10) : '';
+      return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : '';
+    }
+
+    function updateAdvanceLeaveViewUi() {
+      const mode = String(advLeaveState.viewMode || 'CALENDAR').toUpperCase() === 'LIST' ? 'LIST' : 'CALENDAR';
+      const wrap = document.getElementById('advLeaveCalendarWrap');
+      const box = document.getElementById('advLeaveRecordsContainer');
+      const summary = document.getElementById('leaveCalendarSummary');
+      if (wrap) wrap.classList.toggle('hidden', mode !== 'CALENDAR');
+      if (box) box.classList.toggle('hidden', mode === 'CALENDAR');
+      if (summary) summary.classList.toggle('hidden', mode !== 'CALENDAR');
+      document.querySelectorAll('#advLeaveViewToggle .adv-view-btn').forEach(function (btn) {
+        const active = String(btn.getAttribute('data-view') || '').toUpperCase() === mode;
+        btn.className = active
+          ? 'adv-view-btn px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm'
+          : 'adv-view-btn px-3 py-1.5 rounded-lg text-slate-600';
+      });
+    }
+
+    function setLeaveViewMode(mode) {
+      advLeaveState.viewMode = String(mode || '').toUpperCase() === 'LIST' ? 'LIST' : 'CALENDAR';
+      updateAdvanceLeaveViewUi();
+      if (advLeaveState.viewMode === 'CALENDAR') renderLeaveCalendar();
+      else renderAdvanceLeaveRecordsList();
+    }
+
+    function initLeaveCalendarMonth(rows) {
+      if (advLeaveState.leaveCalInit && advLeaveState.leaveCalYear !== null && advLeaveState.leaveCalMonth !== null) return;
+      const now = new Date();
+      let y = now.getFullYear();
+      let m = now.getMonth();
+      const todayIso = getLocalIsoDateUi(now);
+      const currentPrefix = todayIso.slice(0, 7);
+      const sorted = (rows || []).filter(function (r) { return r.dateIso; }).slice().sort(function (a, b) {
+        return String(a.dateIso).localeCompare(String(b.dateIso));
+      });
+      const hasCurrent = sorted.some(function (r) { return String(r.dateIso).slice(0, 7) === currentPrefix; });
+      if (!hasCurrent) {
+        const upcoming = sorted.filter(function (r) { return String(r.dateIso) >= todayIso; });
+        const pick = upcoming[0] || sorted[sorted.length - 1];
+        if (pick) {
+          y = Number(String(pick.dateIso).slice(0, 4));
+          m = Number(String(pick.dateIso).slice(5, 7)) - 1;
+        }
+      }
+      advLeaveState.leaveCalYear = y;
+      advLeaveState.leaveCalMonth = m;
+      advLeaveState.leaveCalInit = true;
+    }
+
+    function shiftLeaveCalendarMonth(delta) {
+      const now = new Date();
+      let y = advLeaveState.leaveCalYear !== null ? advLeaveState.leaveCalYear : now.getFullYear();
+      let m = advLeaveState.leaveCalMonth !== null ? advLeaveState.leaveCalMonth : now.getMonth();
+      if (Number(delta) === 0) {
+        y = now.getFullYear();
+        m = now.getMonth();
+      } else {
+        m += Number(delta) || 0;
+        while (m < 0) { m += 12; y--; }
+        while (m > 11) { m -= 12; y++; }
+      }
+      advLeaveState.leaveCalYear = y;
+      advLeaveState.leaveCalMonth = m;
+      advLeaveState.leaveCalInit = true;
+      renderLeaveCalendar();
+    }
+
+    function getLeaveParticipantShortName(row) {
+      const nick = String((row && row.nickname) || '').trim();
+      const fullFirst = String((row && row.fullName) || '').trim().split(/\s+/)[0] || String((row && row.participantId) || '');
+      const name = nick || fullFirst;
+      return name.length > 10 ? (name.slice(0, 10) + '...') : name;
+    }
+
+    function renderLeaveCalendar() {
+      const grid = document.getElementById('leaveCalendarGrid');
+      if (!grid) return;
+      const rows = getFilteredAdvanceLeaveExportRows().filter(function (r) { return r.dateIso; });
+      initLeaveCalendarMonth(rows);
+
+      const y = advLeaveState.leaveCalYear;
+      const m = advLeaveState.leaveCalMonth;
+      const monthTitleEl = document.getElementById('leaveCalendarTitle');
+      if (monthTitleEl) monthTitleEl.textContent = (THAI_MONTHS_FULL_UI[m + 1] || '') + ' ' + (y + 543);
+
+      const monthKey = y + '-' + String(m + 1).padStart(2, '0');
+      const monthRows = rows.filter(function (r) { return String(r.dateIso).slice(0, 7) === monthKey; });
+      const monthPids = new Set();
+      const monthDays = new Set();
+      monthRows.forEach(function (r) {
+        monthPids.add(r.participantId);
+        monthDays.add(r.dateIso);
+      });
+      const summaryEl = document.getElementById('leaveCalendarSummary');
+      if (summaryEl) summaryEl.textContent = 'เดือนนี้ ลา ' + monthPids.size + ' คน • ' + monthDays.size + ' วัน';
+
+      const byDate = {};
+      monthRows.forEach(function (r) {
+        if (!byDate[r.dateIso]) byDate[r.dateIso] = [];
+        byDate[r.dateIso].push(r);
+      });
+
+      const todayIso = getLocalIsoDateUi(new Date());
+      const sessionDates = (state.sessions || []).map(function (s) { return String(s.Date || '').slice(0, 10); })
+        .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); })
+        .sort();
+      const projectMin = sessionDates.length ? sessionDates[0] : '';
+      const projectMax = sessionDates.length ? sessionDates[sessionDates.length - 1] : '';
+      const ojtDates = new Set((state.sessions || []).filter(function (s) { return isOjtSessionUi(s); })
+        .map(function (s) { return String(s.Date || '').slice(0, 10); })
+        .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }));
+
+      const firstDay = new Date(y, m, 1);
+      const offset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const totalCells = Math.ceil((offset + daysInMonth) / 7) * 7;
+
+      let html = '';
+      for (let i = 0; i < totalCells; i++) {
+        const dayNum = i - offset + 1;
+        if (dayNum < 1 || dayNum > daysInMonth) {
+          html += '<div class="min-h-[64px] rounded-lg bg-slate-50/50"></div>';
+          continue;
+        }
+        const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(dayNum).padStart(2, '0');
+        const dayRows = byDate[iso] || [];
+        const pidSet = new Set();
+        const pidName = {};
+        dayRows.forEach(function (r) {
+          pidSet.add(r.participantId);
+          if (!pidName[r.participantId]) pidName[r.participantId] = getLeaveParticipantShortName(r);
+        });
+        const count = pidSet.size;
+        const outside = (projectMin && iso < projectMin) || (projectMax && iso > projectMax);
+        let cls = 'relative min-h-[64px] w-full rounded-lg border p-1 text-left flex flex-col gap-0.5 transition';
+        if (outside) cls += ' bg-slate-100 border-slate-200 text-slate-400';
+        else if (count >= 3) cls += ' bg-amber-200 border-amber-400 text-amber-950 hover:bg-amber-300 cursor-pointer';
+        else if (count >= 1) cls += ' bg-amber-50 border-amber-300 text-amber-950 hover:bg-amber-100 cursor-pointer';
+        else cls += ' bg-white border-slate-200 text-slate-700';
+        if (iso === todayIso) cls += ' ring-2 ring-sky-500';
+        if (ojtDates.has(iso)) cls += ' pb-3';
+
+        const names = Array.from(pidSet).slice(0, 2).map(function (pid) { return pidName[pid] || pid; });
+        const more = Math.max(0, count - names.length);
+        const inner =
+          '<div class="flex items-center justify-between gap-1 w-full">' +
+          '<span class="text-[11px] sm:text-xs font-bold">' + escHtml(dayNum) + '</span>' +
+          (count > 0 ? '<span class="text-[9px] sm:text-[10px] font-bold text-amber-900 whitespace-nowrap">' + escHtml(count) + ' คน</span>' : '') +
+          '</div>' +
+          (count > 0
+            ? '<div class="hidden sm:flex flex-col gap-0.5 w-full text-[9px] leading-tight">' +
+                names.map(function (n) { return '<span class="truncate">' + escHtml(n) + '</span>'; }).join('') +
+                (more > 0 ? '<span class="text-amber-800 font-bold">+' + escHtml(more) + '</span>' : '') +
+              '</div>'
+            : '') +
+          (ojtDates.has(iso) ? '<span class="absolute right-1 bottom-1 w-1.5 h-1.5 rounded-full bg-sky-500" title="วันมีรอบ OJT"></span>' : '');
+
+        if (count > 0) {
+          html += '<button type="button" onclick="openLeaveDaySheet(\'' + escHtml(iso) + '\')" class="' + cls + '" title="ดูรายชื่อผู้ลาวันที่ ' + escHtml(iso) + '">' + inner + '</button>';
+        } else {
+          html += '<div class="' + cls + '" title="' + (outside ? 'นอกช่วงโครงการ' : 'ไม่มีผู้ลา') + '">' + inner + '</div>';
+        }
+      }
+      grid.innerHTML = html;
+      refreshLeaveDaySheetIfOpen();
+    }
+
+    function renderLeaveDaySheet() {
+      const body = document.getElementById('leaveDaySheetBody');
+      if (!body) return;
+      const dateKey = String(advLeaveState.daySheetDate || '');
+      const titleEl = document.getElementById('leaveDaySheetTitle');
+      const dateThai = formatThaiDateReadable(dateKey) || dateKey || 'รายชื่อผู้ลา';
+      if (titleEl) titleEl.textContent = 'ผู้ลา ' + dateThai;
+
+      if (!dateKey) {
+        body.innerHTML = '<div class="p-6 text-center text-sm text-slate-400">ยังไม่ได้เลือกวัน</div>';
+        return;
+      }
+      const rows = getFilteredAdvanceLeaveExportRows().filter(function (r) { return r.dateIso === dateKey; });
+      rows.sort(function (a, b) {
+        const pa = String(a.participantId || '');
+        const pb = String(b.participantId || '');
+        if (pa !== pb) return pa.localeCompare(pb);
+        return String(a.checkInTypeRaw || '').localeCompare(String(b.checkInTypeRaw || ''));
+      });
+      if (rows.length === 0) {
+        body.innerHTML = '<div class="p-6 rounded-xl border border-dashed border-slate-200 text-center text-sm text-slate-400">วันนี้ไม่มีรายการวันลาตามตัวกรองที่เลือก</div>';
+        return;
+      }
+
+      const partById = {};
+      state.participants.forEach(function (p) { partById[p.ParticipantID] = p; });
+      let html = '';
+      rows.forEach(function (row) {
+        const p = partById[row.participantId] || { FullName: row.fullName, Department: row.department, Position: '', Nickname: row.nickname };
+        const isSubmitted = row.makeupStatusCode === 'SUBMITTED';
+        const isExempt = row.makeupStatusCode === 'EXEMPT';
+        const cardCls = isSubmitted ? 'border-emerald-200 bg-emerald-50/40' : (isExempt ? 'border-sky-200 bg-sky-50/40' : 'border-amber-300 bg-amber-50/40');
+        const mkBadge = isSubmitted
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">ส่งรายงานแล้ว</span>'
+          : (isExempt
+              ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-bold">ยกเว้น (ช่วง OJT)</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">ค้างส่งรายงาน</span>');
+        html += '<div class="p-3 rounded-xl border ' + cardCls + ' space-y-2">' +
+          '<div class="flex flex-wrap items-center gap-1.5">' +
+          '<span class="font-bold text-slate-900 text-xs sm:text-sm">' + escHtml(p.FullName || row.fullName) + (p.Nickname ? ' (' + escHtml(p.Nickname) + ')' : '') + '</span>' +
+          (p.Department ? '<span class="text-xs text-slate-600">• ' + escHtml(p.Department) + '</span>' : '') +
+          (p.Position ? '<span class="text-[11px] text-slate-500">• ' + escHtml(p.Position) + '</span>' : '') +
+          '<span class="font-mono text-[11px] text-slate-500">' + escHtml(row.participantId) + '</span>' +
+          '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">' + escHtml(row.checkInType) + '</span>' +
+          mkBadge +
+          '</div>' +
+          '<div class="text-xs text-slate-700"><span class="font-mono font-semibold text-violet-900">' + escHtml(row.sessionId) + '</span> • ' + escHtml(row.topic) + '</div>' +
+          '<div class="text-[11px] text-violet-900">' + escHtml(row.note || 'ไม่ระบุหมายเหตุ') + (row.leaveDocRef ? ' • เลขที่หนังสือ ' + escHtml(row.leaveDocRef) : '') + '</div>' +
+          '<div class="flex flex-wrap items-center justify-end gap-1.5 pt-1.5 border-t border-slate-200/70">' +
+          '<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border cursor-pointer text-[11px] font-bold whitespace-nowrap ' + (isSubmitted ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-800 border-slate-300') + '">' +
+          '<input type="checkbox" class="w-4 h-4 accent-emerald-600" data-rid="' + escHtml(row.recordId) + '"' + (isSubmitted ? ' checked' : '') + ' onchange="toggleMakeupReportStatus(this.dataset.rid, this.checked ? \'SUBMITTED\' : \'PENDING\')" />' +
+          '<span>ส่งรายงานทดแทนแล้ว</span>' +
+          '</label>' +
+          '<button type="button" data-rid="' + escHtml(row.recordId) + '" data-next="' + (isExempt ? 'PENDING' : 'EXEMPT') + '" onclick="toggleMakeupReportStatus(this.dataset.rid, this.dataset.next)" class="min-h-[34px] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap border ' + (isExempt ? 'bg-sky-600 text-white border-sky-700' : 'bg-white hover:bg-sky-50 text-sky-800 border-sky-300') + '">' +
+          (isExempt ? 'ยกเลิกยกเว้น OJT' : 'ยกเว้น (ช่วง OJT)') +
+          '</button>' +
+          '<button type="button" data-rid="' + escHtml(row.recordId) + '" data-name="' + escHtml(p.FullName || row.fullName) + '" onclick="confirmCancelAdvanceLeave(this.dataset.rid, this.dataset.name)" class="min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold whitespace-nowrap">ยกเลิกวันลา</button>' +
+          '</div></div>';
+      });
+      body.innerHTML = html;
+    }
+
+    function openLeaveDaySheet(dateKey) {
+      advLeaveState.daySheetDate = String(dateKey || '');
+      renderLeaveDaySheet();
+      const modal = document.getElementById('modalLeaveDay');
+      if (modal) modal.classList.remove('hidden');
+      updateBodyScrollLock();
+    }
+
+    function refreshLeaveDaySheetIfOpen() {
+      const modal = document.getElementById('modalLeaveDay');
+      if (!modal || modal.classList.contains('hidden')) return;
+      renderLeaveDaySheet();
+    }
+
     function renderAdvanceLeaveRecordsList() {
       const allLeaves = state.attendance.filter(function (a) { return a.Status === 'LEAVE'; });
       const totalBadge = document.getElementById('advLeaveTotalBadge');
@@ -12471,6 +12781,10 @@
 
       const sessById = {};
       state.sessions.forEach(function (s) { sessById[s.SessionID] = s; });
+
+      updateAdvanceLeaveViewUi();
+      if (String(advLeaveState.viewMode || 'CALENDAR').toUpperCase() === 'CALENDAR') renderLeaveCalendar();
+      else refreshLeaveDaySheetIfOpen();
 
       let cntPending = 0, cntSubmitted = 0, cntExempt = 0;
       allLeaves.forEach(function (rec) {
@@ -12503,7 +12817,7 @@
       // วันนี้ (ISO) สำหรับกรองล่วงหน้า
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const todayIso = today.toISOString().slice(0, 10);
+      const todayIso = getLocalIsoDateUi(today);
 
       const filtered = allLeaves.filter(function (rec) {
         const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
@@ -12702,6 +13016,8 @@
       const sidFilter = document.getElementById('advLeaveListSessionFilter') ? document.getElementById('advLeaveListSessionFilter').value : '';
       const mf = String(advLeaveState.makeupFilter || 'ALL').toUpperCase();
       const sf = String(advLeaveState.scopeFilter || 'ALL').toUpperCase();
+      const tr = String(advLeaveState.timeRangeFilter || 'UPCOMING').toUpperCase();
+      const todayIso = getLocalIsoDateUi(new Date());
 
       return allLeaves.filter(function (rec) {
         const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
@@ -12710,6 +13026,11 @@
         if (sidFilter && rec.SessionID !== sidFilter) return false;
         const mkSt = getNormalizedMakeupStatusUi(rec, sessById[rec.SessionID]);
         if (mf !== 'ALL' && mkSt !== mf) return false;
+        if (tr !== 'ALL') {
+          const recDate = getAdvanceLeaveRecordDateIso(rec);
+          if (tr === 'UPCOMING' && recDate && recDate < todayIso) return false;
+          if (tr === 'PAST' && recDate && recDate >= todayIso) return false;
+        }
         if (q) {
           const p = partById[rec.ParticipantID] || {};
           const s = sessById[rec.SessionID] || {};
@@ -12718,12 +13039,12 @@
         }
         return true;
       }).sort(function (a, b) {
-        const sa = sessById[a.SessionID];
-        const sb = sessById[b.SessionID];
-        const da = sa ? String(sa.Date || '') : a.SessionID;
-        const db = sb ? String(sb.Date || '') : b.SessionID;
+        const da = getAdvanceLeaveRecordDateIso(a) || String(a.SessionID || '');
+        const db = getAdvanceLeaveRecordDateIso(b) || String(b.SessionID || '');
         if (da !== db) return da.localeCompare(db);
-        return String(a.ParticipantID || '').localeCompare(String(b.ParticipantID || ''));
+        const pc = String(a.ParticipantID || '').localeCompare(String(b.ParticipantID || ''));
+        if (pc !== 0) return pc;
+        return String(a.RecordID || '').localeCompare(String(b.RecordID || ''));
       }).map(function (rec) {
         const p = partById[rec.ParticipantID] || {};
         const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
@@ -12734,17 +13055,21 @@
         const mkLabel = mkSt === 'SUBMITTED' ? 'ส่งรายงานแล้ว' : (mkSt === 'EXEMPT' ? 'ยกเว้น (ช่วง OJT)' : 'ค้างส่งรายงาน');
         return {
           scopeLabel: isOjtCal ? 'ช่วง OJT' : 'วันอบรม (Onsite)',
+          recordId: rec.RecordID || '',
           participantId: rec.ParticipantID || '',
           fullName: p.FullName || rec.ParticipantID || '',
           nickname: p.Nickname || '',
           department: p.Department || '',
           sessionId: rec.SessionID || '',
+          dateIso: getAdvanceLeaveRecordDateIso(rec),
           date: formatThaiDateReadable(s.Date) || s.Date || '',
           topic: s.Topic || rec.SessionID || '',
+          checkInTypeRaw: String(rec.CheckInType || '').trim().toUpperCase(),
           checkInType: getCheckInTypeLabel(rec.CheckInType, true),
           note: rec.Note || '',
           leaveDocRef: rec.LeaveDocRef || '',
           makeupStatus: mkLabel,
+          makeupStatusCode: mkSt,
           makeupNote: rec.MakeupNote || '',
           recordedBy: rec.RecordedBy || ''
         };
