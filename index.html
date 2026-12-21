@@ -3844,6 +3844,14 @@
               <button type="button" data-sf="ONSITE" onclick="setAdvLeaveScopeFilter('ONSITE')" class="adv-sf-btn px-2.5 py-1 rounded-lg text-slate-600">📅 ลาวันอบรม</button>
               <button type="button" data-sf="OJT" onclick="setAdvLeaveScopeFilter('OJT')" class="adv-sf-btn px-2.5 py-1 rounded-lg text-slate-600">🏢 ลาช่วง OJT</button>
             </div>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-bold" id="advLeaveTimeRangeFilterBtns">
+              <button type="button" data-tr="UPCOMING" onclick="setAdvLeaveTimeRangeFilter('UPCOMING')" class="adv-tr-btn px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm">ล่วงหน้า</button>
+              <button type="button" data-tr="ALL" onclick="setAdvLeaveTimeRangeFilter('ALL')" class="adv-tr-btn px-2.5 py-1 rounded-lg text-slate-600">ทั้งหมด</button>
+              <button type="button" data-tr="PAST" onclick="setAdvLeaveTimeRangeFilter('PAST')" class="adv-tr-btn px-2.5 py-1 rounded-lg text-slate-600">ผ่านมาแล้ว</button>
+            </div>
+            <div id="advLeaveTimeRangeSummary" class="p-2 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900 font-medium hidden">
+              ล่วงหน้ารวม <span id="advLeaveUpcomingCount">0</span> คน • <span id="advLeaveUpcomingDays">0</span> วัน
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="advLeaveListSearch" type="text" oninput="renderAdvanceLeaveRecordsList()"
@@ -9125,6 +9133,15 @@
       return 'วัน' + days[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + (d.getFullYear() + 543);
     }
 
+    function formatThaiDayName(isoDate) {
+      const m = String(isoDate || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      if (isNaN(d.getTime())) return '';
+      const days = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+      return 'วัน' + days[d.getDay()];
+    }
+
     function updateSessionDatePreview() {
       const el = document.getElementById('fSessDatePreview');
       const val = document.getElementById('fSessDate') ? document.getElementById('fSessDate').value : '';
@@ -11986,7 +12003,8 @@
       activeTab: 'form',
       dateMode: 'ONSITE',
       ojtDates: [],
-      scopeFilter: 'ALL'
+      scopeFilter: 'ALL',
+      timeRangeFilter: 'UPCOMING'
     };
 
     function openAdvanceLeaveModal(opts) {
@@ -12048,6 +12066,7 @@
       }
       advLeaveState.makeupFilter = o.makeupFilter ? String(o.makeupFilter).toUpperCase() : 'ALL';
       advLeaveState.scopeFilter = o.scopeFilter ? String(o.scopeFilter).toUpperCase() : 'ALL';
+      advLeaveState.timeRangeFilter = o.timeRangeFilter ? String(o.timeRangeFilter).toUpperCase() : 'UPCOMING';
       advLeaveState.ojtDates = [];
       const ojtS = document.getElementById('advLeaveOjtStart');
       const ojtE = document.getElementById('advLeaveOjtEnd');
@@ -12055,6 +12074,7 @@
       if (ojtE) ojtE.value = '';
       setAdvanceLeaveDateMode(o.dateMode === 'OJT' ? 'OJT' : 'ONSITE');
       updateAdvLeaveScopeFilterButtonsUi();
+      updateAdvLeaveTimeRangeFilterButtonsUi();
       updateAdvLeaveMakeupFilterButtonsUi();
 
       renderAdvanceLeaveParticipantPicker();
@@ -12272,6 +12292,22 @@
       });
     }
 
+    function setAdvLeaveTimeRangeFilter(tr) {
+      advLeaveState.timeRangeFilter = String(tr || 'UPCOMING').toUpperCase();
+      updateAdvLeaveTimeRangeFilterButtonsUi();
+      renderAdvanceLeaveRecordsList();
+    }
+
+    function updateAdvLeaveTimeRangeFilterButtonsUi() {
+      const tr = String(advLeaveState.timeRangeFilter || 'UPCOMING').toUpperCase();
+      document.querySelectorAll('#advLeaveTimeRangeFilterBtns .adv-tr-btn').forEach(function (btn) {
+        const active = String(btn.dataset.tr || '').toUpperCase() === tr;
+        btn.className = 'adv-tr-btn px-2.5 py-1 rounded-lg ' + (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
+      });
+      const summaryEl = document.getElementById('advLeaveTimeRangeSummary');
+      if (summaryEl) summaryEl.classList.toggle('hidden', tr !== 'UPCOMING');
+    }
+
     function updateAdvanceLeaveSummaryBar() {
       const pCount = advLeaveState.selectedPids.size;
       const isOjtMode = advLeaveState.dateMode === 'OJT';
@@ -12387,8 +12423,46 @@
       const mf = String(advLeaveState.makeupFilter || 'ALL').toUpperCase();
       const sf = String(advLeaveState.scopeFilter || 'ALL').toUpperCase();
 
+    function renderAdvanceLeaveRecordsList() {
+      const allLeaves = state.attendance.filter(function (a) { return a.Status === 'LEAVE'; });
+      const totalBadge = document.getElementById('advLeaveTotalBadge');
+      if (totalBadge) totalBadge.textContent = allLeaves.length;
+
+      const sessById = {};
+      state.sessions.forEach(function (s) { sessById[s.SessionID] = s; });
+
+      let cntPending = 0, cntSubmitted = 0, cntExempt = 0;
+      allLeaves.forEach(function (rec) {
+        const st = getNormalizedMakeupStatusUi(rec, sessById[rec.SessionID]);
+        if (st === 'SUBMITTED') cntSubmitted++;
+        else if (st === 'EXEMPT') cntExempt++;
+        else cntPending++;
+      });
+      const elAll = document.getElementById('advMfCntAll');
+      const elPen = document.getElementById('advMfCntPending');
+      const elSub = document.getElementById('advMfCntSubmitted');
+      const elEx = document.getElementById('advMfCntExempt');
+      if (elAll) elAll.textContent = allLeaves.length;
+      if (elPen) elPen.textContent = cntPending;
+      if (elSub) elSub.textContent = cntSubmitted;
+      if (elEx) elEx.textContent = cntExempt;
+
+      const box = document.getElementById('advLeaveRecordsContainer');
+      if (!box) return;
+
+      const q = (document.getElementById('advLeaveListSearch') ? document.getElementById('advLeaveListSearch').value : '').trim().toLowerCase();
+      const sidFilter = document.getElementById('advLeaveListSessionFilter') ? document.getElementById('advLeaveListSessionFilter').value : '';
+      const mf = String(advLeaveState.makeupFilter || 'ALL').toUpperCase();
+      const sf = String(advLeaveState.scopeFilter || 'ALL').toUpperCase();
+      const tr = String(advLeaveState.timeRangeFilter || 'UPCOMING').toUpperCase();
+
       const partById = {};
       state.participants.forEach(function (p) { partById[p.ParticipantID] = p; });
+
+      // วันนี้ (ISO) สำหรับกรองล่วงหน้า
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayIso = today.toISOString().slice(0, 10);
 
       const filtered = allLeaves.filter(function (rec) {
         const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
@@ -12397,6 +12471,14 @@
         if (sidFilter && rec.SessionID !== sidFilter) return false;
         const mkSt = getNormalizedMakeupStatusUi(rec, sessById[rec.SessionID]);
         if (mf !== 'ALL' && mkSt !== mf) return false;
+
+        // กรองช่วงเวลา (เฉพาะ ONSITE sessions ที่มี Date; OJT sessions ใช้วันที่ใน SessionID)
+        if (tr !== 'ALL') {
+          const recDate = isOjtCal ? String(rec.SessionID).replace(/^OJT-/, '') : (sessById[rec.SessionID] || {}).Date || '';
+          if (tr === 'UPCOMING' && recDate < todayIso) return false;
+          if (tr === 'PAST' && recDate >= todayIso) return false;
+        }
+
         if (q) {
           const p = partById[rec.ParticipantID] || {};
           const s = sessById[rec.SessionID] || {};
@@ -12404,92 +12486,148 @@
           if (!hay.includes(q)) return false;
         }
         return true;
-      }).sort(function (a, b) {
-        const sa = sessById[a.SessionID];
-        const sb = sessById[b.SessionID];
-        const da = sa ? String(sa.Date || '') : a.SessionID;
-        const db = sb ? String(sb.Date || '') : b.SessionID;
+      });
+
+      // เรียง: วันใกล้วันนี้ก่อน ถ้าวันเดียวกันเรียงรหัสผู้เข้าอบรม
+      filtered.sort(function (a, b) {
+        const isOjtA = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(a.SessionID || ''));
+        const isOjtB = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(b.SessionID || ''));
+        const da = isOjtA ? String(a.SessionID).replace(/^OJT-/, '') : (sessById[a.SessionID] || {}).Date || '';
+        const db = isOjtB ? String(b.SessionID).replace(/^OJT-/, '') : (sessById[b.SessionID] || {}).Date || '';
         if (da !== db) return da.localeCompare(db);
         return String(a.ParticipantID || '').localeCompare(String(b.ParticipantID || ''));
       });
+
+      // สรุปสำหรับแถบสรุป (เฉพาะโหมดล่วงหน้า)
+      if (tr === 'UPCOMING') {
+        const upcomingDays = new Set();
+        const upcomingPids = new Set();
+        filtered.forEach(function (rec) {
+          const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
+          const d = isOjtCal ? String(rec.SessionID).replace(/^OJT-/, '') : (sessById[rec.SessionID] || {}).Date || '';
+          if (d) upcomingDays.add(d);
+          upcomingPids.add(rec.ParticipantID);
+        });
+        const sumEl = document.getElementById('advLeaveTimeRangeSummary');
+        const cntEl = document.getElementById('advLeaveUpcomingCount');
+        const dayEl = document.getElementById('advLeaveUpcomingDays');
+        if (sumEl) sumEl.classList.remove('hidden');
+        if (cntEl) cntEl.textContent = upcomingPids.size;
+        if (dayEl) dayEl.textContent = upcomingDays.size;
+      } else {
+        const sumEl = document.getElementById('advLeaveTimeRangeSummary');
+        if (sumEl) sumEl.classList.add('hidden');
+      }
 
       if (filtered.length === 0) {
         box.innerHTML = '<div class="p-6 rounded-xl border border-dashed border-slate-200 text-center text-xs sm:text-sm text-slate-400">ยังไม่มีรายการวันลาตามตัวกรองที่เลือก</div>';
         return;
       }
 
-      box.innerHTML = filtered.map(function (rec) {
-        const p = partById[rec.ParticipantID] || { FullName: rec.ParticipantID, Group: '-' };
+      // จัดกลุ่มตามวันที่
+      const groups = {};
+      filtered.forEach(function (rec) {
         const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(rec.SessionID || ''));
-        const s = isOjtCal
-          ? { Date: String(rec.SessionID).replace(/^OJT-/, ''), Topic: 'ช่วงฝึกปฏิบัติงาน (OJT)' }
-          : (sessById[rec.SessionID] || { Date: '', Topic: rec.SessionID });
-        const thaiD = formatThaiDateReadable(s.Date);
-        const roundTxt = getCheckInTypeLabel(rec.CheckInType, true);
-        const ojtScopeBadge = isOjtCal
-          ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-[11px] font-bold">🏢 ลาช่วง OJT</span>'
-          : '';
-        const mkSt = getNormalizedMakeupStatusUi(rec, s);
-        const isSubmitted = mkSt === 'SUBMITTED';
-        const isExempt = mkSt === 'EXEMPT';
-        const cardCls = isSubmitted
-          ? 'border-emerald-200 bg-emerald-50/40'
-          : (isExempt ? 'border-sky-200 bg-sky-50/40' : 'border-amber-300 bg-amber-50/40');
-        const mkBadge = isSubmitted
-          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">✅ ส่งรายงานแล้ว</span>'
-          : (isExempt
-              ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-bold">➖ ยกเว้น (ช่วง OJT)</span>'
-              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">⏳ ค้างส่งรายงาน</span>');
-        const docRefVal = String(rec.LeaveDocRef || '').trim();
-        const docRefBadge = docRefVal
-          ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200 text-[11px] font-semibold">📄 ' + escHtml(docRefVal) + '</span>'
-          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px]">📄 ยังไม่ระบุเลขที่หนังสือ</span>';
-        const verifiedMeta = (isSubmitted || isExempt) && (rec.MakeupVerifiedBy || rec.MakeupSubmittedAt)
-          ? '<div class="text-[11px] text-slate-500">ตรวจรับโดย <b>' + escHtml(rec.MakeupVerifiedBy || '-') + '</b>' + (rec.MakeupSubmittedAt ? (' • ' + escHtml(String(rec.MakeupSubmittedAt).slice(0, 16).replace('T', ' '))) : '') + '</div>'
-          : '';
-        const safeRidKey = escHtml(rec.RecordID).replace(/[^a-zA-Z0-9_-]/g, '_');
-        const docRefInputId = 'docRef_' + safeRidKey;
-        const noteInputId = 'mkNote_' + safeRidKey;
+        const d = isOjtCal ? String(rec.SessionID).replace(/^OJT-/, '') : (sessById[rec.SessionID] || {}).Date || '';
+        const key = d || rec.SessionID;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(rec);
+      });
 
-        return '<div class="p-3 rounded-xl border ' + cardCls + ' space-y-2.5">' +
-          '<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">' +
+      const groupKeys = Object.keys(groups).sort();
+
+      let html = '';
+      groupKeys.forEach(function (dateKey) {
+        const recs = groups[dateKey];
+        const firstRec = recs[0];
+        const isOjtCal = /^OJT-\d{4}-\d{2}-\d{2}$/.test(String(firstRec.SessionID || ''));
+        const s = isOjtCal
+          ? { Date: String(firstRec.SessionID).replace(/^OJT-/, ''), Topic: 'ช่วงฝึกปฏิบัติงาน (OJT)' }
+          : (sessById[firstRec.SessionID] || { Date: dateKey, Topic: firstRec.SessionID });
+        const thaiD = formatThaiDateReadable(s.Date);
+        const dayName = s.Date ? formatThaiDayName(s.Date) : '';
+        const ojtLabel = isOjtCal ? ' (ช่วง OJT)' : '';
+
+        html += '<div class="mb-3">' +
+          '<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 mb-2">' +
+          '<span class="font-mono text-violet-900">' + escHtml(dateKey) + '</span>' +
+          '<span class="text-xs text-slate-500">' + escHtml(dayName) + '</span>' +
+          '<span class="text-xs text-blue-600 font-semibold">' + escHtml(recs.length) + ' คน</span>' +
+          '<span class="text-xs text-slate-400 ml-auto">' + escHtml(s.Topic || '') + ojtLabel + '</span>' +
+          '</div>';
+
+        recs.forEach(function (rec) {
+          const p = partById[rec.ParticipantID] || { FullName: rec.ParticipantID, Group: '-' };
+          const roundTxt = getCheckInTypeLabel(rec.CheckInType, true);
+          const ojtScopeBadge = isOjtCal
+            ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-[11px] font-bold">🏢 ลาช่วง OJT</span>'
+            : '';
+          const mkSt = getNormalizedMakeupStatusUi(rec, s);
+          const isSubmitted = mkSt === 'SUBMITTED';
+          const isExempt = mkSt === 'EXEMPT';
+          const cardCls = isSubmitted
+            ? 'border-emerald-200 bg-emerald-50/40'
+            : (isExempt ? 'border-sky-200 bg-sky-50/40' : 'border-amber-300 bg-amber-50/40');
+          const mkBadge = isSubmitted
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">✅ ส่งรายงานแล้ว</span>'
+            : (isExempt
+                ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-bold">➖ ยกเว้น (ช่วง OJT)</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">⏳ ค้างส่งรายงาน</span>');
+          const docRefVal = String(rec.LeaveDocRef || '').trim();
+          const docRefBadge = docRefVal
+            ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-900 border border-indigo-200 text-[11px] font-semibold">📄 ' + escHtml(docRefVal) + '</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px]">📄 ยังไม่ระบุเลขที่หนังสือ</span>';
+          const verifiedMeta = (isSubmitted || isExempt) && (rec.MakeupVerifiedBy || rec.MakeupSubmittedAt)
+            ? '<div class="text-[11px] text-slate-500">ตรวจรับโดย <b>' + escHtml(rec.MakeupVerifiedBy || '-') + '</b>' + (rec.MakeupSubmittedAt ? (' • ' + escHtml(String(rec.MakeupSubmittedAt).slice(0, 16).replace('T', ' '))) : '') + '</div>'
+            : '';
+          const safeRidKey = escHtml(rec.RecordID).replace(/[^a-zA-Z0-9_-]/g, '_');
+          const docRefInputId = 'docRef_' + safeRidKey;
+          const noteInputId = 'mkNote_' + safeRidKey;
+
+          html += '<div class="p-3 rounded-xl border ' + cardCls + ' space-y-2.5">' +
+            '<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">' +
             '<div class="min-w-0 space-y-0.5">' +
-              '<div class="flex flex-wrap items-center gap-1.5">' +
-                '<span class="font-bold text-slate-900 text-xs sm:text-sm">' + escHtml(p.FullName) + (p.Nickname ? ' (' + escHtml(p.Nickname) + ')' : '') + '</span>' +
-                (p.Department ? '<span class="text-xs text-slate-600 font-medium">• ' + escHtml(p.Department) + '</span>' : '') +
-                '<span class="font-mono text-[11px] text-slate-500">' + escHtml(rec.ParticipantID) + '</span>' +
-                '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">' + escHtml(roundTxt) + '</span>' +
-                ojtScopeBadge +
-                mkBadge +
-                docRefBadge +
-              '</div>' +
-              '<div class="text-xs text-slate-700"><span class="font-mono font-semibold text-violet-900">' + escHtml(rec.SessionID) + '</span> • ' + escHtml(thaiD || s.Date) + ' — ' + escHtml(s.Topic) + '</div>' +
-              '<div class="text-[11px] text-violet-900 font-medium">' + escHtml(rec.Note || 'ลาล่วงหน้า') + ' <span class="text-slate-400 font-normal">• บันทึกโดย ' + escHtml(rec.RecordedBy || '-') + '</span></div>' +
-              verifiedMeta +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+            '<span class="font-bold text-slate-900 text-xs sm:text-sm">' + escHtml(p.FullName) + (p.Nickname ? ' (' + escHtml(p.Nickname) + ')' : '') + '</span>' +
+            (p.Department ? '<span class="text-xs text-slate-600 font-medium">• ' + escHtml(p.Department) + '</span>' : '') +
+            '<span class="font-mono text-[11px] text-slate-500">' + escHtml(rec.ParticipantID) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">' + escHtml(roundTxt) + '</span>' +
+            ojtScopeBadge +
+            mkBadge +
+            docRefBadge +
+            '</div>' +
+            '<div class="text-xs text-slate-700"><span class="font-mono font-semibold text-violet-900">' + escHtml(rec.SessionID) + '</span> • ' + escHtml(thaiD || s.Date) + ' — ' + escHtml(s.Topic) + '</div>' +
+            '<div class="text-[11px] text-violet-900 font-medium">' + escHtml(rec.Note || 'ลาล่วงหน้า') + ' <span class="text-slate-400 font-normal">• บันทึกโดย ' + escHtml(rec.RecordedBy || '-') + '</span></div>' +
+            verifiedMeta +
             '</div>' +
             '<div class="shrink-0 flex flex-wrap items-center justify-end gap-1.5">' +
-              '<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border cursor-pointer text-xs font-bold whitespace-nowrap ' + (isSubmitted ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white hover:bg-emerald-50 text-slate-800 border-slate-300') + '">' +
-                '<input type="checkbox" class="w-4 h-4 accent-emerald-600" data-rid="' + escHtml(rec.RecordID) + '"' + (isSubmitted ? ' checked' : '') + ' onchange="toggleMakeupReportStatus(this.dataset.rid, this.checked ? \'SUBMITTED\' : \'PENDING\')" />' +
-                '<span>ส่งรายงานทดแทนแล้ว</span>' +
-              '</label>' +
-              '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-next="' + (isExempt ? 'PENDING' : 'EXEMPT') + '" onclick="toggleMakeupReportStatus(this.dataset.rid, this.dataset.next)" class="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border ' + (isExempt ? 'bg-sky-600 text-white border-sky-700' : 'bg-white hover:bg-sky-50 text-sky-800 border-sky-300') + '">' +
-                (isExempt ? 'ยกเลิกยกเว้น OJT' : 'ยกเว้น (ช่วง OJT)') +
-              '</button>' +
-              '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-name="' + escHtml(p.FullName) + '" onclick="confirmCancelAdvanceLeave(this.dataset.rid, this.dataset.name)" class="min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold whitespace-nowrap">ยกเลิกวันลา</button>' +
+            '<label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border cursor-pointer text-xs font-bold whitespace-nowrap ' + (isSubmitted ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white hover:bg-emerald-50 text-slate-800 border-slate-300') + '">' +
+            '<input type="checkbox" class="w-4 h-4 accent-emerald-600" data-rid="' + escHtml(rec.RecordID) + '"' + (isSubmitted ? ' checked' : '') + ' onchange="toggleMakeupReportStatus(this.dataset.rid, this.checked ? \'SUBMITTED\' : \'PENDING\')" />' +
+            '<span>ส่งรายงานทดแทนแล้ว</span>' +
+            '</label>' +
+            '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-next="' + (isExempt ? 'PENDING' : 'EXEMPT') + '" onclick="toggleMakeupReportStatus(this.dataset.rid, this.dataset.next)" class="min-h-[34px] px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border ' + (isExempt ? 'bg-sky-600 text-white border-sky-700' : 'bg-white hover:bg-sky-50 text-sky-800 border-sky-300') + '">' +
+            (isExempt ? 'ยกเลิกยกเว้น OJT' : 'ยกเว้น (ช่วง OJT)') +
+            '</button>' +
+            '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-name="' + escHtml(p.FullName) + '" onclick="confirmCancelAdvanceLeave(this.dataset.rid, this.dataset.name)" class="min-h-[34px] px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold whitespace-nowrap">ยกเลิกวันลา</button>' +
             '</div>' +
-          '</div>' +
-          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-1.5 pt-2 border-t border-slate-200/70">' +
+            '</div>' +
+            '<div class="grid grid-cols-1 lg:grid-cols-2 gap-1.5 pt-2 border-t border-slate-200/70">' +
             '<div class="flex items-center gap-1.5">' +
-              '<input id="' + docRefInputId + '" type="text" value="' + escHtml(docRefVal) + '" placeholder="📄 เลขที่หนังสือ / หลักฐานการลา เช่น ตผ 0015/ว 123..." class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs" />' +
-              '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-inp="' + docRefInputId + '" onclick="saveLeaveDocRefFromUi(this.dataset.rid, this.dataset.inp)" class="min-h-[32px] px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold whitespace-nowrap">บันทึกเลขที่หนังสือ</button>' +
+            '<input id="' + docRefInputId + '" type="text" value="' + escHtml(docRefVal) + '" placeholder="📄 เลขที่หนังสือ / หลักฐานการลา เช่น ตผ 0015/ว 123..." class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs" />' +
+            '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-inp="' + docRefInputId + '" onclick="saveLeaveDocRefFromUi(this.dataset.rid, this.dataset.inp)" class="min-h-[32px] px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold whitespace-nowrap">บันทึกเลขที่หนังสือ</button>' +
             '</div>' +
             '<div class="flex items-center gap-1.5">' +
-              '<input id="' + noteInputId + '" type="text" value="' + escHtml(rec.MakeupNote || '') + '" placeholder="หมายเหตุ / ลิงก์ไฟล์รายงานทดแทน (Google Drive)..." class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />' +
-              '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-inp="' + noteInputId + '" data-st="' + escHtml(mkSt) + '" onclick="saveMakeupReportNoteFromUi(this.dataset.rid, this.dataset.inp, this.dataset.st)" class="min-h-[32px] px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold whitespace-nowrap">บันทึกหมายเหตุ</button>' +
+            '<input id="' + noteInputId + '" type="text" value="' + escHtml(rec.MakeupNote || '') + '" placeholder="หมายเหตุ / ลิงก์ไฟล์รายงานทดแทน (Google Drive)..." class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs" />' +
+            '<button type="button" data-rid="' + escHtml(rec.RecordID) + '" data-inp="' + noteInputId + '" data-st="' + escHtml(mkSt) + '" onclick="saveMakeupReportNoteFromUi(this.dataset.rid, this.dataset.inp, this.dataset.st)" class="min-h-[32px] px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold whitespace-nowrap">บันทึกหมายเหตุ</button>' +
             '</div>' +
-          '</div>' +
-        '</div>';
-      }).join('');
+            '</div>' +
+            '</div>';
+        });
+
+        html += '</div>';
+      });
+
+      box.innerHTML = html;
     }
 
     async function saveLeaveDocRefFromUi(recordId, inputId) {
