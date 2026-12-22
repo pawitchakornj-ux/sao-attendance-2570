@@ -2489,7 +2489,7 @@
         <div id="welfareSubList" class="space-y-3">
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
             <div class="flex flex-col lg:flex-row gap-2.5 lg:items-center justify-between">
-              <input id="welfareSearchInput" type="text" oninput="renderWelfareList()"
+              <input id="welfareSearchInput" type="text" oninput="onWelfareSearchInput(this.value)"
                      placeholder="ค้นหารหัส, ชื่อ-สกุล, ชื่อเล่น, สังกัด, ตำแหน่ง, สายงาน..."
                      class="flex-1 min-w-0 w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
               <div id="welfareFilterGroup" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
@@ -16380,6 +16380,11 @@
         const hay = [it.ParticipantID, it.FullName, it.Nickname, it.Department, it.Position, it.ParticipantPosition, it.WorkLine, it.AgencyLevel, it.Group].join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
       });
+    }
+
+    function onWelfareSearchInput(val) {
+      welfareState.search = String(val || '');
+      renderWelfareList();
     }
 
     function renderWelfareList() {
