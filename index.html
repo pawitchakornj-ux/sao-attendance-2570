@@ -390,27 +390,46 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs (9 แท็บ — ปรับให้ตัดขึ้นบรรทัดใหม่ได้และชื่อกระชับไม่ล้นจอ) -->
+      <!-- Navigation Tabs: จัดเป็น 5 กลุ่ม (เฟส 1) — ปุ่มแท็บเดิมทั้งหมดยังอยู่ครบ -->
       <nav id="adminTabNav" class="bg-white border-b border-slate-200 text-slate-700">
-        <div class="tab-scroll max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center gap-1.5">
-          <button class="tab-btn active px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition" data-tab="scan" onclick="openAdminTab('scan')">1. เช็คชื่อ</button>
-          <button id="tabBtnQr" style="display:none" class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย QR (สำรอง)</button>
-          <!-- ปุ่มซ่อน/เปิดระบบเช็คชื่อด้วย QR Code (ช่องทางสำรอง ซ่อนเป็นค่าเริ่มต้น จำค่าแยกตามเครื่อง) -->
-          <button id="btnQrBackupToggle" type="button" onclick="toggleQrBackupVisibility()" aria-pressed="false"
-                  title="ระบบเช็คชื่อด้วย QR Code เป็นช่องทางสำรอง ซ่อนไว้ก่อน กดเพื่อเปิดเมื่อต้องใช้"
-                  class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition border border-dashed border-slate-300 text-slate-500 hover:bg-slate-100 inline-flex items-center gap-1.5">
-            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/></svg>
-            <span id="btnQrBackupToggleText">2. QR สำรอง (ซ่อนอยู่) กดเปิด</span>
-          </button>
-          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="enroll" onclick="openAdminTab('enroll')">3. ลงทะเบียนใบหน้า (<span id="tabFaceProgress">0/0</span>)</button>
-          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="participants" onclick="openAdminTab('participants')">4. รายชื่อผู้เข้าอบรม (<span id="tabPartCount">0</span>)</button>
-          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="sessions" onclick="openAdminTab('sessions')">5. ตารางอบรม (<span id="tabSessCount">0</span>)</button>
-          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="summary" onclick="openAdminTab('summary')">6. สรุปชั่วโมง &amp; วุฒิบัตร</button>
-          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="settings" onclick="openAdminTab('settings')">7. ตั้งค่า &amp; สำรองข้อมูล</button>
-          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="groups" onclick="openAdminTab('groups')">8. กลุ่ม &amp; เวรภารกิจ (<span id="tabGroupCount">0</span>)</button>
-          <button id="tabBtnOfficials" class="tab-btn hidden px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="officials" onclick="openAdminTab('officials')">9. ข้าราชการ สตง. <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
-          <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="gamification" onclick="openAdminTab('gamification')">10. 🏆 คะแนน &amp; ผลสอบ</button>
-          <button id="tabBtnWelfare" class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="welfare" onclick="openAdminTab('welfare')">11. ดูแลผู้เข้าอบรม <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">เจ้าหน้าที่</span></button>
+        <div class="tab-scroll max-w-[1600px] mx-auto px-3 sm:px-6 py-2 space-y-1.5">
+          <div id="adminTabGroupBar" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-tabgroup="checkin" onclick="openAdminTabGroup('checkin')" class="tab-group-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-900 text-white transition">1. เช็คชื่อ</button>
+            <button type="button" data-tabgroup="people" onclick="openAdminTabGroup('people')" class="tab-group-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">2. ข้อมูลผู้เข้าอบรม</button>
+            <button type="button" data-tabgroup="training" onclick="openAdminTabGroup('training')" class="tab-group-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">3. อบรม &amp; ผล</button>
+            <button type="button" data-tabgroup="welfare" onclick="openAdminTabGroup('welfare')" class="tab-group-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">4. ดูแลผู้เข้าอบรม</button>
+            <button type="button" data-tabgroup="settings" onclick="openAdminTabGroup('settings')" class="tab-group-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">5. ตั้งค่า</button>
+          </div>
+          <div id="adminTabGroupPanels" class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-100">
+            <div class="tab-group-panel flex flex-wrap items-center gap-1.5" data-tabgroup="checkin">
+              <button class="tab-btn active px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition" data-tab="scan" onclick="openAdminTab('scan')">1. เช็คชื่อ</button>
+              <button id="tabBtnQr" style="display:none" class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย QR (สำรอง)</button>
+              <!-- ปุ่มซ่อน/เปิดระบบเช็คชื่อด้วย QR Code (ช่องทางสำรอง ซ่อนเป็นค่าเริ่มต้น จำค่าแยกตามเครื่อง) -->
+              <button id="btnQrBackupToggle" type="button" onclick="toggleQrBackupVisibility()" aria-pressed="false"
+                      title="ระบบเช็คชื่อด้วย QR Code เป็นช่องทางสำรอง ซ่อนไว้ก่อน กดเพื่อเปิดเมื่อต้องใช้"
+                      class="px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition border border-dashed border-slate-300 text-slate-500 hover:bg-slate-100 inline-flex items-center gap-1.5">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/></svg>
+                <span id="btnQrBackupToggleText">2. QR สำรอง (ซ่อนอยู่) กดเปิด</span>
+              </button>
+            </div>
+            <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="people">
+              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="participants" onclick="openAdminTab('participants')">4. รายชื่อผู้เข้าอบรม (<span id="tabPartCount">0</span>)</button>
+              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="groups" onclick="openAdminTab('groups')">8. กลุ่ม &amp; เวรภารกิจ (<span id="tabGroupCount">0</span>)</button>
+              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="enroll" onclick="openAdminTab('enroll')">3. ลงทะเบียนใบหน้า (<span id="tabFaceProgress">0/0</span>)</button>
+            </div>
+            <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="training">
+              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="sessions" onclick="openAdminTab('sessions')">5. ตารางอบรม (<span id="tabSessCount">0</span>)</button>
+              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="summary" onclick="openAdminTab('summary')">6. สรุปชั่วโมง &amp; วุฒิบัตร</button>
+              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="gamification" onclick="openAdminTab('gamification')">10. 🏆 คะแนน &amp; ผลสอบ</button>
+            </div>
+            <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="welfare">
+              <button id="tabBtnWelfare" class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="welfare" onclick="openAdminTab('welfare')">11. ดูแลผู้เข้าอบรม <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">เจ้าหน้าที่</span></button>
+            </div>
+            <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="settings">
+              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="settings" onclick="openAdminTab('settings')">7. ตั้งค่า &amp; สำรองข้อมูล</button>
+              <button id="tabBtnOfficials" class="tab-btn hidden px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="officials" onclick="openAdminTab('officials')">9. ข้าราชการ สตง. <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
+            </div>
+          </div>
         </div>
       </nav>
 
@@ -5478,6 +5497,62 @@
     }
 
     // ==================== Tab Navigation ====================
+    // ==================== จัดกลุ่มแถบเมนู 5 กลุ่ม (เฟส 1) ====================
+    const ADMIN_TAB_GROUPS = [
+      { id: 'checkin', tabs: ['scan', 'qr'] },
+      { id: 'people', tabs: ['participants', 'groups', 'enroll'] },
+      { id: 'training', tabs: ['sessions', 'summary', 'gamification'] },
+      { id: 'welfare', tabs: ['welfare'] },
+      { id: 'settings', tabs: ['settings', 'officials'] }
+    ];
+
+    function getAdminTabGroupFor(tabName) {
+      const g = ADMIN_TAB_GROUPS.find(function (x) { return x.tabs.indexOf(tabName) >= 0; });
+      return g ? g.id : 'checkin';
+    }
+
+    function isAdminGroupAllowed(groupId) {
+      const role = state.currentStaff ? String(state.currentStaff.Role || '').trim().toUpperCase() : 'ADMIN';
+      if (groupId === 'welfare') return role === 'ADMIN' || role === 'STAFF';
+      return true;
+    }
+
+    function syncAdminTabGroupUi(tabName) {
+      const activeGroup = getAdminTabGroupFor(tabName);
+      document.querySelectorAll('.tab-group-panel').forEach(function (p) {
+        p.classList.toggle('hidden', p.getAttribute('data-tabgroup') !== activeGroup);
+      });
+      document.querySelectorAll('.tab-group-btn').forEach(function (b) {
+        const gid = b.getAttribute('data-tabgroup');
+        const allowed = isAdminGroupAllowed(gid);
+        b.className = 'tab-group-btn min-h-[36px] px-3 py-1.5 rounded-xl text-xs sm:text-sm transition ' +
+          (gid === activeGroup ? 'bg-blue-900 text-white font-bold' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold') +
+          (allowed ? '' : ' hidden');
+      });
+    }
+
+    function openAdminTabGroup(groupId) {
+      if (!isAdminGroupAllowed(groupId)) {
+        showToast('ไม่มีสิทธิ์เข้าถึงเมนูนี้', 'warn');
+        return;
+      }
+      const g = ADMIN_TAB_GROUPS.find(function (x) { return x.id === groupId; });
+      if (!g) return;
+      const currentActive = document.querySelector('.tab-btn.active');
+      const currentTab = currentActive ? currentActive.getAttribute('data-tab') : '';
+      if (g.tabs.indexOf(currentTab) >= 0) {
+        syncAdminTabGroupUi(currentTab);
+        return;
+      }
+      let target = g.tabs[0];
+      if (target === 'qr' && !isQrBackupVisible()) target = g.tabs.filter(function (t) { return t !== 'qr'; })[0] || 'scan';
+      if (target === 'officials') {
+        const isAdminRole = Boolean(state.currentStaff && String(state.currentStaff.Role || '').trim().toUpperCase() === 'ADMIN');
+        if (!isAdminRole) target = 'settings';
+      }
+      openAdminTab(target);
+    }
+
     function openAdminTab(tabName) {
       if (tabName === 'qr' && !isQrBackupVisible()) setQrBackupVisible(true, true);
       if (tabName === 'officials') {
@@ -5508,6 +5583,7 @@
         b.classList.toggle('hover:bg-slate-100', !isActive);
       });
       scrollActiveTabIntoView();
+      syncAdminTabGroupUi(tabName);
       syncAppHeaderHeight();
       if (tabName === 'qr') syncQrTabInfo();
       if (tabName === 'sessions') loadEvaluationBuilderData(false);
