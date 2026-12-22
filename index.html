@@ -16786,10 +16786,13 @@
       const list = (state.participants || []).filter(function (p) {
         if (String(p.Status || 'ACTIVE').toUpperCase() === 'INACTIVE') return false;
         if (!q) return true;
-        return (p.ParticipantID + ' ' + p.FullName + ' ' + (p.Nickname || '')).toLowerCase().includes(q);
+        return (p.ParticipantID + ' ' + p.FullName + ' ' + (p.Nickname || '') + ' ' + (p.Department || '')).toLowerCase().includes(q);
       });
       sel.innerHTML = list.map(function (p) {
-        return '<option value="' + escHtml(p.ParticipantID) + '">' + escHtml(p.ParticipantID + ' — ' + p.FullName + (p.Nickname ? ' (' + p.Nickname + ')' : '')) + '</option>';
+        const nick = String(p.Nickname || '').trim();
+        const department = String(p.Department || '').trim();
+        const optionLabel = p.ParticipantID + ' — ' + p.FullName + (nick ? ' (' + nick + ')' : '') + (department ? ' • สังกัด ' + department : '');
+        return '<option value="' + escHtml(p.ParticipantID) + '">' + escHtml(optionLabel) + '</option>';
       }).join('');
       if (list.some(function (p) { return String(p.ParticipantID) === previousValue; })) sel.value = previousValue;
     }
