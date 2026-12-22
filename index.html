@@ -2338,6 +2338,7 @@
             <button id="btnGamiSubExam" type="button" onclick="switchGamiSubTab('exam')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">2. 📝 นำเข้าคะแนนสอบ</button>
             <button id="btnGamiSubQuiz" type="button" onclick="switchGamiSubTab('quiz')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">3. 🎯 เกมตอบคำถามไว (Quiz)</button>
             <button id="btnGamiSubRank" type="button" onclick="switchGamiSubTab('rank')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">4. 🏆 ตารางจัดอันดับ (4 รางวัล)</button>
+            <button id="btnGamiSubRandom" type="button" onclick="switchGamiSubTab('random')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">5. 🎲 สุ่มรายชื่อ</button>
           </div>
         </div>
 
@@ -2376,7 +2377,29 @@
             <button id="btnSubmitAwardPoints" type="button" onclick="submitAwardPointsFromUi()" class="w-full py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow-sm">✨ บันทึกคะแนนทันที</button>
           </div>
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
-            <h3 class="font-bold text-slate-900 text-base">📜 ประวัติการให้คะแนนล่าสุด</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-900 text-base">📜 ประวัติการให้คะแนน</h3>
+              <div class="flex gap-1.5">
+                <button id="btnGamiLogsList" type="button" onclick="setGamiLogsView('list')" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-blue-900 text-white text-xs font-bold">รายการ</button>
+                <button id="btnGamiLogsCal" type="button" onclick="setGamiLogsView('calendar')" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">📅 ปฏิทิน</button>
+              </div>
+            </div>
+            <div id="gamiLogsCalendarWrap" class="hidden space-y-2">
+              <div class="flex items-center justify-between gap-1.5">
+                <button type="button" onclick="shiftGamiCalMonth(-1)" aria-label="เดือนก่อนหน้า" class="min-h-[36px] min-w-[36px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">◀</button>
+                <div class="text-center min-w-0">
+                  <div id="gamiCalMonthLabel" class="font-bold text-sm text-slate-900">-</div>
+                  <button type="button" onclick="goGamiCalToday()" class="text-[11px] text-blue-800 underline underline-offset-2">ไปเดือนนี้</button>
+                </div>
+                <button type="button" onclick="shiftGamiCalMonth(1)" aria-label="เดือนถัดไป" class="min-h-[36px] min-w-[36px] px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">▶</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500">
+                <div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div>ส</div><div>อา</div>
+              </div>
+              <div id="gamiCalGrid" class="grid grid-cols-7 gap-1"></div>
+              <div id="gamiCalSummary" class="text-[11px] text-slate-600 leading-snug">-</div>
+              <div id="gamiCalDayDetail" class="text-xs"></div>
+            </div>
             <div id="gamiRecentLogsBox" class="space-y-2 max-h-[420px] overflow-y-auto text-xs">
               <div class="p-4 text-center text-slate-400">กำลังโหลดข้อมูล...</div>
             </div>
@@ -2478,6 +2501,39 @@
           <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 space-y-3">
             <h3 class="font-bold text-emerald-950 text-base">🏅 รางวัลที่ 2ข: เรียนดี / คะแนนสอบสูงสุด (รายกลุ่ม — เฉลี่ย %)</h3>
             <div id="gamiRankExamGrp" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Sub 5: สุ่มรายชื่อ -->
+        <div id="gamiSubRandom" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-indigo-200 p-5 space-y-3">
+            <h3 class="font-bold text-indigo-950 text-base">🎲 สุ่มรายชื่อผู้เข้าอบรม</h3>
+            <div id="gamiRandomResult" class="min-h-[110px] rounded-2xl bg-gradient-to-br from-indigo-50 to-slate-50 border border-indigo-200 p-4 flex flex-col items-center justify-center text-center">
+              <div class="text-sm text-slate-500">กดปุ่มด้านล่างเพื่อเริ่มสุ่ม</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">จำนวนที่สุ่ม</label>
+                <input id="randomDrawCount" type="number" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+              <div class="flex items-end pb-2">
+                <label class="flex items-start gap-2 text-xs text-slate-700 leading-snug">
+                  <input id="randomNoRepeat" type="checkbox" checked class="mt-0.5 w-4 h-4" />
+                  <span>ไม่สุ่มซ้ำกับที่สุ่มแล้ว</span>
+                </label>
+              </div>
+            </div>
+            <button id="btnDrawRandom" type="button" onclick="drawRandomNames()" class="w-full min-h-[48px] py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-base font-bold shadow-sm">🎲 สุ่มเลย</button>
+            <div id="gamiRandomPoolInfo" class="text-[11px] text-slate-600 leading-snug">-</div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-900 text-base">📋 ประวัติการสุ่ม</h3>
+              <button type="button" onclick="resetRandomPicker()" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">ล้างประวัติ</button>
+            </div>
+            <div id="gamiRandomHistory" class="space-y-2 max-h-[440px] overflow-y-auto text-xs">
+              <div class="p-4 text-center text-slate-400">ยังไม่มีประวัติการสุ่ม</div>
+            </div>
           </div>
         </div>
       </div>
@@ -16940,7 +16996,7 @@
     let tpLbScope = 'ind';  // 'ind'  | 'grp'
 
     function switchGamiSubTab(sub) {
-      ['award', 'exam', 'quiz', 'rank'].forEach(function (k) {
+      ['award', 'exam', 'quiz', 'rank', 'random'].forEach(function (k) {
         const cap = k.charAt(0).toUpperCase() + k.slice(1);
         const panel = document.getElementById('gamiSub' + cap);
         const btn = document.getElementById('btnGamiSub' + cap);
@@ -16998,6 +17054,317 @@
       if (groups.some(function (g) { return String(g.GroupID) === previousValue; })) sel.value = previousValue;
     }
 
+    // ==================== ประวัติคะแนน: ปฏิทิน + สุ่มรายชื่อ (v36) ====================
+    let gamiLogsView = 'list';
+    let gamiCalYear = null;
+    let gamiCalMonth = null; // 0-11
+    let gamiCalSelectedDay = ''; // 'YYYY-MM-DD'
+    let gamiRandomHistory = [];
+    let gamiRandomRolling = false;
+
+    function gamiBkkNow() {
+      return new Date(Date.now() + 7 * 3600 * 1000);
+    }
+
+    function gamiPad2(n) {
+      return (n < 10 ? '0' : '') + n;
+    }
+
+    function gamiLogTsMs(lg) {
+      const raw = String(lg && lg.Timestamp || '').trim();
+      if (!raw) return 0;
+      const iso = Date.parse(raw);
+      if (!isNaN(iso)) return iso;
+      const m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if (m) {
+        let y = Number(m[3]);
+        if (y > 2400) y -= 543;
+        return Date.UTC(y, Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0) - 7, Number(m[5] || 0), Number(m[6] || 0));
+      }
+      return 0;
+    }
+
+    function gamiFormatLogTs(ms) {
+      if (!ms) return '';
+      const bkk = new Date(ms + 7 * 3600 * 1000);
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return bkk.getUTCDate() + ' ' + months[bkk.getUTCMonth()] + ' ' + (bkk.getUTCFullYear() + 543) + ' ' +
+        gamiPad2(bkk.getUTCHours()) + ':' + gamiPad2(bkk.getUTCMinutes()) + ':' + gamiPad2(bkk.getUTCSeconds());
+    }
+
+    function gamiFormatLogTime(ms) {
+      if (!ms) return '';
+      const bkk = new Date(ms + 7 * 3600 * 1000);
+      return gamiPad2(bkk.getUTCHours()) + ':' + gamiPad2(bkk.getUTCMinutes());
+    }
+
+    function gamiLogsGroupedByDay() {
+      const map = {};
+      const logs = (state.gamiAdminData && state.gamiAdminData.recentLogs) || [];
+      logs.forEach(function (lg) {
+        const ms = gamiLogTsMs(lg);
+        if (!ms) return;
+        const bkk = new Date(ms + 7 * 3600 * 1000);
+        const key = bkk.getUTCFullYear() + '-' + gamiPad2(bkk.getUTCMonth() + 1) + '-' + gamiPad2(bkk.getUTCDate());
+        (map[key] = map[key] || []).push(lg);
+      });
+      return map;
+    }
+
+    function gamiParticipantName(pid, fallback) {
+      const target = String(pid || '').trim();
+      const p = (state.participants || []).find(function (x) { return String(x.ParticipantID || '').trim() === target; });
+      if (!p) return String(fallback || target || '-');
+      const nick = String(p.Nickname || '').trim();
+      return String(p.FullName || fallback || target) + (nick ? ' (' + nick + ')' : '');
+    }
+
+    function setGamiLogsView(view) {
+      gamiLogsView = view === 'calendar' ? 'calendar' : 'list';
+      const listWrap = document.getElementById('gamiRecentLogsBox');
+      const calWrap = document.getElementById('gamiLogsCalendarWrap');
+      const bList = document.getElementById('btnGamiLogsList');
+      const bCal = document.getElementById('btnGamiLogsCal');
+      if (listWrap) listWrap.classList.toggle('hidden', gamiLogsView !== 'list');
+      if (calWrap) calWrap.classList.toggle('hidden', gamiLogsView !== 'calendar');
+      if (bList) bList.className = 'min-h-[36px] px-3 py-1.5 rounded-lg text-xs ' + (gamiLogsView === 'list' ? 'bg-blue-900 text-white font-bold' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold');
+      if (bCal) bCal.className = 'min-h-[36px] px-3 py-1.5 rounded-lg text-xs ' + (gamiLogsView === 'calendar' ? 'bg-blue-900 text-white font-bold' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold');
+      if (gamiLogsView === 'calendar') renderGamiLogsCalendar();
+    }
+
+    function shiftGamiCalMonth(delta) {
+      const now = gamiBkkNow();
+      if (gamiCalYear === null) { gamiCalYear = now.getUTCFullYear(); gamiCalMonth = now.getUTCMonth(); }
+      let m = gamiCalMonth + delta;
+      let y = gamiCalYear;
+      while (m < 0) { m += 12; y -= 1; }
+      while (m > 11) { m -= 12; y += 1; }
+      gamiCalMonth = m;
+      gamiCalYear = y;
+      gamiCalSelectedDay = '';
+      renderGamiLogsCalendar();
+    }
+
+    function goGamiCalToday() {
+      const now = gamiBkkNow();
+      gamiCalYear = now.getUTCFullYear();
+      gamiCalMonth = now.getUTCMonth();
+      gamiCalSelectedDay = gamiCalYear + '-' + gamiPad2(gamiCalMonth + 1) + '-' + gamiPad2(now.getUTCDate());
+      renderGamiLogsCalendar();
+    }
+
+    function selectGamiCalDay(key) {
+      gamiCalSelectedDay = gamiCalSelectedDay === key ? '' : key;
+      renderGamiLogsCalendar();
+    }
+
+    function renderGamiLogsCalendar() {
+      const grid = document.getElementById('gamiCalGrid');
+      if (!grid) return;
+      const label = document.getElementById('gamiCalMonthLabel');
+      const sumBox = document.getElementById('gamiCalSummary');
+      const detailBox = document.getElementById('gamiCalDayDetail');
+      const now = gamiBkkNow();
+      if (gamiCalYear === null) { gamiCalYear = now.getUTCFullYear(); gamiCalMonth = now.getUTCMonth(); }
+      const y = gamiCalYear;
+      const m = gamiCalMonth;
+      const months = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+      if (label) label.textContent = months[m] + ' ' + (y + 543);
+      const byDay = gamiLogsGroupedByDay();
+      const todayKey = now.getUTCFullYear() + '-' + gamiPad2(now.getUTCMonth() + 1) + '-' + gamiPad2(now.getUTCDate());
+      const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7; // เริ่มสัปดาห์วันจันทร์
+      let html = '';
+      for (let i = 0; i < lead; i++) html += '<div></div>';
+      let monthEntries = 0;
+      let monthPts = 0;
+      const monthPeople = {};
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = y + '-' + gamiPad2(m + 1) + '-' + gamiPad2(d);
+        const entries = byDay[key] || [];
+        const people = {};
+        let pts = 0;
+        entries.forEach(function (lg) {
+          pts += Number(lg.Points) || 0;
+          people[String(lg.ParticipantID || '').trim() || '?'] = true;
+        });
+        monthEntries += entries.length;
+        monthPts += pts;
+        Object.keys(people).forEach(function (k) { monthPeople[k] = true; });
+        const pplCount = Object.keys(people).length;
+        const cls = !entries.length ? 'bg-white border-slate-100 text-slate-400'
+          : (entries.length === 1 ? 'bg-emerald-50 border-emerald-200 text-slate-800'
+            : (entries.length <= 3 ? 'bg-emerald-100 border-emerald-300 text-slate-800'
+              : 'bg-emerald-200 border-emerald-400 text-slate-900'));
+        const sel = gamiCalSelectedDay === key ? ' ring-2 ring-indigo-500' : '';
+        const isToday = todayKey === key ? ' outline outline-2 outline-offset-1 outline-amber-400' : '';
+        const titleText = entries.length ? entries.length + ' รายการ รวม ' + (pts > 0 ? '+' : '') + pts + ' คะแนน' : 'ไม่มีรายการ';
+        html += '<button type="button" onclick="selectGamiCalDay(\'' + key + '\')" title="' + escHtml(titleText) + '" class="min-h-[52px] rounded-lg border p-1 flex flex-col items-center justify-center gap-0.5 leading-none ' + cls + sel + isToday + '">' +
+          '<span class="text-[11px] font-bold">' + d + '</span>' +
+          (entries.length ? '<span class="text-[9px] font-extrabold ' + (pts < 0 ? 'text-rose-700' : 'text-emerald-800') + '">' + (pts > 0 ? '+' : '') + pts + '</span><span class="text-[9px] text-slate-600">' + pplCount + ' คน</span>' : '') +
+          '</button>';
+      }
+      grid.innerHTML = html;
+      if (sumBox) {
+        sumBox.innerHTML = '<b>' + months[m] + ':</b> ' + Object.keys(monthPeople).length + ' คนได้คะแนน • รวม ' + (monthPts > 0 ? '+' : '') + monthPts + ' คะแนน • ' + monthEntries + ' รายการ' +
+          '<br><span class="text-[10px] text-slate-400">นับจากประวัติคะแนนที่ระบบส่งมาล่าสุด รายการที่ไม่มีเวลาจะไม่ถูกนับในปฏิทิน</span>';
+      }
+      if (!detailBox) return;
+      if (!gamiCalSelectedDay) {
+        detailBox.innerHTML = '<div class="text-[11px] text-slate-400 text-center p-2">กดวันที่ในปฏิทินเพื่อดูว่าใครได้คะแนนเท่าไร</div>';
+        return;
+      }
+      const dayEntries = (byDay[gamiCalSelectedDay] || []).slice().sort(function (a, b) { return gamiLogTsMs(b) - gamiLogTsMs(a); });
+      const dayParts = gamiCalSelectedDay.split('-');
+      const dayLabel = Number(dayParts[2]) + ' ' + months[Number(dayParts[1]) - 1] + ' ' + (Number(dayParts[0]) + 543);
+      if (!dayEntries.length) {
+        detailBox.innerHTML = '<div class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 text-center">' + dayLabel + ': ไม่มีรายการให้คะแนน</div>';
+        return;
+      }
+      const byPerson = {};
+      dayEntries.forEach(function (lg) {
+        const pid = String(lg.ParticipantID || '').trim() || '?';
+        byPerson[pid] = byPerson[pid] || { pid: pid, points: 0, items: [] };
+        byPerson[pid].points += Number(lg.Points) || 0;
+        byPerson[pid].items.push(lg);
+      });
+      const persons = Object.keys(byPerson).map(function (k) { return byPerson[k]; }).sort(function (a, b) { return b.points - a.points; });
+      detailBox.innerHTML = '<div class="font-bold text-slate-800 text-xs mb-1">' + dayLabel + ' • ' + persons.length + ' คน</div><div class="space-y-1.5 max-h-[260px] overflow-y-auto">' +
+        persons.map(function (pp) {
+          const sign = pp.points >= 0 ? '+' : '';
+          const clr = pp.points >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+          const name = gamiParticipantName(pp.pid, (pp.items[0] && pp.items[0].FullName) || pp.pid);
+          const items = pp.items.map(function (lg) {
+            const t = gamiFormatLogTime(gamiLogTsMs(lg));
+            const note = String(lg.Note || lg.SourceType || '').trim();
+            const p = Number(lg.Points) || 0;
+            return '<div class="text-[10px] text-slate-500 leading-snug">' + (t ? escHtml(t) + ' • ' : '') + escHtml(note || '-') + ' <b class="' + (p >= 0 ? 'text-emerald-700' : 'text-rose-700') + '">' + (p >= 0 ? '+' : '') + p + '</b></div>';
+          }).join('');
+          return '<div class="p-2 rounded-xl bg-slate-50 border border-slate-200">' +
+            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-[11px] text-slate-900 min-w-0 truncate">' + escHtml(pp.pid + ' ' + name) + '</span><span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ' + clr + '">' + sign + pp.points + '</span></div>' +
+            items + '</div>';
+        }).join('') + '</div>';
+    }
+
+    function secureRandomInt(max) {
+      max = Math.floor(max);
+      if (max <= 0) return 0;
+      if (typeof crypto === 'undefined' || !crypto.getRandomValues) return Math.floor(Math.random() * max);
+      const range = 4294967296;
+      const limit = range - (range % max);
+      const buf = new Uint32Array(1);
+      let v = 0;
+      do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= limit);
+      return v % max;
+    }
+
+    function gamiRandomPool() {
+      return (state.participants || []).filter(function (p) {
+        return String(p.Status || 'ACTIVE').toUpperCase() !== 'INACTIVE';
+      });
+    }
+
+    function renderRandomPicker() {
+      const info = document.getElementById('gamiRandomPoolInfo');
+      const hist = document.getElementById('gamiRandomHistory');
+      const pool = gamiRandomPool();
+      const drawnIds = {};
+      gamiRandomHistory.forEach(function (h) { drawnIds[h.id] = true; });
+      const drawnCount = Object.keys(drawnIds).length;
+      if (info) {
+        info.innerHTML = 'ผู้เข้าอบรมทั้งหมด <b>' + pool.length + '</b> คน • สุ่มแล้ว <b>' + drawnCount + '</b> คน • เหลือ <b>' + Math.max(0, pool.length - drawnCount) + '</b> คน' +
+          (pool.length !== 107 ? ' <span class="text-amber-700">(รายชื่อในระบบตอนนี้ ' + pool.length + ' คน)</span>' : '');
+      }
+      if (hist) {
+        hist.innerHTML = gamiRandomHistory.length ? gamiRandomHistory.slice().reverse().map(function (h) {
+          return '<div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100 flex items-start justify-between gap-2">' +
+            '<div class="min-w-0"><div class="font-bold text-slate-900 leading-snug break-words">' + escHtml(h.label) + '</div>' +
+            '<div class="text-[10px] text-slate-500">' + escHtml(h.time) + (h.dept ? ' • สังกัด ' + escHtml(h.dept) : '') + '</div></div>' +
+            '<span class="px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800 text-[10px] font-bold shrink-0">#' + h.seq + '</span>' +
+          '</div>';
+        }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่มีประวัติการสุ่ม</div>';
+      }
+    }
+
+    function drawRandomNames() {
+      if (gamiRandomRolling) return;
+      const pool = gamiRandomPool();
+      if (!pool.length) { showToast('ยังไม่มีรายชื่อผู้เข้าอบรมในระบบ', 'warn'); return; }
+      const noRepeatEl = document.getElementById('randomNoRepeat');
+      const noRepeat = !noRepeatEl || noRepeatEl.checked;
+      const drawnIds = {};
+      gamiRandomHistory.forEach(function (h) { drawnIds[h.id] = true; });
+      const candidates = noRepeat ? pool.filter(function (p) { return !drawnIds[String(p.ParticipantID)]; }) : pool;
+      if (!candidates.length) {
+        showToast('สุ่มครบทุกคนแล้ว กดล้างประวัติเพื่อเริ่มรอบใหม่', 'warn');
+        return;
+      }
+      const countEl = document.getElementById('randomDrawCount');
+      let want = Math.floor(Number(countEl && countEl.value));
+      if (!want || want < 1) want = 1;
+      want = Math.min(want, candidates.length);
+      const btn = document.getElementById('btnDrawRandom');
+      const resBox = document.getElementById('gamiRandomResult');
+      gamiRandomRolling = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังสุ่ม...'; }
+      let ticks = 0;
+      const rollTimer = setInterval(function () {
+        ticks += 1;
+        if (resBox) {
+          const p = candidates[secureRandomInt(candidates.length)];
+          resBox.innerHTML = '<div class="text-2xl font-extrabold text-indigo-900 animate-pulse break-words">' + escHtml(String(p.FullName || p.ParticipantID)) + '</div>' +
+            '<div class="text-xs text-slate-500 mt-1">' + escHtml(String(p.ParticipantID || '')) + ' • กำลังสุ่ม...</div>';
+        }
+        if (ticks >= 14) {
+          clearInterval(rollTimer);
+          finishRandomDraw(candidates, want);
+        }
+      }, 90);
+    }
+
+    function finishRandomDraw(candidates, want) {
+      const poolCopy = candidates.slice();
+      const picked = [];
+      for (let i = 0; i < want && poolCopy.length; i++) {
+        picked.push(poolCopy.splice(secureRandomInt(poolCopy.length), 1)[0]);
+      }
+      const resBox = document.getElementById('gamiRandomResult');
+      const btn = document.getElementById('btnDrawRandom');
+      const timeLabel = gamiFormatLogTime(Date.now());
+      picked.forEach(function (p) {
+        gamiRandomHistory.push({
+          id: String(p.ParticipantID || ''),
+          seq: gamiRandomHistory.length + 1,
+          label: String(p.ParticipantID || '') + ' ' + String(p.FullName || '') + (String(p.Nickname || '').trim() ? ' (' + p.Nickname + ')' : ''),
+          dept: String(p.Department || ''),
+          time: timeLabel
+        });
+      });
+      if (resBox) {
+        resBox.innerHTML = picked.map(function (p, i) {
+          const nick = String(p.Nickname || '').trim();
+          const dept = String(p.Department || '').trim();
+          return '<div class="' + (i ? 'mt-2 pt-2 border-t border-indigo-200 ' : '') + 'w-full">' +
+            '<div class="text-[11px] font-bold text-indigo-700">ผลการสุ่ม' + (want > 1 ? ' ลำดับ ' + (i + 1) : '') + '</div>' +
+            '<div class="text-xl sm:text-2xl font-extrabold text-indigo-950 leading-tight break-words">' + escHtml(String(p.FullName || p.ParticipantID)) + '</div>' +
+            '<div class="text-xs text-slate-600">' + escHtml(String(p.ParticipantID || '')) + (nick ? ' • ชื่อเล่น ' + escHtml(nick) : '') + (dept ? ' • สังกัด ' + escHtml(dept) : '') + '</div>' +
+            '</div>';
+        }).join('');
+      }
+      gamiRandomRolling = false;
+      if (btn) { btn.disabled = false; btn.textContent = '🎲 สุ่มอีกครั้ง'; }
+      renderRandomPicker();
+    }
+
+    function resetRandomPicker() {
+      gamiRandomHistory = [];
+      const resBox = document.getElementById('gamiRandomResult');
+      if (resBox) resBox.innerHTML = '<div class="text-sm text-slate-500">กดปุ่มด้านล่างเพื่อเริ่มสุ่ม</div>';
+      const btn = document.getElementById('btnDrawRandom');
+      if (btn) btn.textContent = '🎲 สุ่มเลย';
+      renderRandomPicker();
+    }
+
     async function loadGamificationAdmin(force) {
       filterAwardPersonSelect();
       populateAwardGroupSelect();
@@ -17027,27 +17394,8 @@
       if (logBox) {
         const rawLogs = d.recentLogs || [];
         // v35: เรียงตามเวลาที่ให้คะแนน ล่าสุดอยู่บนสุด (รองรับทั้ง ISO และรูปแบบวันที่เดิม) แล้วจึงตัด 60 แถว
-        const logTsMs = function (lg) {
-          const raw = String(lg && lg.Timestamp || '').trim();
-          if (!raw) return 0;
-          const iso = Date.parse(raw);
-          if (!isNaN(iso)) return iso;
-          const m = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
-          if (m) {
-            let y = Number(m[3]);
-            if (y > 2400) y -= 543;
-            return Date.UTC(y, Number(m[2]) - 1, Number(m[1]), Number(m[4] || 0) - 7, Number(m[5] || 0), Number(m[6] || 0));
-          }
-          return 0;
-        };
-        const formatLogTs = function (ms) {
-          if (!ms) return '';
-          const bkk = new Date(ms + 7 * 3600 * 1000);
-          const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-          const p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-          return bkk.getUTCDate() + ' ' + months[bkk.getUTCMonth()] + ' ' + (bkk.getUTCFullYear() + 543) + ' ' +
-            p2(bkk.getUTCHours()) + ':' + p2(bkk.getUTCMinutes()) + ':' + p2(bkk.getUTCSeconds());
-        };
+        const logTsMs = gamiLogTsMs;
+        const formatLogTs = gamiFormatLogTs;
         const logs = rawLogs.slice().sort(function (a, b) { return logTsMs(b) - logTsMs(a); });
         // v34: เติมชื่อเล่นและสังกัดจากทะเบียน Participants ให้ทุกรายการ รวมรายการเก่าที่มี LogID เดิม
         const logPartById = {};
@@ -17075,6 +17423,9 @@
           '</div>';
         }).join('') : '<div class="p-4 text-center text-slate-400">ยังไม่มีรายการให้คะแนนด้วยตนเอง (คะแนนตรงเวลาคำนวณอัตโนมัติในตารางจัดอันดับ)</div>';
       }
+
+      renderGamiLogsCalendar();
+      renderRandomPicker();
 
       // 2. Exam Scores List
       const exBox = document.getElementById('gamiExamListBox');
