@@ -10033,18 +10033,34 @@
           }
         });
         let earnedHours = 0;
+        let leaveDeductHours = 0;
         const attendedSessionIds = Object.keys(sessionTypesMap);
         attendedSessionIds.forEach(function (sid) {
           const fullH = sessHoursMap[sid] || 0;
+          const pTypes = sessionTypesMap[sid] || new Set();
+          const lTypes = leaveTypesMap[sid] || new Set();
+          const presentMorning = pTypes.has('FULL_DAY') || pTypes.has('MORNING');
+          const presentAfternoon = pTypes.has('FULL_DAY') || pTypes.has('AFTERNOON');
+          const leaveMorning = lTypes.has('MORNING');
+          const leaveAfternoon = lTypes.has('AFTERNOON');
+          let baseRatio;
           if (halfDaySplit) {
-            const types = sessionTypesMap[sid];
-            const ratio = types.has('FULL_DAY')
-              ? 1
-              : (((types.has('MORNING') ? 0.5 : 0) + (types.has('AFTERNOON') ? 0.5 : 0)) || 0.5);
-            earnedHours += Math.round(fullH * Math.min(1, ratio) * 10) / 10;
+            baseRatio = ((presentMorning ? 0.5 : 0) + (presentAfternoon ? 0.5 : 0)) || 0.5;
           } else {
-            earnedHours += fullH;
+            baseRatio = 1; // เช็คอย่างน้อย 1 รอบ = นับเต็มวัน (พฤติกรรมเดิม)
           }
+          // หักครึ่งวันที่ลา (เช้า/บ่าย) เฉพาะครึ่งที่ถูกนับเป็นชั่วโมงไปแล้ว
+          let ratio = baseRatio;
+          if (halfDaySplit) {
+            if (leaveMorning && presentMorning) ratio -= 0.5;
+            if (leaveAfternoon && presentAfternoon) ratio -= 0.5;
+          } else {
+            if (leaveMorning) ratio -= 0.5;
+            if (leaveAfternoon) ratio -= 0.5;
+          }
+          ratio = Math.max(0, Math.min(1, ratio));
+          earnedHours += Math.round(fullH * ratio * 10) / 10;
+          leaveDeductHours += Math.round(fullH * (baseRatio - ratio) * 10) / 10;
         });
         // คำนวณจำนวนวันลาแยกต่างหาก (ไม่บวกเป็นชั่วโมงอบรม) + แยกชั่วโมงลา OJT ออกจาก Onsite
         let leaveDays = 0;
@@ -10118,6 +10134,7 @@
           TotalProjectHours: totalProjectHours,
           TotalProjectPercent: totalProjectPercent,
           EarnedHours: earnedHours,
+          LeaveDeductHours: Math.round(leaveDeductHours * 10) / 10,
           TargetHours: targetHours,
           Percent: pct,
           Passed: pct >= passPercent
@@ -10131,6 +10148,20 @@
         denomMode: denomMode,
         rows: rows
       };
+    }
+
+    function openLeaveFixForParticipant(pid) {
+      const id = String(pid || '').trim();
+      if (!id) return;
+      advLeaveState.viewMode = 'LIST';
+      openAdvanceLeaveModal({
+        participantIds: [id],
+        tab: 'list',
+        searchQuery: id,
+        timeRangeFilter: 'ALL',
+        scopeFilter: 'ALL',
+        makeupFilter: 'ALL'
+      });
     }
 
     function getFilteredSummaryRows(data) {
@@ -10257,13 +10288,17 @@
           '<td class="p-3 text-center">' + escHtml(r.DaysAttended) + '</td>' +
           '<td class="p-3 text-center">' + leaveCell + '</td>' +
           '<td class="p-3 text-center">' + makeupCell + '</td>' +
-          '<td class="p-3 text-center font-semibold whitespace-nowrap">' + escHtml(r.EarnedHours + ' / ' + r.TargetHours) + '</td>' +
+          '<td class="p-3 text-center font-semibold whitespace-nowrap">' + escHtml(r.EarnedHours + ' / ' + r.TargetHours) +
+            (r.LeaveDeductHours > 0 ? '<div class="text-[10px] text-violet-600 font-medium">หักครึ่งวันลา ' + escHtml(r.LeaveDeductHours) + ' ชม.</div>' : '') +
+          '</td>' +
           '<td class="p-3 text-center">' + elBtn + '</td>' +
           '<td class="p-3 text-center whitespace-nowrap">' + ojtCell + '</td>' +
           '<td class="p-3 text-center whitespace-nowrap">' + total648Cell + '</td>' +
           '<td class="p-3"><div class="flex items-center gap-2"><div class="w-20 h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ' + (r.Passed ? 'bg-emerald-500' : 'bg-amber-500') + '" style="width:' + r.Percent + '%"></div></div><span class="text-xs font-semibold">' + escHtml(r.Percent) + '%</span></div></td>' +
           '<td class="p-3 text-center">' + badge + '</td>' +
-          '<td class="p-3 text-right">' + certBtn + '</td>' +
+          '<td class="p-3 text-right"><div class="flex items-center justify-end gap-1.5">' + certBtn +
+            '<button type="button" data-pid="' + escHtml(r.ParticipantID) + '" onclick="openLeaveFixForParticipant(this.dataset.pid)" class="min-h-[36px] px-3 py-2 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-semibold whitespace-nowrap" title="เปิดรายการวันลาของคนนี้เพื่อตรวจแก้/ยกเลิก">แก้</button>' +
+          '</div></td>' +
           '</tr>';
       }).join('');
     }
