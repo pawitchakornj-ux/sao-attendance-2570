@@ -93,6 +93,61 @@
         box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.25);
       }
     }
+    /* v33: มุมมองบนโทรศัพท์ อ่านและค้นหาง่ายขึ้น */
+    @media (max-width: 640px) {
+      /* หัวเว็บเลื่อนหายได้ เหลือเฉพาะแถบแท็บเกาะบนจอ (display:contents ให้แท็บ sticky ได้เต็มหน้า) */
+      #adminHeader { display: contents !important; }
+      /* display:contents ตัดกล่องหัวเว็บออก จึงย้ายพื้นหลังกรมท่ามาไว้ที่แถวบนสุด */
+      #adminHeaderTop { background-color: #172554; color: #ffffff; padding: 0.5rem 0.75rem !important; gap: 0.5rem !important; }
+      #adminHeaderTop .header-icon { width: 2rem !important; height: 2rem !important; border-radius: 0.6rem !important; }
+      #adminHeaderTop .header-icon svg { width: 1rem !important; height: 1rem !important; }
+      #adminHeaderTop h1 { font-size: 0.95rem !important; line-height: 1.3 !important; }
+      #adminHeaderTop #staffBadge { font-size: 11px; }
+      #adminHeaderActions { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; width: 100%; }
+      #adminHeaderActions > button { min-height: 44px; padding: 0.3rem 0.25rem !important; font-size: 0.7rem !important; justify-content: center; gap: 0.25rem !important; border-radius: 0.7rem !important; width: 100%; }
+      #adminHeaderTop #lastSyncBadge { font-size: 10px; }
+      #adminTabNav { position: sticky; top: 0; z-index: 32; box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.28); }
+      #adminTabNav .tab-scroll { flex-wrap: nowrap !important; overflow-x: auto; overflow-y: hidden; gap: 0.35rem !important; padding: 0.4rem 0.6rem !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x proximity; }
+      #adminTabNav .tab-scroll::-webkit-scrollbar { display: none; }
+      #adminTabNav .tab-scroll > button { flex: 0 0 auto; min-height: 44px; padding: 0.35rem 0.7rem !important; font-size: 0.8rem !important; scroll-snap-align: center; }
+      .sync-status-bar .sync-status-inner { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; font-size: 11px !important; }
+      .sync-status-bar .sync-status-inner button { min-height: 30px; }
+      .scan-session-bar { top: var(--app-nav-h, 0px) !important; }
+      #viewAdmin > main { padding: 0.8rem 0.75rem 1.25rem !important; }
+      .tab-panel { row-gap: 0.75rem !important; }
+      #todayWorkPanel { padding: 0.8rem !important; }
+      .today-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0.4rem !important; width: 100%; }
+      .today-actions > button { min-height: 44px; width: 100%; }
+      .mobile-chip-row { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      .mobile-chip-row::-webkit-scrollbar { display: none; }
+      #welfareContent .welfare-stat { padding: 0.45rem 0.6rem !important; border-radius: 0.85rem !important; }
+      #welfareContent .welfare-stat .text-2xl { font-size: 1.3rem !important; line-height: 1.7rem !important; }
+      /* ตารางผลค้นหา: เปลี่ยนแต่ละแถวเป็นบัตรอ่านง่าย */
+      .mobile-card-table { min-width: 0 !important; width: 100% !important; }
+      .mobile-card-table thead { display: none; }
+      .mobile-card-table, .mobile-card-table tbody { display: block; width: 100%; }
+      .mobile-card-table tbody tr { display: flex; flex-direction: column; position: relative; width: 100%; padding: 0.6rem 0.8rem 0.65rem; margin-bottom: 0.55rem; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.9rem; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+      .mobile-card-table tbody tr:last-child { margin-bottom: 0; }
+      .mobile-card-table tbody tr:hover { background: #ffffff; }
+      .mobile-card-table tbody tr.bg-slate-50 { background: #f8fafc; }
+      .mobile-card-table tbody td { display: block; order: 3; width: auto !important; padding: 0.15rem 0 !important; border: 0 !important; text-align: left !important; white-space: normal !important; }
+      .mobile-card-table tbody td[data-label] { position: relative; padding-left: 5.7rem !important; min-height: 1.5rem; }
+      .mobile-card-table tbody td[data-label]::before { content: attr(data-label); position: absolute; left: 0; top: 0.2rem; width: 5.4rem; font-size: 11px; line-height: 1.35rem; font-weight: 600; color: #94a3b8; }
+      .mobile-card-table tbody td.card-primary { order: 1; padding: 0 0 0.35rem !important; margin-bottom: 0.3rem; border-bottom: 1px dashed #e2e8f0 !important; font-size: 0.92rem; line-height: 1.4; padding-right: 2.6rem !important; }
+      .mobile-card-table tbody td.card-primary::before { display: none; }
+      .mobile-card-table tbody td.card-index { position: absolute; top: 0.6rem; right: 0.75rem; padding: 0 !important; font-size: 11px; line-height: 1rem; color: #94a3b8; }
+      .mobile-card-table tbody td.card-index::before { content: '#'; display: inline; position: static; width: auto; }
+      .mobile-card-table tbody td.card-focus { order: 2; padding: 0.15rem 0 0.3rem 5.7rem !important; }
+      .mobile-card-table tbody td.card-focus .text-\[11px\] { font-size: 12px; }
+      .mobile-card-table tbody td.card-actions { order: 9; padding: 0.45rem 0 0 !important; margin-top: 0.4rem; border-top: 1px dashed #e2e8f0 !important; }
+      .mobile-card-table tbody td.card-actions::before { display: none; }
+      .mobile-card-table tbody td.card-actions > div { display: flex !important; flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: 0.4rem !important; width: 100%; }
+      .mobile-card-table tbody td.card-actions button { flex: 1 1 auto; }
+      .mobile-card-table tbody td.card-empty { padding: 1.25rem 0.5rem !important; text-align: center !important; }
+      .mobile-card-table tbody td.card-empty::before { display: none; }
+      .mobile-card-table tbody tr.welfare-detail-row td:empty { display: none; }
+      .mobile-card-table tbody tr.welfare-detail-row td { padding: 0 !important; }
+    }
     @media print {
       #viewLogin, #viewAdmin, #viewMobileQr, #viewMobileEnroll, #viewMobileMyQr, #toastBox, #confettiCanvas,
       #modalParticipant, #modalSession, #modalExecSummary, #modalLateSettings, #modalBulkQuickCheckIn, #modalAdvanceLeave,
@@ -295,10 +350,10 @@
   <!-- ==================== 2. หน้าหลัก Admin & Kiosk (6 แท็บ) ==================== -->
   <section id="viewAdmin" class="hidden min-h-screen flex flex-col">
     <!-- Top Header -->
-    <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+    <header id="adminHeader" class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
+      <div id="adminHeaderTop" class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+          <div class="header-icon w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
           </div>
           <div class="min-w-0">
@@ -311,11 +366,11 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div id="adminHeaderActions" class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openTraineePortalShareModal()"
                   class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition inline-flex items-center gap-1.5 whitespace-nowrap"
                   title="คัดลอกลิงก์หรือเปิด QR ศูนย์รวมผู้เข้าอบรมส่งเข้ากลุ่ม LINE">
-            <span>🔗 ลิงก์ผู้เข้าอบรม</span>
+            <span>🔗 <span class="sm:hidden">ลิงก์</span><span class="hidden sm:inline">ลิงก์ผู้เข้าอบรม</span></span>
           </button>
           <button id="syncQueueBtn" type="button" onclick="flushOfflineQueue(true)"
                   class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition inline-flex items-center gap-1.5">
@@ -326,7 +381,7 @@
           <button type="button" onclick="toggleKioskMode()"
                   class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition inline-flex items-center gap-1.5 whitespace-nowrap">
             <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            <span>โหมดเต็มจอ</span>
+            <span><span class="sm:hidden">เต็มจอ</span><span class="hidden sm:inline">โหมดเต็มจอ</span></span>
           </button>
           <button type="button" onclick="logoutAdmin()"
                   class="px-3 py-1.5 rounded-lg bg-rose-500/80 hover:bg-rose-500 text-xs font-medium transition">
@@ -336,8 +391,8 @@
       </div>
 
       <!-- Navigation Tabs (9 แท็บ — ปรับให้ตัดขึ้นบรรทัดใหม่ได้และชื่อกระชับไม่ล้นจอ) -->
-      <nav class="bg-white border-b border-slate-200 text-slate-700">
-        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center gap-1.5">
+      <nav id="adminTabNav" class="bg-white border-b border-slate-200 text-slate-700">
+        <div class="tab-scroll max-w-[1600px] mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center gap-1.5">
           <button class="tab-btn active px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition" data-tab="scan" onclick="openAdminTab('scan')">1. เช็คชื่อ</button>
           <button id="tabBtnQr" style="display:none" class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="qr" onclick="openAdminTab('qr')">2. ฉาย QR (สำรอง)</button>
           <!-- ปุ่มซ่อน/เปิดระบบเช็คชื่อด้วย QR Code (ช่องทางสำรอง ซ่อนเป็นค่าเริ่มต้น จำค่าแยกตามเครื่อง) -->
@@ -361,7 +416,7 @@
 
       <!-- v31 UX-1: แถบสถานะข้อมูล/ซิงก์ มองเห็นตลอดเวลา -->
       <div id="syncStatusBar" class="sync-status-bar bg-slate-900 text-slate-100 border-t border-white/10">
-        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs">
+        <div class="sync-status-inner max-w-[1600px] mx-auto px-3 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] sm:text-xs">
           <div class="flex items-center gap-2 min-w-0">
             <span id="syncStatusDot" class="sync-dot bg-emerald-400"></span>
             <span id="syncStatusText" class="font-semibold truncate">พร้อมใช้งาน</span>
@@ -395,7 +450,7 @@
               <span id="todayWorkSession" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">-</span>
               <span id="todayWorkRound" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold whitespace-nowrap">-</span>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="today-actions flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="toggleKioskCamera()"
                       class="min-h-[40px] px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">📷 เปิด/ปิดกล้อง</button>
               <button type="button" onclick="flushOfflineQueue(true)"
@@ -1289,7 +1344,7 @@
           <!-- แถว 1: ค้นหากว้างเต็ม + ปุ่มหลัก -->
           <div class="flex flex-col lg:flex-row gap-2.5 lg:items-center justify-between">
             <input id="partSearchInput" type="text" oninput="renderParticipantsTable()"
-                   placeholder="ค้นหารหัส, ชื่อ-นามสกุล, ชื่อเล่น, สังกัด, ตำแหน่ง, วันเกิด (เช่น ต.ค.), เบอร์โทร..."
+                   placeholder="ค้นหา ชื่อ-สกุล, ชื่อเล่น, รหัส, สังกัด, ตำแหน่ง, เบอร์โทร..."
                    class="flex-1 min-w-0 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button id="btnMarkAllOnTimeTab4" type="button" onclick="markAllLateAsOnTime('btnMarkAllOnTimeTab4')"
@@ -1314,8 +1369,13 @@
               </button>
             </div>
           </div>
-          <!-- แถว 2: ตัวกรอง 5 ช่องเรียงสมดุลไม่ตกบรรทัดเดี่ยว -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <div id="partSearchCount" class="text-xs text-slate-500"></div>
+          <!-- แถว 2: ตัวกรอง 5 ช่องเรียงสมดุลไม่ตกบรรทัดเดี่ยว (บนมือถือย่อไว้ก่อน กดปุ่มจึงกาง) -->
+          <button type="button" id="btnPartFilterToggle" onclick="togglePartFiltersMobile()" aria-expanded="false" aria-controls="partFilterGrid"
+                  class="sm:hidden min-h-[44px] w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center justify-between">
+            <span>ตัวกรอง: กลุ่ม / กลุ่มหลัก / ตำแหน่ง / เพศ / อายุ</span><span aria-hidden="true">▾</span>
+          </button>
+          <div id="partFilterGrid" class="hidden sm:grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
             <select id="partGroupFilter" onchange="renderParticipantsTable()"
                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
               <option value="">ทุกกลุ่มอบรม</option>
@@ -1350,7 +1410,7 @@
         </div>
 
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
+          <table class="mobile-card-table w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700">
               <tr>
                 <th class="p-3 whitespace-nowrap text-center" style="width:48px">ลำดับ</th>
@@ -2443,23 +2503,23 @@
 
           <div id="welfareContent" class="hidden space-y-3">
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+              <div class="welfare-stat p-3 rounded-2xl bg-blue-50 border border-blue-200">
                 <div class="text-[11px] text-blue-800">ผู้เข้าอบรม</div>
                 <div id="welfareStatTotal" class="text-2xl font-extrabold text-blue-900">0</div>
               </div>
-              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+              <div class="welfare-stat p-3 rounded-2xl bg-amber-50 border border-amber-200">
                 <div class="text-[11px] text-amber-800">อาหารมุสลิม</div>
                 <div id="welfareStatMuslim" class="text-2xl font-extrabold text-amber-900">0</div>
               </div>
-              <div class="p-3 rounded-2xl bg-orange-50 border border-orange-200">
+              <div class="welfare-stat p-3 rounded-2xl bg-orange-50 border border-orange-200">
                 <div class="text-[11px] text-orange-800">แพ้อาหาร/ไม่ทานเนื้อ</div>
                 <div id="welfareStatFoodAllergy" class="text-2xl font-extrabold text-orange-900">0</div>
               </div>
-              <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="welfare-stat p-3 rounded-2xl bg-rose-50 border border-rose-200">
                 <div class="text-[11px] text-rose-800">แพ้ยา</div>
                 <div id="welfareStatDrugAllergy" class="text-2xl font-extrabold text-rose-900">0</div>
               </div>
-              <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 col-span-2 sm:col-span-1">
+              <div class="welfare-stat p-3 rounded-2xl bg-purple-50 border border-purple-200 col-span-2 sm:col-span-1">
                 <div class="text-[11px] text-purple-800">โรคประจำตัว</div>
                 <div id="welfareStatMedical" class="text-2xl font-extrabold text-purple-900">0</div>
               </div>
@@ -2483,20 +2543,20 @@
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
             <div class="flex flex-col lg:flex-row gap-2.5 lg:items-center justify-between">
               <input id="welfareSearchInput" type="text" oninput="onWelfareSearchInput(this.value)"
-                     placeholder="ค้นหารหัส, ชื่อ-สกุล, ชื่อเล่น, สังกัด, ตำแหน่ง, สายงาน..."
+                     placeholder="ค้นหา ชื่อ-สกุล, ชื่อเล่น, รหัส, สังกัด, ตำแหน่ง"
                      class="flex-1 min-w-0 w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" />
-              <div id="welfareFilterGroup" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-                <button type="button" data-wfilter="ALL" onclick="setWelfareFilter('ALL')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-900 text-white">ทั้งหมด</button>
-                <button type="button" data-wfilter="MUSLIM" onclick="setWelfareFilter('MUSLIM')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">อาหารมุสลิม</button>
-                <button type="button" data-wfilter="MEDICAL" onclick="setWelfareFilter('MEDICAL')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">มีโรคประจำตัว</button>
-                <button type="button" data-wfilter="ALLERGY" onclick="setWelfareFilter('ALLERGY')" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">แพ้อาหารหรือยา</button>
+              <div id="welfareFilterGroup" class="flex flex-nowrap overflow-x-auto sm:flex-wrap gap-2 mobile-chip-row">
+                <button type="button" data-wfilter="ALL" onclick="setWelfareFilter('ALL')" class="shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-900 text-white">ทั้งหมด</button>
+                <button type="button" data-wfilter="MUSLIM" onclick="setWelfareFilter('MUSLIM')" class="shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">อาหารมุสลิม</button>
+                <button type="button" data-wfilter="MEDICAL" onclick="setWelfareFilter('MEDICAL')" class="shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">มีโรคประจำตัว</button>
+                <button type="button" data-wfilter="ALLERGY" onclick="setWelfareFilter('ALLERGY')" class="shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">แพ้อาหารหรือยา</button>
               </div>
             </div>
             <div id="welfareListCount" class="text-xs text-slate-500"></div>
           </div>
 
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm min-w-[1080px]">
+            <table class="mobile-card-table w-full text-left text-xs sm:text-sm min-w-[1080px]">
               <thead class="bg-slate-100 text-slate-700">
                 <tr>
                   <th class="p-3 whitespace-nowrap text-center" style="width:48px">ลำดับ</th>
@@ -4893,15 +4953,41 @@
       const header = document.querySelector('#viewAdmin > header');
       if (!header) return;
       const h = header.offsetHeight || 0;
-      if (h > 0) document.documentElement.style.setProperty('--app-header-h', h + 'px');
+      document.documentElement.style.setProperty('--app-header-h', h + 'px');
+      // v33: บนมือถือหัวเว็บเลื่อนหาย เหลือแถบแท็บเกาะบนจอ ใช้ความสูงแถบแท็บเป็นระยะหนึบ
+      const nav = document.getElementById('adminTabNav');
+      const navH = nav ? (nav.offsetHeight || 0) : 0;
+      document.documentElement.style.setProperty('--app-nav-h', navH + 'px');
     }
     window.addEventListener('resize', syncAppHeaderHeight);
     (function () {
       try {
         const hdr = document.querySelector('#viewAdmin > header');
-        if (hdr && typeof ResizeObserver !== 'undefined') new ResizeObserver(syncAppHeaderHeight).observe(hdr);
+        const navEl = document.getElementById('adminTabNav');
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(syncAppHeaderHeight);
+          if (hdr) ro.observe(hdr);
+          if (navEl) ro.observe(navEl);
+        }
       } catch (_e) {}
     })();
+
+    // v33: เลื่อนแถบแท็บบนมือถือให้ปุ่มที่ใช้งานอยู่เห็นกลางจอ
+    function scrollActiveTabIntoView() {
+      try {
+        const nav = document.getElementById('adminTabNav');
+        const active = nav ? nav.querySelector('.tab-btn.active') : null;
+        if (!nav || !active) return;
+        const scroller = nav.querySelector('.tab-scroll');
+        if (!scroller || scroller.scrollWidth <= scroller.clientWidth + 4) return;
+        const ar = active.getBoundingClientRect();
+        const sr = scroller.getBoundingClientRect();
+        const target = scroller.scrollLeft + (ar.left - sr.left) - (scroller.clientWidth - ar.width) / 2;
+        if (Math.abs(target - scroller.scrollLeft) < 2) return;
+        if (typeof scroller.scrollTo === 'function') scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+        else scroller.scrollLeft = Math.max(0, target);
+      } catch (_e) {}
+    }
 
     async function initApp() {
       detectInAppBrowser();
@@ -5332,6 +5418,8 @@
         b.classList.toggle('active', isActive);
         b.classList.toggle('hover:bg-slate-100', !isActive);
       });
+      scrollActiveTabIntoView();
+      syncAppHeaderHeight();
       if (tabName === 'qr') syncQrTabInfo();
       if (tabName === 'sessions') loadEvaluationBuilderData(false);
       if (tabName === 'enroll') renderFaceEnrollTab();
@@ -9028,6 +9116,14 @@
       return 'ไม่ระบุ';
     }
 
+    function togglePartFiltersMobile() {
+      const grid = document.getElementById('partFilterGrid');
+      const btn = document.getElementById('btnPartFilterToggle');
+      if (!grid) return;
+      const nowHidden = grid.classList.toggle('hidden');
+      if (btn) btn.setAttribute('aria-expanded', nowHidden ? 'false' : 'true');
+    }
+
     function renderParticipantsTable() {
       const activeParticipants = state.participants.filter(function (p) {
         return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE';
@@ -9109,8 +9205,15 @@
       });
 
       const tbody = document.getElementById('participantsTableBody');
+      const countEl = document.getElementById('partSearchCount');
+      const activeCount = activeParticipants.length;
+      if (countEl) {
+        countEl.textContent = q || curGroup || curTeamGroup || curPos || curGender || curAgeGroup
+          ? ('พบ ' + filtered.length + ' จากทั้งหมด ' + activeCount + ' คน')
+          : ('ผู้เข้าอบรมที่ใช้งานอยู่ทั้งหมด ' + activeCount + ' คน');
+      }
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400">ไม่พบรายชื่อผู้เข้าอบรมตามเงื่อนไขที่เลือก</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="card-empty p-6 text-center text-slate-400">ไม่พบรายชื่อผู้เข้าอบรมตามเงื่อนไขที่เลือก</td></tr>';
         return;
       }
 
@@ -9203,16 +9306,16 @@
         const teamBadgeHtml = renderTeamGroupBadgeHtml(p.TeamGroupID, p.TeamRole, true);
         const makeupPillHtml = renderParticipantMakeupPillHtml(p.ParticipantID, makeupByPid[p.ParticipantID]);
         return '<tr class="hover:bg-slate-50">' +
-          '<td class="p-3 text-center font-mono text-slate-500" style="width:48px">' + (i + 1) + '</td>' +
-          '<td class="p-3 font-mono font-semibold">' + escHtml(p.ParticipantID) + (p.IsWalkIn ? ' <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Walk-in</span>' : '') + '</td>' +
-          '<td class="p-3 font-medium"><div>' + thumbImg + escHtml(p.FullName) + (p.Nickname ? ' <span class="text-slate-500">(' + escHtml(p.Nickname) + ')</span>' : '') + bdayNameBadge + '</div>' +
+          '<td data-label="ลำดับ" class="card-index p-3 text-center font-mono text-slate-500" style="width:48px">' + (i + 1) + '</td>' +
+          '<td data-label="รหัส" class="p-3 font-mono font-semibold">' + escHtml(p.ParticipantID) + (p.IsWalkIn ? ' <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Walk-in</span>' : '') + '</td>' +
+          '<td class="card-primary p-3 font-medium"><div>' + thumbImg + escHtml(p.FullName) + (p.Nickname ? ' <span class="text-slate-500">(' + escHtml(p.Nickname) + ')</span>' : '') + bdayNameBadge + '</div>' +
           ((teamBadgeHtml || makeupPillHtml) ? '<div class="mt-1 flex flex-wrap items-center gap-1">' + teamBadgeHtml + makeupPillHtml + '</div>' : '') + '</td>' +
-          '<td class="p-3 whitespace-nowrap">' + genderCell + '</td>' +
-          '<td class="p-3 whitespace-nowrap">' + phoneCell + '</td>' +
-          '<td class="p-3">' + deptPosCell + '</td>' +
-          '<td class="p-3">' + faceBadge + '</td>' +
-          '<td class="p-3">' + statusBadge + '</td>' +
-          '<td class="p-3 text-right whitespace-nowrap"><div class="inline-flex items-center justify-end gap-1.5">' +
+          '<td data-label="เพศ / อายุ" class="p-3 whitespace-nowrap">' + genderCell + '</td>' +
+          '<td data-label="เบอร์โทร" class="p-3 whitespace-nowrap">' + phoneCell + '</td>' +
+          '<td data-label="กลุ่ม / สังกัด" class="p-3">' + deptPosCell + '</td>' +
+          '<td data-label="ใบหน้า" class="p-3">' + faceBadge + '</td>' +
+          '<td data-label="สถานะรอบนี้" class="card-focus p-3">' + statusBadge + '</td>' +
+          '<td class="card-actions p-3 text-right whitespace-nowrap"><div class="inline-flex items-center justify-end gap-1.5">' +
           '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openAdvanceLeaveModal({ tab: \'form\', participantIds: [this.dataset.pid] })" class="min-h-[44px] px-3 py-2 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 text-xs font-semibold">วันลา</button>' +
           '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openAdminFaceModal(this.dataset.pid)" class="min-h-[44px] px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-medium">ใบหน้า</button>' +
           '<button type="button" data-pid="' + escHtml(p.ParticipantID) + '" onclick="openParticipantModal(this.dataset.pid, false)" class="min-h-[44px] px-3 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-medium">แก้ไข</button>' +
@@ -16475,7 +16578,7 @@
       const filterLabels = { ALL: 'ทั้งหมด', MUSLIM: 'อาหารมุสลิม', MEDICAL: 'มีโรคประจำตัว', ALLERGY: 'แพ้อาหารหรือยา' };
       if (countEl) countEl.textContent = 'แสดง ' + rows.length + ' จากทั้งหมด ' + welfareState.items.length + ' คน • ตัวกรอง: ' + (filterLabels[welfareState.filter] || 'ทั้งหมด');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="card-empty p-6 text-center text-slate-400">ไม่พบข้อมูลตามเงื่อนไขที่เลือก</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(function (it, idx) {
@@ -16501,7 +16604,7 @@
         if (!healthTags) healthTags = '<span class="text-[11px] text-slate-400 whitespace-nowrap">ไม่มีข้อมูลสุขภาพ</span>';
         const expanded = Boolean(welfareState.expanded[pid]);
         const detailHtml = expanded
-          ? '<tr id="welfareDetail-' + escHtml(pid) + '" class="bg-slate-50"><td></td><td colspan="8" class="p-3">' +
+          ? '<tr id="welfareDetail-' + escHtml(pid) + '" class="welfare-detail-row bg-slate-50"><td></td><td colspan="8" class="p-3">' +
             '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">' +
             '<div class="p-2.5 rounded-xl bg-white border border-slate-200"><div class="text-slate-500">กรุ๊ปเลือด</div><div class="font-bold text-slate-900 mt-0.5">' + escHtml(it.BloodGroup || 'ไม่ระบุ') + '</div></div>' +
             '<div class="p-2.5 rounded-xl bg-white border border-purple-200"><div class="text-purple-700">โรคประจำตัว</div><div class="font-bold text-slate-900 mt-0.5 break-words">' + escHtml(med || 'ไม่มี') + '</div></div>' +
@@ -16512,15 +16615,15 @@
             '</td></tr>'
           : '';
         return '<tr class="align-top">' +
-          '<td class="p-3 text-center text-slate-500">' + (idx + 1) + '</td>' +
-          '<td class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap">' + escHtml(pid) + '</td>' +
-          '<td class="p-3 min-w-[180px]"><div class="font-semibold text-slate-900">' + escHtml(name) + '</div>' + (nick ? '<div class="text-[11px] text-slate-500">ชื่อเล่น: ' + escHtml(nick) + '</div>' : '') + '</td>' +
-          '<td class="p-3 text-slate-700">' + escHtml(dept) + '<div class="text-[11px] text-slate-500">' + escHtml(agency) + '</div></td>' +
-          '<td class="p-3 text-slate-700 min-w-[190px]">' + escHtml(pos) + '<div class="text-[11px] text-slate-500">' + escHtml(workline) + '</div></td>' +
-          '<td class="p-3 text-slate-700 whitespace-nowrap">' + escHtml(probationShort) + '</td>' +
-          '<td class="p-3">' + foodTag + '</td>' +
-          '<td class="p-3">' + healthTags + '</td>' +
-          '<td class="p-3 text-right">' +
+          '<td data-label="ลำดับ" class="card-index p-3 text-center text-slate-500">' + (idx + 1) + '</td>' +
+          '<td data-label="รหัส" class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap">' + escHtml(pid) + '</td>' +
+          '<td class="card-primary p-3 min-w-[180px]"><div class="font-semibold text-slate-900">' + escHtml(name) + '</div>' + (nick ? '<div class="text-[11px] text-slate-500">ชื่อเล่น: ' + escHtml(nick) + '</div>' : '') + '</td>' +
+          '<td data-label="สังกัด" class="p-3 text-slate-700">' + escHtml(dept) + '<div class="text-[11px] text-slate-500">' + escHtml(agency) + '</div></td>' +
+          '<td data-label="ตำแหน่ง" class="p-3 text-slate-700 min-w-[190px]">' + escHtml(pos) + '<div class="text-[11px] text-slate-500">' + escHtml(workline) + '</div></td>' +
+          '<td data-label="ทดลองงาน" class="p-3 text-slate-700 whitespace-nowrap">' + escHtml(probationShort) + '</td>' +
+          '<td data-label="อาหาร" class="card-focus p-3">' + foodTag + '</td>' +
+          '<td data-label="สุขภาพ" class="card-focus p-3">' + healthTags + '</td>' +
+          '<td class="card-actions p-3 text-right">' +
           '<div class="inline-flex flex-col sm:flex-row gap-1.5">' +
           '<button type="button" onclick="toggleWelfareDetail(\'' + escHtml(pid) + '\')" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold whitespace-nowrap">' + (expanded ? 'ซ่อนรายละเอียด' : 'ดูรายละเอียด') + '</button>' +
           '<button type="button" onclick="openWelfareEditModal(\'' + escHtml(pid) + '\')" class="min-h-[44px] px-3 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold whitespace-nowrap">แก้ไข</button>' +
