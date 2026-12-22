@@ -17026,13 +17026,26 @@
       const logBox = document.getElementById('gamiRecentLogsBox');
       if (logBox) {
         const logs = d.recentLogs || [];
+        // v34: เติมชื่อเล่นและสังกัดจากทะเบียน Participants ให้ทุกรายการ รวมรายการเก่าที่มี LogID เดิม
+        const logPartById = {};
+        (state.participants || []).forEach(function (p) {
+          const pidKey = String(p && p.ParticipantID || '').trim();
+          if (pidKey) logPartById[pidKey] = p;
+        });
         logBox.innerHTML = logs.length ? logs.slice(0, 60).map(function (l) {
           const sign = Number(l.Points) >= 0 ? '+' : '';
           const clr = Number(l.Points) >= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
-          return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">' +
-            '<div class="min-w-0">' +
-              '<div class="font-bold text-slate-900 truncate">' + escHtml(l.ParticipantID + ' ' + l.FullName) + ' <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ' + clr + '">' + sign + escHtml(l.Points) + '</span></div>' +
-              '<div class="text-[11px] text-slate-500 truncate">' + escHtml(l.Note || l.SourceType) + ' • โดย ' + escHtml(l.RecordedBy || '-') + '</div>' +
+          const logPid = String(l.ParticipantID || '').trim();
+          const logPart = logPartById[logPid] || {};
+          const logNick = String(l.Nickname || logPart.Nickname || '').trim();
+          const logDept = String(l.Department || logPart.Department || '').trim();
+          const logNameHtml = escHtml((logPid + ' ' + (l.FullName || logPid)).trim()) +
+            (logNick ? ' <span class="font-normal text-slate-500">(' + escHtml(logNick) + ')</span>' : '') +
+            (logDept ? ' <span class="font-normal text-slate-500">• สังกัด ' + escHtml(logDept) + '</span>' : '');
+          return '<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="font-bold text-slate-900 leading-snug break-words">' + logNameHtml + ' <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ' + clr + '">' + sign + escHtml(l.Points) + '</span></div>' +
+              '<div class="text-[11px] text-slate-500 leading-snug break-words mt-0.5">' + escHtml(l.Note || l.SourceType) + ' • โดย ' + escHtml(l.RecordedBy || '-') + '</div>' +
             '</div>' +
             '<button type="button" onclick="deletePointLogFromUi(\'' + escHtml(l.LogID) + '\')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold shrink-0">ลบ</button>' +
           '</div>';
