@@ -265,13 +265,6 @@
       <!-- Panel B: สำหรับเจ้าหน้าที่ (กรอก PIN 6 หลัก) -->
       <form id="loginForm" class="hidden space-y-4">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">เลือกบัญชีเจ้าหน้าที่</label>
-          <select id="loginStaffSelect" onchange="clearLoginError()"
-                  class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none">
-            <option value="">-- อัตโนมัติตามรหัส PIN --</option>
-          </select>
-        </div>
-        <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">รหัส PIN เจ้าหน้าที่ (6 หลัก)</label>
           <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" oninput="clearLoginError()"
                  placeholder="กรอก PIN 6 หลัก"
@@ -3831,10 +3824,21 @@
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-700 mb-1">สถานะการเช็คชื่อที่จะบันทึก</label>
-          <select id="fBulkStatus" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+          <select id="fBulkStatus" onchange="updateBulkTimeWarning()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
             <option value="PRESENT">ตรงเวลา (PRESENT)</option>
             <option value="LATE">มาสาย (LATE)</option>
           </select>
+        </div>
+        <div>
+          <label for="fBulkCheckInTime" class="block text-xs font-medium text-slate-700 mb-1">เวลาเช็คชื่อที่จะบันทึก (ใช้ทุกคนในรอบนี้)</label>
+          <div class="flex gap-2">
+            <input id="fBulkCheckInTime" type="time" oninput="updateBulkTimeWarning()" onchange="updateBulkTimeWarning()"
+                   class="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+            <button id="btnBulkUseNowTime" type="button" onclick="useBulkNowTime()"
+                    class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold whitespace-nowrap">ใช้เวลาปัจจุบัน</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1">ทุกคนจะได้เวลาเช็คชื่อนี้แทนเวลาที่กดปุ่ม</p>
+          <div id="bulkTimeWarning" class="hidden mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-medium" role="status" aria-live="polite"></div>
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-700 mb-1">เหตุผลในการเช็คชื่อพร้อมกัน (บันทึกในประวัติการแก้ไข)</label>
@@ -4621,7 +4625,6 @@
       const prevEnrollPid = isBackgroundRefresh && document.getElementById('enrollPidSelect') ? document.getElementById('enrollPidSelect').value : '';
 
       populateMobileParticipants(boot.publicParticipants || []);
-      populateLoginStaffSelect(boot.publicStaffList || []);
 
       if (prevMobPid && document.getElementById('mobQrParticipant')) {
         document.getElementById('mobQrParticipant').value = prevMobPid;
@@ -5092,15 +5095,6 @@
     }
 
     // ==================== Staff PIN Login ====================
-    function populateLoginStaffSelect(list) {
-      const sel = document.getElementById('loginStaffSelect');
-      if (!sel) return;
-      sel.innerHTML = '<option value="">-- เลือกเจ้าหน้าที่ (หรือเว้นว่างเพื่อระบุจาก PIN) --</option>' +
-        list.map(function (st) {
-          return '<option value="' + escHtml(st.StaffID) + '">' + escHtml(st.StaffID + ' — ' + st.FullName + ' (' + st.Role + ')') + '</option>';
-        }).join('');
-    }
-
     function clearLoginError() {
       const errBox = document.getElementById('loginErrorBox');
       if (errBox) {
@@ -5122,13 +5116,12 @@
     document.getElementById('loginForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       clearLoginError();
-      const staffId = document.getElementById('loginStaffSelect').value;
       const pin = document.getElementById('pinInput').value.trim();
       const btn = document.getElementById('loginBtn');
       btn.disabled = true;
       btn.textContent = 'กำลังตรวจสอบ PIN...';
       try {
-        const res = await callGas('verifyStaffPin', { staffId: staffId, pin: pin });
+        const res = await callGas('verifyStaffPin', { pin: pin });
         if (!res || !res.ok) {
           const msg = res ? res.error : 'รหัส PIN ไม่ถูกต้อง กรุณาตรวจสอบและลองอีกครั้ง';
           showLoginError(msg);
@@ -5509,6 +5502,10 @@
       const t2 = document.getElementById('qrCheckInType');
       if (t1) t1.value = val;
       if (t2) t2.value = val;
+      const bulkModal = document.getElementById('modalBulkQuickCheckIn');
+      if (bulkModal && !bulkModal.classList.contains('hidden')) {
+        fillBulkDefaultCheckInTime();
+      }
       renderAll();
       if (state.qrInterval) fetchAndRenderQr();
     }
@@ -5715,6 +5712,70 @@
       if (b4) b4.classList.toggle('hidden', !allowed);
     }
 
+    function getBulkNowTimeHhmm() {
+      const now = new Date();
+      const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const bkk = new Date(utcMs + (7 * 3600000));
+      const pad = function (n) { return n < 10 ? '0' + n : String(n); };
+      return pad(bkk.getHours()) + ':' + pad(bkk.getMinutes());
+    }
+
+    function isValidHhmm_(value) {
+      return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || '').trim());
+    }
+
+    function getBulkDefaultCheckInTime() {
+      const sess = getCurrentSession();
+      const cType = String(getCurrentCheckInType() || 'FULL_DAY').trim().toUpperCase();
+      if (!sess) return '';
+      if (cType === 'AFTERNOON') {
+        const raw = String(sess.LateAfterAfternoon || state.config.LATE_AFTER_AFTERNOON || '13:15').trim();
+        if (!isValidHhmm_(raw)) return '';
+        const parts = raw.split(':');
+        let totalMin = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10) - 15;
+        if (totalMin < 0) totalMin = 0;
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return (h < 10 ? '0' + h : String(h)) + ':' + (m < 10 ? '0' + m : String(m));
+      }
+      if (cType === 'FULL_DAY' || cType === 'MORNING') {
+        const raw = String(sess.RegWindow || '').trim();
+        const match = raw.match(/(?:^|\s)([01]?\d|2[0-3]):([0-5]\d)/);
+        if (!match) return '';
+        const h = parseInt(match[1], 10);
+        return (h < 10 ? '0' + h : String(h)) + ':' + match[2];
+      }
+      return '';
+    }
+
+    function updateBulkTimeWarning() {
+      const warnEl = document.getElementById('bulkTimeWarning');
+      if (!warnEl) return;
+      const statusSel = document.getElementById('fBulkStatus');
+      const status = statusSel ? String(statusSel.value || '').trim().toUpperCase() : 'PRESENT';
+      const timeEl = document.getElementById('fBulkCheckInTime');
+      const timeVal = timeEl ? String(timeEl.value || '').trim() : '';
+      const cutoff = resolveCurrentLateCutoff();
+      let msg = '';
+      if (status === 'PRESENT' && isValidHhmm_(timeVal) && isValidHhmm_(cutoff) && timeVal > cutoff) {
+        msg = 'เวลาที่เลือก ' + timeVal + ' เกินกำหนดสาย ' + cutoff + ' น. แต่สถานะที่เลือกคือตรงเวลา ระบบจะบันทึกตามที่เลือก';
+      }
+      warnEl.textContent = msg;
+      warnEl.classList.toggle('hidden', !msg);
+    }
+
+    function fillBulkDefaultCheckInTime() {
+      const timeEl = document.getElementById('fBulkCheckInTime');
+      if (timeEl) timeEl.value = getBulkDefaultCheckInTime();
+      updateBulkTimeWarning();
+    }
+
+    function useBulkNowTime() {
+      const timeEl = document.getElementById('fBulkCheckInTime');
+      if (timeEl) timeEl.value = getBulkNowTimeHhmm();
+      updateBulkTimeWarning();
+    }
+
     function openBulkQuickCheckInModal() {
       if (!canUseBulkQuickCheckIn()) {
         showToast('โหมดเช็คชื่อด่วนพร้อมกันถูกปิดอยู่ หรือบัญชีของคุณไม่มีสิทธิ์ใช้งาน', 'warn');
@@ -5745,6 +5806,7 @@
       const reasonEl = document.getElementById('fBulkReason');
       if (reasonEl) reasonEl.value = '';
 
+      fillBulkDefaultCheckInTime();
       refreshBulkModalPreview();
       document.getElementById('modalBulkQuickCheckIn').classList.remove('hidden');
     }
@@ -5830,11 +5892,24 @@
           undoTxt.textContent = 'รอบนี้มีรายการที่บันทึกจากโหมดเช็คชื่อด่วนพร้อมกันอยู่ ' + bulkCount + ' คน (หากกดผิดรอบ สามารถล้างคืนเฉพาะชุดนี้ได้โดยไม่กระทบคนที่สแกนเอง)';
         }
       }
+      updateBulkTimeWarning();
     }
 
     async function submitBulkQuickCheckIn() {
       const sess = getCurrentSession();
       if (!sess) return;
+      const timeEl = document.getElementById('fBulkCheckInTime');
+      const checkInTime = timeEl ? String(timeEl.value || '').trim() : '';
+      if (!checkInTime) {
+        showToast('กรุณาเลือกเวลาเช็คชื่อที่จะบันทึกก่อนยืนยัน', 'warn');
+        updateBulkTimeWarning();
+        try { if (timeEl) timeEl.focus(); } catch (_e) {}
+        return;
+      }
+      if (!isValidHhmm_(checkInTime)) {
+        showToast('รูปแบบเวลาเช็คชื่อไม่ถูกต้อง (ตัวอย่าง 08:30)', 'warn');
+        return;
+      }
       const cType = getCurrentCheckInType();
       const status = document.getElementById('fBulkStatus') ? document.getElementById('fBulkStatus').value : 'PRESENT';
       const groupFilter = document.getElementById('fBulkGroupFilter') ? document.getElementById('fBulkGroupFilter').value : '';
@@ -5847,12 +5922,14 @@
           checkInType: cType,
           status: status,
           groupFilter: groupFilter,
-          reason: reason
+          reason: reason,
+          checkInTime: checkInTime
         }));
         if (res && res.ok) {
           closeModal('modalBulkQuickCheckIn');
+          const savedTimeTxt = res.checkInTimeHhmm || checkInTime;
           const leaveSkipTxt = Number(res.skippedLeave) > 0 ? (', ข้ามลาล่วงหน้า ' + res.skippedLeave + ' คน') : '';
-          showToast('เช็คชื่อด่วนพร้อมกันสำเร็จ ' + res.checkedCount + ' คน (ข้ามเช็คแล้ว ' + res.skippedAlreadyChecked + ' คน' + leaveSkipTxt + ')', 'success');
+          showToast('เช็คชื่อด่วนพร้อมกันสำเร็จ ' + res.checkedCount + ' คน (เวลา ' + savedTimeTxt + ' น. • ข้ามเช็คแล้ว ' + res.skippedAlreadyChecked + ' คน' + leaveSkipTxt + ')', 'success');
           await loadAdminDashboard();
         } else {
           showToast(res ? res.error : 'เช็คชื่อพร้อมกันไม่สำเร็จ', 'error');
