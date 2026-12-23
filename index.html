@@ -4547,6 +4547,12 @@
         catch (_e) { return null; }
       })(),
       publicBootstrap: null,
+      publicParticipantDir: [],
+      publicSearchPending: '',
+      publicSearchDone: '',
+      publicSearchTimer: null,
+      facesLoaded: false,
+      facesLoading: null,
       participants: [],
       sessions: [],
       evaluationBuilderData: { sessions: [], instructors: [], forms: [] },
@@ -4743,6 +4749,8 @@
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.savedAt || !parsed.data || !parsed.data.ok) return null;
         if (Date.now() - Number(parsed.savedAt) > PUBLIC_BOOT_CACHE_TTL_MS) return null;
+        // ไม่ใช้รายชื่อทั้งชุดจากแคชเก่า (PDPA): ค้นรายชื่อทีละคำขอแทน
+        try { delete parsed.data.publicParticipants; } catch (_stripErr) {}
         return parsed.data;
       } catch (_e) {
         return null;
@@ -5315,7 +5323,7 @@
       btn.disabled = true;
       btn.textContent = 'กำลังตรวจสอบ PIN...';
       try {
-        const res = await callGas('verifyStaffPin', { pin: pin });
+        const res = await callGas('verifyStaffPin', { pin: pin, deviceId: getDeviceId() });
         if (!res || !res.ok) {
           const msg = res ? res.error : 'รหัส PIN ไม่ถูกต้อง กรุณาตรวจสอบและลองอีกครั้ง';
           showLoginError(msg);
@@ -5588,6 +5596,15 @@
       if (tabName === 'qr') syncQrTabInfo();
       if (tabName === 'sessions') loadEvaluationBuilderData(false);
       if (tabName === 'enroll') renderFaceEnrollTab();
+      if (tabName === 'scan' || tabName === 'enroll') {
+        ensureFacesLoaded().then(function (ok) {
+          if (!ok) return;
+          const stillActive = document.querySelector('.tab-btn.active');
+          const nowTab = stillActive ? stillActive.getAttribute('data-tab') : '';
+          if (nowTab !== tabName) return;
+          if (tabName === 'enroll') renderFaceEnrollTab();
+        });
+      }
       if (tabName === 'participants') renderParticipantsTable();
       if (tabName === 'summary') renderSummaryTable();
       if (tabName === 'groups') renderGroupsTab();
@@ -7209,6 +7226,40 @@
       state.parsedFaces = list;
     }
 
+    // โหลดข้อมูลใบหน้าเมื่อเข้าแท็บที่ต้องใช้เท่านั้น (ไม่แนบใบหน้ามากับข้อมูลล็อกอิน)
+    function ensureFacesLoaded(force) {
+      if (state.facesLoaded && !force) return Promise.resolve(true);
+      if (state.facesLoading) return state.facesLoading;
+      state.facesLoading = callGasWithRetry('getFacesData', authPayload({ includeAll: true }), { maxRetries: 2 })
+        .then(function (res) {
+          if (!res || res.ok === false) throw new Error((res && res.error) || 'โหลดข้อมูลใบหน้าไม่สำเร็จ');
+          const map = {};
+          (res.faces || []).forEach(function (f) { map[String(f.ParticipantID)] = f; });
+          const serverAll = Boolean(res.includeAll);
+          state.participants.forEach(function (p) {
+            const f = map[String(p.ParticipantID)];
+            if (!f && !serverAll) return;
+            p.FaceDescriptor = f ? (f.FaceDescriptor || '') : '';
+            p.FacePhotoCount = f ? Number(f.FacePhotoCount || 0) : 0;
+            p.FaceUpdatedAt = f ? f.FaceUpdatedAt : '';
+            p.FaceStatus = f ? (f.FaceStatus || 'NONE') : 'NONE';
+            p.FaceThumbBase64 = f ? (f.FaceThumbBase64 || '') : '';
+          });
+          state.facesLoaded = true;
+          rebuildFaceCache();
+          return true;
+        })
+        .catch(function (err) {
+          showToast('โหลดข้อมูลใบหน้าไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'warn');
+          return false;
+        })
+        .then(function (ok) {
+          state.facesLoading = null;
+          return ok;
+        });
+      return state.facesLoading;
+    }
+
     async function ensureFaceModels(statusElId) {
       const needExpr = getFaceLivenessMode() === 'CHALLENGE';
       if (state.modelsLoaded) {
@@ -8078,6 +8129,8 @@
       const livePill = document.getElementById('kioskLiveInfoPill');
       const manualFloatBtn = document.getElementById('kioskManualScanFloatBtn');
       try {
+        const facesOk = await ensureFacesLoaded();
+        if (!facesOk) return;
         state.kioskStream = await openCameraStreamWithFallback('face', state.faceFacingMode || 'user', 1280, 720);
         video.srcObject = state.kioskStream;
         applyCameraMirrorUi();
@@ -9397,7 +9450,7 @@
         }
         const thumbImg = p.FaceThumbBase64
           ? '<img src="' + escHtml(p.FaceThumbBase64) + '" alt="" class="w-7 h-7 rounded-full object-cover border border-slate-200 inline-block mr-1.5 align-middle" />'
-          : '';
+          : '<span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold inline-flex items-center justify-center mr-1.5 align-middle">' + escHtml(String(p.FullName || '?').trim().charAt(0) || '?') + '</span>';
 
         const isLate = hasCheckIn && rec.Status === 'LATE';
         let statusBadge = '<span class="text-slate-400 text-xs">-</span>';
@@ -11457,6 +11510,8 @@
           state.stationSamples = [];
           state.stationHasUpload = false;
           await loadAdminDashboard();
+          state.facesLoaded = false;
+          await ensureFacesLoaded();
           selectStationParticipant(state.stationTargetPid);
         } else if (res && res.duplicateConflict && !forceOverwrite) {
           const okForce = confirm('⚠️ ' + res.error + '\n\nคุณเป็นเจ้าหน้าที่ — ต้องการยืนยันบันทึกทับกรณีนี้หรือไม่?');
@@ -11529,6 +11584,8 @@
         if (res && res.ok) {
           showToast('รีเซ็ตข้อมูลใบหน้าและบันทึก Audit Log (' + res.logId + ') เรียบร้อย', 'success');
           await loadAdminDashboard();
+          state.facesLoaded = false;
+          await ensureFacesLoaded();
           if (state.stationTargetPid === pid) selectStationParticipant(pid);
         } else {
           showToast(res ? res.error : 'รีเซ็ตไม่สำเร็จ', 'error');
@@ -11622,8 +11679,8 @@
       if (sSug) { sSug.innerHTML = ''; sSug.classList.add('hidden'); }
       const sPick = document.getElementById('enrollPickedBadge');
       if (sPick) sPick.classList.add('hidden');
-      if (state.publicBootstrap && state.publicBootstrap.publicParticipants) {
-        populateMobileParticipants(state.publicBootstrap.publicParticipants);
+      if (state.publicBootstrap) {
+        populateMobileParticipants([]);
       }
       document.getElementById('enrollVerifyKey').value = '';
       document.getElementById('enrollVerifyKey').placeholder = 'เช่น แพรว หรือ 5678';
@@ -11885,8 +11942,50 @@
     }
 
     // ==================== Mobile Dynamic QR Check-in ====================
+    // รายชื่อผู้เข้าอบรมโหลดทีละคำค้นหา (ไม่ส่งทั้งชุดจากเซิร์ฟเวอร์ เพื่อความเป็นส่วนตัว)
+    function mergePublicParticipantDirectory(list) {
+      if (!Array.isArray(state.publicParticipantDir)) state.publicParticipantDir = [];
+      (list || []).forEach(function (p) {
+        if (!p || !p.ParticipantID) return;
+        const pid = String(p.ParticipantID);
+        const idx = state.publicParticipantDir.findIndex(function (x) { return String(x.ParticipantID) === pid; });
+        const item = {
+          ParticipantID: pid,
+          FullName: String(p.FullName || (idx >= 0 ? state.publicParticipantDir[idx].FullName : ''))
+        };
+        if (idx >= 0) state.publicParticipantDir[idx] = item; else state.publicParticipantDir.push(item);
+      });
+      return state.publicParticipantDir;
+    }
+
+    function requestPublicParticipantSearch(q, rerender) {
+      q = String(q || '').trim();
+      if (q.length < 2) return;
+      const key = q.toLowerCase();
+      if (state.publicSearchPending === key || state.publicSearchDone === key) return;
+      state.publicSearchPending = key;
+      if (state.publicSearchTimer) clearTimeout(state.publicSearchTimer);
+      state.publicSearchTimer = setTimeout(function () {
+        state.publicSearchTimer = null;
+        callGasWithRetry('searchPublicParticipants', { query: q }, { maxRetries: 1 }).then(function (res) {
+          if (state.publicSearchPending === key) state.publicSearchPending = '';
+          if (res && res.ok && Array.isArray(res.participants)) {
+            state.publicSearchDone = key;
+            mergePublicParticipantDirectory(res.participants);
+            if (typeof rerender === 'function') rerender();
+          } else if (res) {
+            // หลังบ้านยังไม่รองรับคำขอนี้: หยุดถามซ้ำ แต่ยังใช้รายชื่อที่โหลดมาก่อนได้
+            state.publicSearchDone = key;
+          }
+        }).catch(function () {
+          if (state.publicSearchPending === key) state.publicSearchPending = '';
+        });
+      }, 300);
+    }
+
     function populateMobileParticipants(list) {
-      const optionsHtml = '<option value="">-- เลือกชื่อของคุณ --</option>' + list.map(function (p) {
+      const dir = mergePublicParticipantDirectory(list);
+      const optionsHtml = '<option value="">-- เลือกชื่อของคุณ --</option>' + dir.map(function (p) {
         return '<option value="' + escHtml(p.ParticipantID) + '">' + escHtml(p.ParticipantID + ' — ' + p.FullName) + '</option>';
       }).join('');
       const sel1 = document.getElementById('mobQrParticipant');
@@ -11899,14 +11998,16 @@
 
     function filterMobileParticipantSelect(inputId, selectId, suggestId, badgeId) {
       const q = (document.getElementById(inputId).value || '').trim().toLowerCase();
-      const list = (state.publicBootstrap && state.publicBootstrap.publicParticipants) || [];
+      const list = state.publicParticipantDir || [];
       const filtered = list.filter(function (p) {
-        return !q || (p.ParticipantID + ' ' + p.FullName + ' ' + (p.Group || '')).toLowerCase().includes(q);
+        return !q || (p.ParticipantID + ' ' + p.FullName).toLowerCase().includes(q);
       });
       const sel = document.getElementById(selectId);
       sel.innerHTML = '<option value="">-- เลือกชื่อของคุณ --</option>' + filtered.map(function (p) {
         return '<option value="' + escHtml(p.ParticipantID) + '">' + escHtml(p.ParticipantID + ' — ' + p.FullName) + '</option>';
       }).join('');
+
+      if (q.length >= 2) requestPublicParticipantSearch(q, function () { filterMobileParticipantSelect(inputId, selectId, suggestId, badgeId); });
 
       const sugBox = suggestId ? document.getElementById(suggestId) : null;
       if (q && filtered.length === 1) {
@@ -11951,7 +12052,7 @@
     function onMobileSelectChanged(selectId, badgeId) {
       const sel = document.getElementById(selectId);
       const pid = sel ? sel.value : '';
-      const list = (state.publicBootstrap && state.publicBootstrap.publicParticipants) || [];
+      const list = state.publicParticipantDir || [];
       const p = pid ? list.find(function (x) { return x.ParticipantID === pid; }) : null;
 
       const badge = badgeId ? document.getElementById(badgeId) : null;
@@ -15847,10 +15948,11 @@
         box.innerHTML = '';
         return;
       }
-      const list = (state.publicBootstrap && state.publicBootstrap.publicParticipants) || [];
+      const list = state.publicParticipantDir || [];
       const hits = list.filter(function (p) {
         return (String(p.ParticipantID || '') + ' ' + String(p.FullName || '')).toLowerCase().indexOf(q) !== -1;
       }).slice(0, 6);
+      if (q.length >= 2) requestPublicParticipantSearch(q, filterTraineeLoginNameHelper);
       if (hits.length === 0) {
         box.innerHTML = '<div class="text-[11px] text-slate-500 px-2 py-1">ไม่พบชื่อที่ตรงกัน</div>';
         box.classList.remove('hidden');
