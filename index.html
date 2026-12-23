@@ -11,14 +11,59 @@
   <base target="_top" />
   <title>ระบบตรวจสอบเวลาด้วยตนเอง</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js" defer></script>
+  <script>
+    // โหลดไลบรารีหนัก (ตัวสร้าง QR, ตัวอ่าน QR, AI ใบหน้า) เฉพาะเมื่อเปิดฟีเจอร์ที่ต้องใช้ ลดเน็ตตอนเปิดหน้าแรก
+    var __libPromises = {};
+    var APP_LIB_URLS = {
+      qrcode: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
+      jsqr: 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js',
+      faceapi: 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js'
+    };
+    function loadAppLib(name) {
+      if (!APP_LIB_URLS[name]) return Promise.reject(new Error('ไม่รู้จักไลบรารี: ' + name));
+      if (!__libPromises[name]) {
+        __libPromises[name] = new Promise(function (resolve, reject) {
+          var s = document.createElement('script');
+          s.src = APP_LIB_URLS[name];
+          s.async = true;
+          s.onload = function () { resolve(); };
+          s.onerror = function () {
+            delete __libPromises[name];
+            reject(new Error('โหลดไลบรารีไม่สำเร็จ (ตรวจอินเทอร์เน็ตแล้วลองใหม่): ' + name));
+          };
+          document.head.appendChild(s);
+        });
+      }
+      return __libPromises[name];
+    }
+    function isAppLibReady(name) {
+      if (name === 'qrcode') return typeof QRCode !== 'undefined';
+      if (name === 'jsqr') return typeof window.jsQR === 'function';
+      if (name === 'faceapi') return typeof faceapi !== 'undefined';
+      return false;
+    }
+    function withAppLib(name, fn) {
+      if (isAppLibReady(name)) {
+        try { fn(); } catch (e) { console.error(e); }
+        return;
+      }
+      loadAppLib(name).then(function () {
+        try { fn(); } catch (e) { console.error(e); }
+      }).catch(function (e) {
+        console.error(e);
+        if (typeof showToast === 'function') showToast(e.message, 'error');
+      });
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
     body { font-family: 'Prompt', 'Sarabun', system-ui, -apple-system, sans-serif; }
     .font-thai-doc { font-family: 'Sarabun', 'Prompt', system-ui, -apple-system, sans-serif !important; }
     .svg-ico { width: 1.05em; height: 1.05em; display: inline-block; vertical-align: -0.18em; flex-shrink: 0; }
+    .skeleton-load { color: transparent !important; border-radius: 0.5rem; background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 37%, #e2e8f0 63%); background-size: 400% 100%; animation: skeletonShimmer 1.2s ease-in-out infinite; }
+    @keyframes skeletonShimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
     .tab-btn.active,
     .tab-btn.active:hover,
     .tab-btn.active:focus { background-color: #1e3a8a !important; color: #ffffff !important; box-shadow: 0 4px 10px rgba(30,58,138,0.25); }
@@ -324,7 +369,7 @@
           <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" oninput="clearLoginError()"
                  placeholder="กรอก PIN 6 หลัก"
                  class="w-full px-4 py-3 text-center text-2xl tracking-[0.4em] border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none" required />
-          <p class="text-xs text-slate-400 mt-1.5 text-center">เฉพาะเจ้าหน้าที่โครงการ (กรอกผิดเกิน 5 ครั้ง ระบบจะล็อกชั่วคราว 15 นาที)</p>
+          <p class="text-xs text-slate-400 mt-1.5 text-center">เฉพาะเจ้าหน้าที่โครงการ (กรอกผิด 5 ครั้งล็อกอุปกรณ์นี้ 15 นาที และกรอกผิดรวม 20 ครั้งระบบพัก 5 นาที)</p>
           <div id="loginErrorBox" role="alert" aria-live="assertive" tabindex="-1" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center"></div>
         </div>
         <button id="loginBtn" type="submit"
@@ -2970,11 +3015,11 @@
 
           <div id="myQrStep2Actions" class="grid grid-cols-2 gap-2">
             <button id="btnRefreshMyQrNow" type="button" onclick="refreshMyPersonalQrBatch(true)"
-                    class="min-h-[38px] py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-semibold">
+                    class="min-h-[44px] py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-semibold">
               รีเฟรชรหัสตอนนี้
             </button>
             <button id="btnMyQrSwitchUser" type="button" onclick="resetMyPersonalQrView()"
-                    class="min-h-[38px] py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                    class="min-h-[44px] py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
               เปลี่ยนผู้ใช้งาน
             </button>
           </div>
@@ -2985,16 +3030,16 @@
 
   <!-- ==================== 6. หน้ามือถือ: ศูนย์รวมผู้เข้าอบรม (?page=trainee — Blueprint v20) ==================== -->
   <section id="viewTraineePortal" class="hidden min-h-screen bg-gradient-to-b from-blue-950 via-slate-900 to-slate-950 p-3 sm:p-5">
-    <div class="max-w-lg mx-auto space-y-4 pb-8">
+    <div class="max-w-lg mx-auto space-y-3 pb-8">
       <!-- Header -->
-      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-white flex items-start justify-between gap-2">
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-2.5 text-white flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-xs text-blue-200 font-semibold">🎓 ศูนย์รวมผู้เข้าอบรม</div>
-          <h1 id="tpProjectName" class="text-sm sm:text-base font-bold leading-snug break-words mt-0.5">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</h1>
+          <div class="text-[11px] text-blue-200 font-semibold">🎓 ศูนย์รวมผู้เข้าอบรม</div>
+          <h1 id="tpProjectName" class="text-[13px] sm:text-base font-bold leading-snug break-words">โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)</h1>
         </div>
         <div class="flex items-center justify-end shrink-0">
           <button id="btnTpLogout" type="button" onclick="logoutTraineePortal()"
-                  class="hidden min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold whitespace-nowrap transition">
+                  class="hidden min-h-[44px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold whitespace-nowrap transition">
             ออกจากระบบ
           </button>
         </div>
@@ -3047,19 +3092,19 @@
       <!-- STEP 2: หน้าหลักผู้เข้าอบรม (5 เมนูใหญ่ กดง่ายบนมือถือ ไม่มีเมนูแอดมิน) -->
       <div id="tpDashboardArea" class="hidden space-y-4">
         <!-- Profile Banner -->
-        <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-3">
+        <div class="bg-white rounded-2xl shadow-xl p-3 sm:p-5 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span id="tpMePid" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 font-mono text-xs font-bold">-</span>
+                <span id="tpMePid" class="skeleton-load px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 font-mono text-xs font-bold">-</span>
                 <span id="tpMeTeamPill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold text-white">-</span>
-                <span id="tpMeFacePill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">-</span>
+                <span id="tpMeFacePill" class="skeleton-load px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">-</span>
               </div>
-              <div id="tpMeName" class="text-base sm:text-lg font-bold text-slate-900 mt-1.5">-</div>
-              <div id="tpMeMeta" class="text-xs text-slate-500 mt-0.5">-</div>
+              <div id="tpMeName" class="skeleton-load text-sm sm:text-lg font-bold text-slate-900 mt-1">-</div>
+              <div id="tpMeMeta" class="skeleton-load text-[11px] sm:text-xs text-slate-500 mt-0.5">-</div>
             </div>
             <button id="btnTpRefresh" type="button" onclick="loadTraineePortalSummary(true)"
-                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
+                    class="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
               ↻ อัปเดต
             </button>
           </div>
@@ -3199,7 +3244,7 @@
               </div>
               <div class="p-2 rounded-xl bg-white/10">
                 <div class="text-blue-200">OJT (360)</div>
-                <div id="tpP648Ojt" class="font-bold text-sm mt-0.5">360 / 360</div>
+                <div id="tpP648Ojt" class="font-bold text-sm mt-0.5">0 / 360</div>
                 <div id="tpP648OjtSub" class="text-[10px] text-blue-200">เกณฑ์ ≥ 288 ชม.</div>
               </div>
             </div>
@@ -3328,7 +3373,7 @@
                   <div class="text-[11px] text-emerald-800">อัปโหลดไฟล์ใบประกาศผ่าน Google Form เพื่อให้เจ้าหน้าที่ตรวจสอบและรับรองชั่วโมง</div>
                 </div>
                 <a id="tpELearningCertUploadLink" href="#" target="_blank" rel="noopener"
-                   class="min-h-[38px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
+                   class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
                   📤 เปิดฟอร์มส่งใบประกาศ ↗
                 </a>
               </div>
@@ -3341,19 +3386,19 @@
             <div class="space-y-2">
               <div class="text-xs font-bold text-slate-800">🌐 ทางเข้าเว็บไซต์เรียนออนไลน์ทั้ง 5 ระบบ</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <a href="https://lms.audit.go.th/" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center justify-between gap-2 font-semibold text-blue-950">
+                <a href="https://lms.audit.go.th/" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center justify-between gap-2 font-semibold text-blue-950">
                   <span>1. e-Learning LMS สตง. (9 วิชา)</span><span class="text-blue-700">เปิด ↗</span>
                 </a>
-                <a href="https://learningportal.ocsc.go.th/learningportal" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between gap-2 font-semibold text-emerald-950">
+                <a href="https://learningportal.ocsc.go.th/learningportal" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between gap-2 font-semibold text-emerald-950">
                   <span>2. e-Learning สำนักงาน ก.พ. (7 วิชา)</span><span class="text-emerald-700">เปิด ↗</span>
                 </a>
-                <a href="https://tdga.dga.or.th/knowledge/e-learning?page=1&page_size=24" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between gap-2 font-semibold text-amber-950">
+                <a href="https://tdga.dga.or.th/knowledge/e-learning?page=1&page_size=24" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between gap-2 font-semibold text-amber-950">
                   <span>3. e-Learning TDGA (1 วิชา)</span><span class="text-amber-700">เปิด ↗</span>
                 </a>
-                <a href="https://learningportal.rlpd.go.th" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 flex items-center justify-between gap-2 font-semibold text-violet-950">
+                <a href="https://learningportal.rlpd.go.th" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 flex items-center justify-between gap-2 font-semibold text-violet-950">
                   <span>4. e-Learning กคส. (1 วิชา)</span><span class="text-violet-700">เปิด ↗</span>
                 </a>
-                <a href="https://thaimooc.ac.th/courses/OR00486" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center justify-between gap-2 font-semibold text-sky-950 sm:col-span-2">
+                <a href="https://thaimooc.ac.th/courses/OR00486" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center justify-between gap-2 font-semibold text-sky-950 sm:col-span-2">
                   <span>5. Thai Mooc — เป้าหมายการพัฒนาอย่างยั่งยืน SDGs (1 วิชา)</span><span class="text-sky-700">เปิด ↗</span>
                 </a>
               </div>
@@ -3374,7 +3419,7 @@
                   <div class="text-[11px] text-slate-500">ใช้ติ๊กกันลืมว่าเรียนวิชาไหนไปแล้ว และแจ้งเจ้าหน้าที่ทราบความคืบหน้า</div>
                 </div>
                 <button id="btnSaveTraineeELearning" type="button" onclick="saveTraineeELearningFromUi()"
-                        class="min-h-[38px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+                        class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
                   💾 บันทึกสมุดจด
                 </button>
               </div>
@@ -3397,7 +3442,7 @@
                 <h3 class="font-bold text-slate-900 text-sm sm:text-base">🏆 คะแนนสะสม &amp; กระดานชิงรางวัล</h3>
                 <p class="text-[11px] text-slate-500">แยกจากชั่วโมงเรียน 80% • สะสมจากการเข้าตรงเวลา, กิจกรรมกลุ่ม และตอบคำถามไว</p>
               </div>
-              <button type="button" onclick="loadTraineeGamification(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
+              <button type="button" onclick="loadTraineeGamification(true)" class="min-h-[44px] px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
             </div>
 
             <div id="tpGamiMyCard" class="p-4 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white space-y-3 shadow-md">
@@ -3433,12 +3478,12 @@
             <!-- กระดานจัดอันดับแยก 2 รางวัล (มีส่วนร่วม vs เรียนดี) + สลับส่วนตัว/กลุ่ม -->
             <div class="space-y-3 pt-1">
               <div class="grid grid-cols-2 gap-2">
-                <button id="btnTpLbAwardPart" type="button" onclick="switchTraineeLbAward('part')" class="py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold">🏆 รางวัลมีส่วนร่วม</button>
-                <button id="btnTpLbAwardExam" type="button" onclick="switchTraineeLbAward('exam')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold">🎓 รางวัลเรียนดี (สอบ)</button>
+                <button id="btnTpLbAwardPart" type="button" onclick="switchTraineeLbAward('part')" class="min-h-[44px] py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold">🏆 รางวัลมีส่วนร่วม</button>
+                <button id="btnTpLbAwardExam" type="button" onclick="switchTraineeLbAward('exam')" class="min-h-[44px] py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold">🎓 รางวัลเรียนดี (สอบ)</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <button id="btnTpLbScopeInd" type="button" onclick="switchTraineeLbScope('ind')" class="py-1.5 rounded-lg bg-blue-900 text-white text-xs font-bold">👤 รายบุคคล (Top)</button>
-                <button id="btnTpLbScopeGrp" type="button" onclick="switchTraineeLbScope('grp')" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">👥 รายกลุ่ม (ทีม)</button>
+                <button id="btnTpLbScopeInd" type="button" onclick="switchTraineeLbScope('ind')" class="min-h-[44px] py-1.5 rounded-lg bg-blue-900 text-white text-xs font-bold">👤 รายบุคคล (Top)</button>
+                <button id="btnTpLbScopeGrp" type="button" onclick="switchTraineeLbScope('grp')" class="min-h-[44px] py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">👥 รายกลุ่ม (ทีม)</button>
               </div>
               <div id="tpGamiLeaderboardList" class="space-y-1.5 text-xs">
                 <div class="p-4 text-center text-slate-400">กำลังโหลดกระดานจัดอันดับ...</div>
@@ -7292,6 +7337,7 @@
         return true;
       }
       const el = document.getElementById(statusElId);
+      if (!isAppLibReady('faceapi')) await loadAppLib('faceapi').catch(function () {});
       if (!navigator.onLine || typeof faceapi === 'undefined') {
         if (el) el.textContent = 'โหมดออฟไลน์: ใช้การเช็คชื่อด่วนด้วยชื่อ/รหัสแทนการสแกนใบหน้า AI';
         return false;
@@ -7321,6 +7367,7 @@
 
     async function ensureFaceExpressionModel() {
       if (state.faceExpressionLoaded) return true;
+      if (!isAppLibReady('faceapi')) await loadAppLib('faceapi').catch(function () {});
       if (!navigator.onLine || typeof faceapi === 'undefined' || !faceapi.nets || !faceapi.nets.faceExpressionNet) return false;
       const urls = state.faceModelsBaseUrl
         ? [state.faceModelsBaseUrl].concat(FACE_MODEL_URLS.filter(function (u) { return u !== state.faceModelsBaseUrl; }))
@@ -8259,6 +8306,7 @@
      * ตรวจจับใบหน้า (1 คน หรือ หลายคนสูงสุด 4 คน) พร้อมกรองใบหน้าไกลด้านหลัง
      */
     async function detectKioskFaces_(video, opts) {
+      if (!isAppLibReady('faceapi')) await loadAppLib('faceapi').catch(function () {});
       const isMulti = Boolean(state.faceMultiMode);
       const useExpr = getFaceLivenessMode() === 'CHALLENGE' && state.faceExpressionLoaded;
       const inputSize = (opts && opts.inputSize) || (isMulti ? 416 : 320);
@@ -9153,6 +9201,7 @@
         new QRCode(projBox, { text: textToEncode, width: size, height: size, correctLevel: QRCode.CorrectLevel.M });
       } else {
         projBox.textContent = textToEncode;
+        loadAppLib('qrcode').then(function () { renderProjectorQrBox(textToEncode); }).catch(function () {});
       }
     }
 
@@ -9265,6 +9314,7 @@
             new QRCode(qrBox, { text: textToEncode, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
           } else {
             qrBox.textContent = res.token;
+            loadAppLib('qrcode').then(function () { qrBox.innerHTML = ''; new QRCode(qrBox, { text: textToEncode, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M }); }).catch(function () {});
           }
         }
 
@@ -11319,20 +11369,26 @@
       box.innerHTML = '';
       if (url && typeof QRCode !== 'undefined') {
         new QRCode(box, { text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
+      } else if (url) {
+        box.textContent = url;
+        loadAppLib('qrcode').then(function () { box.innerHTML = ''; new QRCode(box, { text: url, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M }); }).catch(function () {});
       } else {
-        box.textContent = url || 'ยังไม่มี URL Web App';
+        box.textContent = 'ยังไม่มี URL Web App';
       }
       document.getElementById('enrollPosterOverlay').classList.remove('hidden');
       updateBodyScrollLock();
     }
 
-    function printEnrollPosterA4() {
+    async function printEnrollPosterA4() {
       const dynStyle = document.getElementById('dynamicPrintPageStyle');
       if (dynStyle) dynStyle.textContent = '@media print { @page { size: A4 portrait; margin: 10mm; } }';
       const publicBase = getPublicBaseUrl();
       const url = publicBase ? (publicBase + '?page=enroll') : '';
       const tempDiv = document.createElement('div');
       let qrHtml = '<p style="font-size:12px;">' + escHtml(url) + '</p>';
+      if (url && !isAppLibReady('qrcode')) {
+        await loadAppLib('qrcode').catch(function () {});
+      }
       if (url && typeof QRCode !== 'undefined') {
         new QRCode(tempDiv, { text: url, width: 280, height: 280, correctLevel: QRCode.CorrectLevel.M });
         const canvas = tempDiv.querySelector('canvas');
@@ -11485,6 +11541,7 @@
     }
 
     async function detectSingleCleanFace(sourceEl) {
+      if (!isAppLibReady('faceapi')) await loadAppLib('faceapi').catch(function () {});
       const detections = await faceapi
         .detectAllFaces(sourceEl, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 }))
         .withFaceLandmarks()
@@ -12291,7 +12348,7 @@
 
     function renumberTraineePortalMenu() {
       let n = 0;
-      ['btnTpMenuMyQr', 'btnTpMenuEnroll', 'btnTpSectionAttendance', 'btnTpSectionGroup', 'btnTpSectionTravel', 'btnTpSectionELearning'].forEach(function (id) {
+      ['btnTpMenuMyQr', 'btnTpMenuEnroll', 'btnTpSectionAttendance', 'btnTpSectionGroup', 'btnTpSectionTravel', 'btnTpSectionELearning', 'btnTpSectionGamification'].forEach(function (id) {
         const btn = document.getElementById(id);
         if (!btn || btn.style.display === 'none' || btn.classList.contains('hidden')) return;
         const label = btn.querySelector('div.font-bold');
@@ -12524,6 +12581,7 @@
       const btn = document.getElementById('btnStartStopPqrCam');
       try {
         state.pqrStream = await openCameraStreamWithFallback('pqr', state.pqrFacingMode || 'environment', 960, 720);
+        if (!isAppLibReady('jsqr')) loadAppLib('jsqr').catch(function () {});
         video.srcObject = state.pqrStream;
         video.classList.remove('hidden');
         if (ph) ph.classList.add('hidden');
@@ -12898,6 +12956,7 @@
             new QRCode(box, { text: payload, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
           } else {
             box.textContent = payload;
+            loadAppLib('qrcode').then(function () { box.innerHTML = ''; new QRCode(box, { text: payload, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M }); }).catch(function () {});
           }
         }
       }
@@ -15949,6 +16008,7 @@
           new QRCode(box, { text: url, width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
         } else {
           box.innerHTML = '<div class="text-xs text-slate-500 p-4 text-center">กำลังโหลดตัวสร้าง QR...</div>';
+          loadAppLib('qrcode').then(function () { box.innerHTML = ''; new QRCode(box, { text: url, width: 196, height: 196, colorDark: '#0f172a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }).catch(function (e) { box.innerHTML = '<div class="text-xs text-rose-600 p-4 text-center">' + escHtml(e.message) + '</div>'; });
         }
       }
       document.getElementById('modalTraineePortalShare').classList.remove('hidden');
@@ -16112,9 +16172,15 @@
         if (projEl) projEl.textContent = data.projectName;
       }
 
-      document.getElementById('tpMePid').textContent = me.ParticipantID || '-';
-      document.getElementById('tpMeName').textContent = (me.FullName || '-') + (me.Nickname ? ' (' + me.Nickname + ')' : '');
-      document.getElementById('tpMeMeta').textContent = [me.Position, me.Department, me.Group].filter(Boolean).join(' • ') || '-';
+      const mePidEl = document.getElementById('tpMePid');
+      mePidEl.textContent = me.ParticipantID || '-';
+      mePidEl.classList.remove('skeleton-load');
+      const meNameEl = document.getElementById('tpMeName');
+      meNameEl.textContent = (me.FullName || '-') + (me.Nickname ? ' (' + me.Nickname + ')' : '');
+      meNameEl.classList.remove('skeleton-load');
+      const meMetaEl = document.getElementById('tpMeMeta');
+      meMetaEl.textContent = [me.Position, me.Department, me.Group].filter(Boolean).join(' • ') || '-';
+      meMetaEl.classList.remove('skeleton-load');
 
       const teamPill = document.getElementById('tpMeTeamPill');
       if (teamPill) {
@@ -16229,7 +16295,7 @@
         }
         if (ojtEl) ojtEl.textContent = p648.ojt.earned + ' / 360';
         if (ojtSub) ojtSub.textContent = p648.ojt.leaveHours > 0 ? ('หักลา OJT ' + p648.ojt.leaveHours + ' ชม.') : 'เกณฑ์ ≥ 288 ชม.';
-        if (trackEl) trackEl.textContent = '🏢 ' + (p648.ojt.trackLabel || 'ช่วง OJT 360 ชม.');
+        if (trackEl) trackEl.textContent = '🏢 ' + (p648.ojt.trackLabel || 'ช่วง OJT 360 ชม.') + (Number(p648.ojt.earned || 0) === 0 ? ' • ยังไม่มีการเช็คชื่อ OJT (นับจากเช็คชื่อจริง)' : '');
         const elBtnBadge = document.getElementById('tpELearningBtnBadge');
         if (elBtnBadge) {
           if (p648.elearning.verifiedStatus === 'VERIFIED') {
@@ -16370,7 +16436,7 @@
         upBox.innerHTML = upcoming.map(function (s) {
           const dt = formatThaiShortDate(s.Date) || s.Date;
           return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-0.5">' +
-            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-blue-900">' + escHtml(dt) + '</span><span class="text-[11px] text-slate-500">' + escHtml(s.RegWindow || '') + ' • ' + escHtml(s.Hours) + ' ชม.</span></div>' +
+            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-blue-900">' + escHtml(dt) + '</span><span class="text-[11px] text-slate-500">เช็คชื่อ ' + escHtml(s.RegWindow || '-') + ' • อบรม ' + escHtml(s.Hours) + ' ชม.</span></div>' +
             '<div class="font-medium text-slate-900">' + escHtml(s.Topic) + '</div>' +
             (s.Location ? '<div class="text-[11px] text-slate-500">📍 ' + escHtml(s.Location) + (s.DressCode ? ' • 👔 ' + escHtml(s.DressCode) : '') + '</div>' : '') +
             '</div>';
@@ -16479,7 +16545,7 @@
               '</div>' +
               '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">' +
                 '<span>' + escHtml(c.platform) + ' • <b>' + escHtml(c.hours) + ' ชม.</b></span>' +
-                '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();" class="text-indigo-700 hover:underline font-semibold">เข้าเรียน ↗</a>' +
+                '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();" class="inline-flex items-center min-h-[44px] px-2 -my-2 text-indigo-700 hover:underline font-semibold">เข้าเรียน ↗</a>' +
               '</div>' +
             '</div>' +
           '</label>';
