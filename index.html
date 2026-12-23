@@ -2698,7 +2698,7 @@
           <div class="mt-2 space-y-2">
             <div>
               <label class="block text-[11px] text-slate-500 mb-1">รหัส Dynamic QR Token (รับอัตโนมัติจากการสแกน)</label>
-              <input id="mobQrToken" type="text" placeholder="รับอัตโนมัติจากการสแกน QR"
+              <input id="mobQrToken" type="text" placeholder="รับอัตโนมัติจากการสแกน QR" oninput="updateMobQrSubmitAvailability()"
                      class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] font-mono bg-white" />
             </div>
             <div class="flex items-center justify-between">
@@ -4640,6 +4640,7 @@
       returnToTraineePortal: false,
       myQrSubmitting: false,
       mobQrSubmitting: false,
+      mobQrSessionInvalid: false,
       adminRenderTimer: null,
       audioCtx: null,
       micStream: null,
@@ -5204,6 +5205,19 @@
       return String(state.config.GPS_ENFORCE || 'TRUE').toUpperCase() === 'TRUE';
     }
 
+    function updateMobQrSubmitAvailability() {
+      const btn = document.getElementById('mobQrSubmitBtn');
+      const tok = document.getElementById('mobQrToken');
+      const sel = document.getElementById('mobQrParticipant');
+      if (!btn) return;
+      const hasToken = Boolean(tok && String(tok.value || '').trim());
+      const hasPid = Boolean(sel && String(sel.value || '').trim());
+      const ready = hasToken && hasPid && !state.mobQrSubmitting && !state.mobQrSessionInvalid;
+      btn.disabled = !ready;
+      btn.classList.toggle('opacity-60', !ready);
+      btn.classList.toggle('cursor-not-allowed', !ready);
+    }
+
     function renderMobileQrSessionHeader() {
       const card = document.getElementById('mobQrSessionCard');
       const warn = document.getElementById('mobQrNoTokenWarn');
@@ -5217,28 +5231,35 @@
       const enforceGps = isMobileQrGpsEnforced();
       if (gpsBadge) gpsBadge.classList.toggle('hidden', enforceGps);
       if (statusBox) {
+        statusBox.className = 'p-3 rounded-xl bg-blue-50 text-blue-900 text-xs';
         statusBox.textContent = enforceGps
           ? 'กรุณาค้นหาและเลือกชื่อของคุณ แล้วกดปุ่มยืนยันเช็คชื่อ (ระบบตรวจรหัส Dynamic QR + ล็อก 1 เครื่อง/คน + GPS อัตโนมัติ)'
           : 'กรุณาค้นหาและเลือกชื่อของคุณ แล้วกดปุ่มยืนยันเช็คชื่อ (โหมดสำรอง: ไม่ตรวจพิกัด GPS — เช็คชื่อได้ทันที)';
       }
-      if (submitBtn && !submitBtn.disabled) {
+      if (submitBtn) {
         submitBtn.textContent = enforceGps
           ? '✅ ยืนยันเช็คชื่อทันที (พร้อมตรวจ GPS)'
           : '✅ ยืนยันเช็คชื่อทันที (ไม่ตรวจ GPS)';
       }
 
-      if (!card) return;
       const sessions = (state.publicBootstrap && state.publicBootstrap.sessions) || [];
       const sess = INIT_PARAMS.sid ? sessions.find(function (s) { return s.SessionID === INIT_PARAMS.sid; }) : null;
+      state.mobQrSessionInvalid = Boolean(INIT_PARAMS.sid && !sess);
       if (!sess) {
-        card.classList.add('hidden');
+        if (card) card.classList.add('hidden');
+        if (state.mobQrSessionInvalid && statusBox) {
+          statusBox.className = 'p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-semibold';
+          statusBox.textContent = 'ไม่พบรอบอบรม ' + INIT_PARAMS.sid + ' กรุณาสแกน QR ใหม่จากจอหน้าห้องอบรมอีกครั้ง';
+        }
+        updateMobQrSubmitAvailability();
         return;
       }
       const roundLabel = getCheckInTypeLabel(INIT_PARAMS.type, true);
       document.getElementById('mobQrSessionTitle').textContent = sess.SessionID + ' — ' + sess.Topic;
       const thaiSessDate = formatThaiShortDate(sess.Date) || (sess.Date || '');
       document.getElementById('mobQrSessionMeta').textContent = thaiSessDate + ' • ' + roundLabel + (sess.Location ? ' • ' + sess.Location : '');
-      card.classList.remove('hidden');
+      if (card) card.classList.remove('hidden');
+      updateMobQrSubmitAvailability();
     }
 
     function showView(viewId) {
@@ -5315,7 +5336,7 @@
       btn.disabled = true;
       btn.textContent = 'กำลังตรวจสอบ PIN...';
       try {
-        const res = await callGas('verifyStaffPin', { pin: pin });
+        const res = await callGas('verifyStaffPin', { pin: pin, deviceId: getDeviceId() });
         if (!res || !res.ok) {
           const msg = res ? res.error : 'รหัส PIN ไม่ถูกต้อง กรุณาตรวจสอบและลองอีกครั้ง';
           showLoginError(msg);
@@ -8759,6 +8780,41 @@
       return a + ',' + b + ',' + r;
     }
 
+    // ตรวจพิกัดก่อนบันทึก: กรอกทั้งคู่หรือเว้นทั้งคู่, ช่วงละติจูด/ลองจิจูดถูกต้อง, รัศมี 10-5,000 ม.
+    function readValidatedGpsInputs(scope) {
+      const isModal = scope === 'modal';
+      const latEl = document.getElementById(isModal ? 'fSessGpsLat' : 'qrGpsLat');
+      const lngEl = document.getElementById(isModal ? 'fSessGpsLng' : 'qrGpsLng');
+      const radEl = document.getElementById(isModal ? 'fSessGpsRadius' : 'qrGpsRadius');
+      const latRaw = latEl ? String(latEl.value || '').trim() : '';
+      const lngRaw = lngEl ? String(lngEl.value || '').trim() : '';
+      const radRaw = radEl ? String(radEl.value || '').trim() : '';
+      const out = { ok: true, hasGps: false, lat: '', lng: '', radius: 200 };
+      if (!latRaw && !lngRaw) return out;
+      if (!latRaw || !lngRaw) {
+        showToast('กรอกละติจูดและลองจิจูดพร้อมกัน หรือเว้นทั้งสองช่อง', 'warn');
+        out.ok = false;
+        return out;
+      }
+      const latN = Number(latRaw);
+      const lngN = Number(lngRaw);
+      if (!Number.isFinite(latN) || Math.abs(latN) > 90 || !Number.isFinite(lngN) || Math.abs(lngN) > 180) {
+        showToast('พิกัดไม่ถูกต้อง: ละติจูดต้องอยู่ระหว่าง -90 ถึง 90 และลองจิจูดอยู่ระหว่าง -180 ถึง 180', 'warn');
+        out.ok = false;
+        return out;
+      }
+      if (radRaw !== '' && (!Number.isFinite(Number(radRaw)) || Number(radRaw) < 10 || Number(radRaw) > 5000)) {
+        showToast('รัศมีตรวจพิกัดต้องอยู่ระหว่าง 10 ถึง 5,000 เมตร', 'warn');
+        out.ok = false;
+        return out;
+      }
+      out.hasGps = true;
+      out.lat = String(latN);
+      out.lng = String(lngN);
+      out.radius = normalizeGpsRadiusVal(radRaw);
+      return out;
+    }
+
     function openGpsInGoogleMaps(source) {
       const latEl = document.getElementById(source === 'modal' ? 'fSessGpsLat' : 'qrGpsLat');
       const lngEl = document.getElementById(source === 'modal' ? 'fSessGpsLng' : 'qrGpsLng');
@@ -9107,6 +9163,10 @@
       if (state.qrInterval) {
         stopDynamicQrLoop();
       } else {
+        if (!getCurrentSession()) {
+          showToast('กรุณาเลือกรอบอบรมก่อนเริ่มฉาย QR', 'warn');
+          return;
+        }
         startDynamicQrLoop();
       }
     }
@@ -9243,15 +9303,14 @@
     async function saveCurrentSessionGps() {
       const sess = getCurrentSession();
       if (!sess) return;
+      const gpsCheck = readValidatedGpsInputs('qr');
+      if (!gpsCheck.ok) return;
       const radEl = document.getElementById('qrGpsRadius');
-      const clampedRad = normalizeGpsRadiusVal(radEl ? radEl.value : 200);
-      if (radEl) radEl.value = String(clampedRad);
+      if (radEl) radEl.value = String(gpsCheck.radius);
       syncGpsRadiusPresetUi('qr');
-      const gpsCombined = composeGpsString(
-        document.getElementById('qrGpsLat').value,
-        document.getElementById('qrGpsLng').value,
-        String(clampedRad)
-      );
+      const gpsCombined = gpsCheck.hasGps
+        ? composeGpsString(gpsCheck.lat, gpsCheck.lng, String(gpsCheck.radius))
+        : '';
       const updated = Object.assign({}, sess, { GpsLatLng: gpsCombined });
       try {
         const res = await callGas('upsertSession', authPayload({ session: updated, isEdit: true, reason: 'อัปเดตพิกัด GPS สถานที่อบรม' }));
@@ -10068,13 +10127,11 @@
 
     async function saveSessionForm() {
       const isEdit = document.getElementById('modalSession').dataset.isEdit === 'true';
-      const modalRadEl = document.getElementById('fSessGpsRadius');
-      const clampedModalRad = normalizeGpsRadiusVal(modalRadEl ? modalRadEl.value : 200);
-      const gpsStr = composeGpsString(
-        document.getElementById('fSessGpsLat').value,
-        document.getElementById('fSessGpsLng').value,
-        String(clampedModalRad)
-      );
+      const gpsCheck = readValidatedGpsInputs('modal');
+      if (!gpsCheck.ok) return;
+      const gpsStr = gpsCheck.hasGps
+        ? composeGpsString(gpsCheck.lat, gpsCheck.lng, String(gpsCheck.radius))
+        : '';
       const session = {
         SessionID: document.getElementById('fSessId').value.trim(),
         Date: document.getElementById('fSessDate').value.trim(),
@@ -11895,6 +11952,7 @@
       if (sel2) sel2.innerHTML = optionsHtml;
       const sel3 = document.getElementById('myQrPidSelect');
       if (sel3) sel3.innerHTML = optionsHtml;
+      updateMobQrSubmitAvailability();
     }
 
     function filterMobileParticipantSelect(inputId, selectId, suggestId, badgeId) {
@@ -11981,6 +12039,7 @@
           if (keyInp) keyInp.placeholder = 'เช่น แพรว หรือ 5678';
         }
       }
+      if (selectId === 'mobQrParticipant') updateMobQrSubmitAvailability();
     }
 
     function submitMobileQrCheckIn() {
@@ -12051,10 +12110,10 @@
           resultBox.textContent = '❌ ' + err.message;
         } finally {
           state.mobQrSubmitting = false;
-          btn.disabled = false;
           btn.textContent = isMobileQrGpsEnforced()
             ? '✅ ยืนยันเช็คชื่อทันที (พร้อมตรวจ GPS)'
             : '✅ ยืนยันเช็คชื่อทันที (ไม่ตรวจ GPS)';
+          updateMobQrSubmitAvailability();
         }
       };
 
