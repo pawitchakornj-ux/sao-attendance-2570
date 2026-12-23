@@ -324,7 +324,7 @@
           <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" oninput="clearLoginError()"
                  placeholder="กรอก PIN 6 หลัก"
                  class="w-full px-4 py-3 text-center text-2xl tracking-[0.4em] border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none" required />
-          <p class="text-xs text-slate-400 mt-1.5 text-center">เฉพาะเจ้าหน้าที่โครงการ (กรอกผิดเกิน 5 ครั้ง ระบบจะล็อกชั่วคราว 15 นาที)</p>
+          <p class="text-xs text-slate-400 mt-1.5 text-center">เฉพาะเจ้าหน้าที่โครงการ (ผิด 5 ครั้งบนอุปกรณ์เดิม ล็อก 15 นาที • ผิดรวม 20 ครั้งจากหลายอุปกรณ์ พัก 5 นาที)</p>
           <div id="loginErrorBox" role="alert" aria-live="assertive" tabindex="-1" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center"></div>
         </div>
         <button id="loginBtn" type="submit"
@@ -2994,7 +2994,7 @@
         </div>
         <div class="flex items-center justify-end shrink-0">
           <button id="btnTpLogout" type="button" onclick="logoutTraineePortal()"
-                  class="hidden min-h-[38px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold whitespace-nowrap transition">
+                  class="hidden min-h-[44px] px-3 py-1.5 rounded-xl bg-white/15 hover:bg-rose-500/80 text-white text-xs font-semibold whitespace-nowrap transition">
             ออกจากระบบ
           </button>
         </div>
@@ -3059,7 +3059,7 @@
               <div id="tpMeMeta" class="text-xs text-slate-500 mt-0.5">-</div>
             </div>
             <button id="btnTpRefresh" type="button" onclick="loadTraineePortalSummary(true)"
-                    class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
+                    class="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
               ↻ อัปเดต
             </button>
           </div>
@@ -3328,7 +3328,7 @@
                   <div class="text-[11px] text-emerald-800">อัปโหลดไฟล์ใบประกาศผ่าน Google Form เพื่อให้เจ้าหน้าที่ตรวจสอบและรับรองชั่วโมง</div>
                 </div>
                 <a id="tpELearningCertUploadLink" href="#" target="_blank" rel="noopener"
-                   class="min-h-[38px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
+                   class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
                   📤 เปิดฟอร์มส่งใบประกาศ ↗
                 </a>
               </div>
@@ -3341,19 +3341,19 @@
             <div class="space-y-2">
               <div class="text-xs font-bold text-slate-800">🌐 ทางเข้าเว็บไซต์เรียนออนไลน์ทั้ง 5 ระบบ</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <a href="https://lms.audit.go.th/" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center justify-between gap-2 font-semibold text-blue-950">
+                <a href="https://lms.audit.go.th/" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center justify-between gap-2 font-semibold text-blue-950">
                   <span>1. e-Learning LMS สตง. (9 วิชา)</span><span class="text-blue-700">เปิด ↗</span>
                 </a>
-                <a href="https://learningportal.ocsc.go.th/learningportal" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between gap-2 font-semibold text-emerald-950">
+                <a href="https://learningportal.ocsc.go.th/learningportal" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between gap-2 font-semibold text-emerald-950">
                   <span>2. e-Learning สำนักงาน ก.พ. (7 วิชา)</span><span class="text-emerald-700">เปิด ↗</span>
                 </a>
-                <a href="https://tdga.dga.or.th/knowledge/e-learning?page=1&page_size=24" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between gap-2 font-semibold text-amber-950">
+                <a href="https://tdga.dga.or.th/knowledge/e-learning?page=1&page_size=24" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 flex items-center justify-between gap-2 font-semibold text-amber-950">
                   <span>3. e-Learning TDGA (1 วิชา)</span><span class="text-amber-700">เปิด ↗</span>
                 </a>
-                <a href="https://learningportal.rlpd.go.th" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 flex items-center justify-between gap-2 font-semibold text-violet-950">
+                <a href="https://learningportal.rlpd.go.th" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 border border-violet-200 flex items-center justify-between gap-2 font-semibold text-violet-950">
                   <span>4. e-Learning กคส. (1 วิชา)</span><span class="text-violet-700">เปิด ↗</span>
                 </a>
-                <a href="https://thaimooc.ac.th/courses/OR00486" target="_blank" rel="noopener" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center justify-between gap-2 font-semibold text-sky-950 sm:col-span-2">
+                <a href="https://thaimooc.ac.th/courses/OR00486" target="_blank" rel="noopener" class="min-h-[44px] p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center justify-between gap-2 font-semibold text-sky-950 sm:col-span-2">
                   <span>5. Thai Mooc — เป้าหมายการพัฒนาอย่างยั่งยืน SDGs (1 วิชา)</span><span class="text-sky-700">เปิด ↗</span>
                 </a>
               </div>
@@ -3374,7 +3374,7 @@
                   <div class="text-[11px] text-slate-500">ใช้ติ๊กกันลืมว่าเรียนวิชาไหนไปแล้ว และแจ้งเจ้าหน้าที่ทราบความคืบหน้า</div>
                 </div>
                 <button id="btnSaveTraineeELearning" type="button" onclick="saveTraineeELearningFromUi()"
-                        class="min-h-[38px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+                        class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
                   💾 บันทึกสมุดจด
                 </button>
               </div>
@@ -3397,7 +3397,7 @@
                 <h3 class="font-bold text-slate-900 text-sm sm:text-base">🏆 คะแนนสะสม &amp; กระดานชิงรางวัล</h3>
                 <p class="text-[11px] text-slate-500">แยกจากชั่วโมงเรียน 80% • สะสมจากการเข้าตรงเวลา, กิจกรรมกลุ่ม และตอบคำถามไว</p>
               </div>
-              <button type="button" onclick="loadTraineeGamification(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
+              <button type="button" onclick="loadTraineeGamification(true)" class="min-h-[44px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">🔄 รีเฟรช</button>
             </div>
 
             <div id="tpGamiMyCard" class="p-4 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white space-y-3 shadow-md">
@@ -3433,12 +3433,12 @@
             <!-- กระดานจัดอันดับแยก 2 รางวัล (มีส่วนร่วม vs เรียนดี) + สลับส่วนตัว/กลุ่ม -->
             <div class="space-y-3 pt-1">
               <div class="grid grid-cols-2 gap-2">
-                <button id="btnTpLbAwardPart" type="button" onclick="switchTraineeLbAward('part')" class="py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold">🏆 รางวัลมีส่วนร่วม</button>
-                <button id="btnTpLbAwardExam" type="button" onclick="switchTraineeLbAward('exam')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold">🎓 รางวัลเรียนดี (สอบ)</button>
+                <button id="btnTpLbAwardPart" type="button" onclick="switchTraineeLbAward('part')" class="min-h-[44px] py-2 rounded-xl bg-amber-500 text-white text-xs sm:text-sm font-bold">🏆 รางวัลมีส่วนร่วม</button>
+                <button id="btnTpLbAwardExam" type="button" onclick="switchTraineeLbAward('exam')" class="min-h-[44px] py-2 rounded-xl bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold">🎓 รางวัลเรียนดี (สอบ)</button>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <button id="btnTpLbScopeInd" type="button" onclick="switchTraineeLbScope('ind')" class="py-1.5 rounded-lg bg-blue-900 text-white text-xs font-bold">👤 รายบุคคล (Top)</button>
-                <button id="btnTpLbScopeGrp" type="button" onclick="switchTraineeLbScope('grp')" class="py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">👥 รายกลุ่ม (ทีม)</button>
+                <button id="btnTpLbScopeInd" type="button" onclick="switchTraineeLbScope('ind')" class="min-h-[44px] py-1.5 rounded-lg bg-blue-900 text-white text-xs font-bold">👤 รายบุคคล (Top)</button>
+                <button id="btnTpLbScopeGrp" type="button" onclick="switchTraineeLbScope('grp')" class="min-h-[44px] py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">👥 รายกลุ่ม (ทีม)</button>
               </div>
               <div id="tpGamiLeaderboardList" class="space-y-1.5 text-xs">
                 <div class="p-4 text-center text-slate-400">กำลังโหลดกระดานจัดอันดับ...</div>
@@ -16370,7 +16370,7 @@
         upBox.innerHTML = upcoming.map(function (s) {
           const dt = formatThaiShortDate(s.Date) || s.Date;
           return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-0.5">' +
-            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-blue-900">' + escHtml(dt) + '</span><span class="text-[11px] text-slate-500">' + escHtml(s.RegWindow || '') + ' • ' + escHtml(s.Hours) + ' ชม.</span></div>' +
+            '<div class="flex items-center justify-between gap-2"><span class="font-bold text-blue-900">' + escHtml(dt) + '</span><span class="text-[11px] text-slate-500">เช็คชื่อ ' + escHtml(s.RegWindow || '-') + ' • อบรม ' + escHtml(s.Hours) + ' ชม.</span></div>' +
             '<div class="font-medium text-slate-900">' + escHtml(s.Topic) + '</div>' +
             (s.Location ? '<div class="text-[11px] text-slate-500">📍 ' + escHtml(s.Location) + (s.DressCode ? ' • 👔 ' + escHtml(s.DressCode) : '') + '</div>' : '') +
             '</div>';
@@ -16479,7 +16479,7 @@
               '</div>' +
               '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">' +
                 '<span>' + escHtml(c.platform) + ' • <b>' + escHtml(c.hours) + ' ชม.</b></span>' +
-                '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();" class="text-indigo-700 hover:underline font-semibold">เข้าเรียน ↗</a>' +
+                '<a href="' + escHtml(c.url) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();" class="inline-flex items-center min-h-[44px] px-2 text-indigo-700 hover:underline font-semibold">เข้าเรียน ↗</a>' +
               '</div>' +
             '</div>' +
           '</label>';
