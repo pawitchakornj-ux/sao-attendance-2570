@@ -3170,6 +3170,18 @@
             </button>
           </div>
 
+          <button id="btnTpSectionRoom" type="button" onclick="toggleTraineeRoomCard()"
+                  class="w-full min-h-[60px] p-3.5 rounded-2xl bg-white/95 text-slate-800 border-2 border-transparent shadow-md flex items-center justify-between gap-3 text-left transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center text-xl shrink-0">🏨</span>
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm leading-tight">5. ห้องพักของฉัน</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">ห้องพัก คู่ห้อง และวันที่เข้าพัก (23-25 ธ.ค. 69)</div>
+              </div>
+            </div>
+            <span id="tpRoomBadge" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">ดู</span>
+          </button>
+
           <button id="btnTpSectionTravel" type="button" onclick="switchTraineePortalSection('travel')"
                   class="w-full min-h-[60px] p-3.5 rounded-2xl bg-white/95 text-slate-800 border-2 border-transparent shadow-md flex items-center justify-between gap-3 text-left transition">
             <div class="flex items-center gap-3 min-w-0">
@@ -3210,6 +3222,16 @@
             <span class="text-base shrink-0">💡</span>
             <span><strong>เช็คชื่อเข้าห้อง:</strong> เปิดกล้องมือถือหรือ LINE ส่อง QR บนจอหน้าห้องได้เลย</span>
           </div>
+        </div>
+
+        <!-- ห้องพักของฉัน (แสดงเฉพาะของตัวเอง และปิดอัตโนมัติหลัง 25 ธ.ค. 69 ตามเวลาหลังบ้าน) -->
+        <div id="tpRoomPanel" class="hidden rounded-2xl bg-white shadow-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">🏨 ห้องพักของฉัน</h3>
+            <button type="button" onclick="toggleTraineeRoomCard()" aria-label="ปิดหน้าต่างห้องพัก"
+                    class="min-h-[44px] min-w-[44px] px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+          </div>
+          <div id="tpRoomBody" class="text-sm text-slate-500">กำลังโหลดข้อมูลที่พัก...</div>
         </div>
 
         <!-- Section 4: ชั่วโมงอบรม & การลาของฉัน (รวมทั้งโครงการ 648 ชม.) -->
@@ -12348,7 +12370,7 @@
 
     function renumberTraineePortalMenu() {
       let n = 0;
-      ['btnTpMenuMyQr', 'btnTpMenuEnroll', 'btnTpSectionAttendance', 'btnTpSectionGroup', 'btnTpSectionTravel', 'btnTpSectionELearning', 'btnTpSectionGamification'].forEach(function (id) {
+      ['btnTpMenuMyQr', 'btnTpMenuEnroll', 'btnTpSectionAttendance', 'btnTpSectionGroup', 'btnTpSectionRoom', 'btnTpSectionTravel', 'btnTpSectionELearning', 'btnTpSectionGamification'].forEach(function (id) {
         const btn = document.getElementById(id);
         if (!btn || btn.style.display === 'none' || btn.classList.contains('hidden')) return;
         const label = btn.querySelector('div.font-bold');
@@ -16122,6 +16144,7 @@
         } catch (_e) {}
         document.getElementById('tpLoginPhone4').value = '';
         showToast('ยินดีต้อนรับคุณ ' + ((res.participant && res.participant.FullName) || pid), 'success');
+        resetTraineeRoomCard();
         initTraineePortalView();
       } catch (err) {
         if (errBox) { errBox.textContent = err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ'; errBox.classList.remove('hidden'); }
@@ -16910,6 +16933,7 @@
         localStorage.removeItem(STORAGE_KEYS.TRAINEE_ENROLL_TOKEN);
       } catch (_e) {}
       if (!silent) showToast('ออกจากระบบผู้เข้าอบรมแล้ว', 'info');
+      resetTraineeRoomCard();
       initTraineePortalView();
     }
 
@@ -18170,6 +18194,61 @@
         box.innerHTML = '<div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-center text-rose-800">' + escHtml(message) + '</div>';
       }
       showToast(message, 'error');
+    }
+
+    // ==================== ห้องพักของฉัน (แสดงถึง 25 ธ.ค. 69 เท่านั้น) ====================
+    function resetTraineeRoomCard() {
+      const panel = document.getElementById('tpRoomPanel');
+      if (panel) panel.classList.add('hidden');
+      const body = document.getElementById('tpRoomBody');
+      if (body) body.textContent = 'กำลังโหลดข้อมูลที่พัก...';
+      const badge = document.getElementById('tpRoomBadge');
+      if (badge) badge.textContent = 'ดู';
+    }
+
+    function toggleTraineeRoomCard() {
+      const panel = document.getElementById('tpRoomPanel');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      const badge = document.getElementById('tpRoomBadge');
+      if (badge) badge.textContent = willOpen ? 'ซ่อน' : 'ดู';
+      if (willOpen) loadTraineeRoomAssignment();
+    }
+
+    async function loadTraineeRoomAssignment() {
+      const body = document.getElementById('tpRoomBody');
+      if (!body) return;
+      if (!state.traineeToken) {
+        body.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 text-slate-500 text-center">กรุณายืนยันตัวตนก่อนดูข้อมูลที่พัก</div>';
+        return;
+      }
+      body.innerHTML = '<div class="space-y-2 animate-pulse"><div class="h-16 rounded-xl bg-slate-100"></div><div class="h-4 w-2/3 rounded bg-slate-100"></div><div class="h-4 w-1/2 rounded bg-slate-100"></div></div>';
+      try {
+        const res = await callGasWithRetry('getMyRoomAssignment', { traineeToken: state.traineeToken }, { maxRetries: 2 });
+        if (!res || res.ok === false) {
+          body.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">' + escHtml((res && res.error) || 'โหลดข้อมูลที่พักไม่สำเร็จ กรุณาลองใหม่') + '</div>';
+          return;
+        }
+        if (!res.visible) {
+          body.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-slate-600 text-center">' + escHtml(res.message || 'ยังไม่มีข้อมูลที่พัก') + '</div>';
+          return;
+        }
+        body.innerHTML =
+          '<div class="p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white space-y-2">' +
+            '<div class="text-xs text-rose-100">หมายเลขห้อง</div>' +
+            '<div class="text-3xl font-extrabold tracking-wide">' + escHtml(res.roomNo || '-') + '</div>' +
+            '<div class="text-xs text-rose-100">' + escHtml(res.roomType || '') + '</div>' +
+          '</div>' +
+          '<div class="mt-3 space-y-1.5 text-sm text-slate-700">' +
+            '<div>👥 พักคู่กับ: <b>' + escHtml(res.roommateName || '-') + '</b></div>' +
+            '<div>📅 เข้าพัก: <b>' + escHtml(res.checkIn || '-') + '</b> • ออก: <b>' + escHtml(res.checkOut || '-') + '</b></div>' +
+            (res.note ? '<div>🛏️ ' + escHtml(res.note) + '</div>' : '') +
+            '<div class="text-[11px] text-slate-500 pt-1">ข้อมูลนี้แสดงถึงวันที่ ' + escHtml(res.visibleUntil || '25/12/2569') + ' แล้วจะปิดอัตโนมัติ</div>' +
+          '</div>';
+      } catch (err) {
+        body.innerHTML = '<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700">' + escHtml(err.message || 'โหลดข้อมูลที่พักไม่สำเร็จ') + '</div>';
+      }
     }
 
     async function loadTraineeGamification(force) {
