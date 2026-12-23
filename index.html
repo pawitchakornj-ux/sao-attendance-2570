@@ -18198,6 +18198,7 @@
 
     // ==================== ห้องพักของฉัน (แสดงถึง 25 ธ.ค. 69 เท่านั้น) ====================
     function resetTraineeRoomCard() {
+      state.tpRoommatePhone = '';
       const panel = document.getElementById('tpRoomPanel');
       if (panel) panel.classList.add('hidden');
       const body = document.getElementById('tpRoomBody');
@@ -18214,6 +18215,15 @@
       const badge = document.getElementById('tpRoomBadge');
       if (badge) badge.textContent = willOpen ? 'ซ่อน' : 'ดู';
       if (willOpen) loadTraineeRoomAssignment();
+    }
+
+    function revealRoommatePhone(btn) {
+      const phone = String(state.tpRoommatePhone || '').replace(/\D/g, '');
+      const el = document.getElementById('tpRoommatePhone');
+      if (!phone || !el) return;
+      el.textContent = typeof formatThaiPhoneDisplay === 'function' ? formatThaiPhoneDisplay(phone) : phone;
+      el.classList.remove('hidden');
+      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
     }
 
     async function loadTraineeRoomAssignment() {
@@ -18234,6 +18244,12 @@
           body.innerHTML = '<div class="p-4 rounded-xl bg-slate-50 text-slate-600 text-center">' + escHtml(res.message || 'ยังไม่มีข้อมูลที่พัก') + '</div>';
           return;
         }
+        const rm = res.roommate || {};
+        state.tpRoommatePhone = rm.phoneAvailable ? String(rm.phone || '') : '';
+        const phoneBlock = rm.phoneAvailable
+          ? '<span id="tpRoommatePhone" class="hidden font-bold text-slate-900"></span>' +
+            '<button type="button" onclick="revealRoommatePhone(this)" class="min-h-[44px] px-3 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">📞 ดูเบอร์</button>'
+          : '<span class="text-slate-500">ไม่ระบุเบอร์</span>';
         body.innerHTML =
           '<div class="p-4 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white space-y-2">' +
             '<div class="text-xs text-rose-100">หมายเลขห้อง</div>' +
@@ -18241,7 +18257,9 @@
             '<div class="text-xs text-rose-100">' + escHtml(res.roomType || '') + '</div>' +
           '</div>' +
           '<div class="mt-3 space-y-1.5 text-sm text-slate-700">' +
-            '<div>👥 พักคู่กับ: <b>' + escHtml(res.roommateName || '-') + '</b></div>' +
+            '<div>👥 พักคู่กับ: <b>' + escHtml(rm.fullName || res.roommateName || '-') + '</b></div>' +
+            '<div>🏢 สังกัดคู่ห้อง: <b>' + escHtml(rm.department || '-') + '</b></div>' +
+            '<div class="flex flex-wrap items-center gap-2">📞 ติดต่อคู่ห้อง: ' + phoneBlock + '</div>' +
             '<div>📅 เข้าพัก: <b>' + escHtml(res.checkIn || '-') + '</b> • ออก: <b>' + escHtml(res.checkOut || '-') + '</b></div>' +
             (res.note ? '<div>🛏️ ' + escHtml(res.note) + '</div>' : '') +
             '<div class="text-[11px] text-slate-500 pt-1">ข้อมูลนี้แสดงถึงวันที่ ' + escHtml(res.visibleUntil || '25/12/2569') + ' แล้วจะปิดอัตโนมัติ</div>' +
