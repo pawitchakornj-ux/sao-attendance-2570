@@ -3386,9 +3386,18 @@
               <span id="tpELearningVerifyBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">รอเจ้าหน้าที่รับรอง</span>
             </div>
 
-            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1.5">
               <div class="font-bold">⏰ กำหนดส่งสำคัญ (ห้ามลืม!)</div>
-              <div>• <b>วิชาจริยธรรมวิชาชีพการตรวจเงินแผ่นดิน (LMS สตง.):</b> เรียนให้จบภายใน <b>17 มกราคม 2570</b></div>
+              <div class="space-y-1">
+                <div>• <b class="text-rose-950">ด่วน! 2 วิชา (ส่งใบประกาศฯ ภายใน 27 ธ.ค. 2569 ไม่เกิน 16.00 น.):</b></div>
+                <ol class="list-decimal list-inside pl-3 space-y-0.5 font-medium">
+                  <li>จริยธรรมวิชาชีพการตรวจเงินแผ่นดิน (LMS สตง.)</li>
+                  <li>พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (KD53) (LMS สำนักงาน ก.พ.)</li>
+                </ol>
+                <div class="pl-3 text-[11px] text-rose-800">
+                  <b>หมายเหตุ:</b> ข้าราชการใหม่ทั้ง 107 คน (รวมผู้ที่พ้นทดลองแล้ว) ต้องส่งครบทั้ง 2 วิชาเพื่อจัดทำคำสั่งการพ้นทดลองวันจันทร์ หากเคยเรียนผ่านมาแล้วใช้ใบรับรองเดิมได้ (ไม่เกิน 2 ปี)
+                </div>
+              </div>
               <div>• <b>ครบทั้ง 19 วิชา (48 ชั่วโมง):</b> เรียนให้จบภายใน <b>5 มีนาคม 2570</b></div>
             </div>
 
@@ -16647,12 +16656,12 @@
     // ==================== e-Learning 19 วิชา (48 ชม.) + เลื่อน/สลับวันอบรม (v25) ====================
     const ELEARNING_COURSES_2570_UI = [
       { id: 'EL01', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'วินัยและจรรยาข้าราชการ (KD06)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 2, url: 'https://learningportal.ocsc.go.th/learningportal' },
-      { id: 'EL02', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'จริยธรรมวิชาชีพการตรวจเงินแผ่นดิน', platform: 'e-Learning LMS สตง.', hours: 1.5, url: 'https://lms.audit.go.th/', deadline: 'จบภายใน 17 ม.ค. 70' },
+      { id: 'EL02', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'จริยธรรมวิชาชีพการตรวจเงินแผ่นดิน', platform: 'e-Learning LMS สตง.', hours: 1.5, url: 'https://lms.audit.go.th/', deadline: 'ด่วน! ส่ง 27 ธ.ค. 69 (16.00 น.)' },
       { id: 'EL03', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'เป้าหมายการพัฒนาอย่างยั่งยืน SDGs', platform: 'Thai Mooc', hours: 3, url: 'https://thaimooc.ac.th/courses/OR00486' },
       { id: 'EL04', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'ยุทธศาสตร์ชาติ 20 ปี และแผนแม่บท', platform: 'e-Learning LMS สตง.', hours: 1, url: 'https://lms.audit.go.th/' },
       { id: 'EL05', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'แผนพัฒนาเศรษฐกิจและสังคมแห่งชาติ', platform: 'e-Learning LMS สตง.', hours: 1, url: 'https://lms.audit.go.th/' },
       { id: 'EL06', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'พ.ร.บ. ข้อมูลข่าวสารของราชการ พ.ศ. 2540 (KD10)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 3, url: 'https://learningportal.ocsc.go.th/learningportal' },
-      { id: 'EL07', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (KD53)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 2, url: 'https://learningportal.ocsc.go.th/learningportal' },
+      { id: 'EL07', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (KD53)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 2, url: 'https://learningportal.ocsc.go.th/learningportal', deadline: 'ด่วน! ส่ง 27 ธ.ค. 69 (16.00 น.)' },
       { id: 'EL08', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'พ.ร.บ. ความผิดทางละเมิดของเจ้าหน้าที่ พ.ศ. 2539', platform: 'e-Learning LMS สตง.', hours: 3, url: 'https://lms.audit.go.th/' },
       { id: 'EL09', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'ความมั่นคงปลอดภัยบนอินเทอร์เน็ตฯ (พ.ร.บ. คอมพิวเตอร์) (DS03)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 4, url: 'https://learningportal.ocsc.go.th/learningportal' },
       { id: 'EL10', part: 'หลักสูตรที่ 1 (37.5 ชม.)', title: 'การคิดวิเคราะห์ (Analytical Skill) (SL07)', platform: 'e-Learning สำนักงาน ก.พ.', hours: 1, url: 'https://learningportal.ocsc.go.th/learningportal' },
@@ -16709,7 +16718,7 @@
             '<input type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-600 shrink-0" data-cid="' + escHtml(c.id) + '"' + (checked ? ' checked' : '') + ' onchange="toggleTraineeELearningCourse(this.dataset.cid, this.checked)" />' +
             '<div class="min-w-0 flex-1 space-y-0.5">' +
               '<div class="font-semibold text-slate-900 leading-snug">' + (idx + 1) + '. ' + escHtml(c.title) +
-                (c.deadline ? ' <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">' + escHtml(c.deadline) + '</span>' : '') +
+                (c.deadline ? ' <span class="inline-block px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold shadow-sm">' + escHtml(c.deadline) + '</span>' : '') +
               '</div>' +
               '<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">' +
                 '<span>' + escHtml(c.platform) + ' • <b>' + escHtml(c.hours) + ' ชม.</b></span>' +
