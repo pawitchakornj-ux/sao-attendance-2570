@@ -1434,12 +1434,12 @@
             </div>
           </div>
           <div id="partSearchCount" class="text-xs text-slate-500"></div>
-          <!-- แถว 2: ตัวกรอง 5 ช่องเรียงสมดุลไม่ตกบรรทัดเดี่ยว (บนมือถือย่อไว้ก่อน กดปุ่มจึงกาง) -->
+          <!-- แถว 2: ตัวกรอง 6 ช่องเรียงสมดุลไม่ตกบรรทัดเดี่ยว (บนมือถือย่อไว้ก่อน กดปุ่มจึงกาง) -->
           <button type="button" id="btnPartFilterToggle" onclick="togglePartFiltersMobile()" aria-expanded="false" aria-controls="partFilterGrid"
                   class="sm:hidden min-h-[44px] w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center justify-between">
-            <span>ตัวกรอง: กลุ่ม / กลุ่มหลัก / ตำแหน่ง / เพศ / อายุ</span><span aria-hidden="true">▾</span>
+            <span>ตัวกรอง: กลุ่ม / กลุ่มหลัก / กรรมการรุ่น / ตำแหน่ง / เพศ / อายุ</span><span aria-hidden="true">▾</span>
           </button>
-          <div id="partFilterGrid" class="hidden sm:grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <div id="partFilterGrid" class="hidden sm:grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             <select id="partGroupFilter" onchange="renderParticipantsTable()"
                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
               <option value="">ทุกกลุ่มอบรม</option>
@@ -1447,6 +1447,10 @@
             <select id="partTeamGroupFilter" onchange="renderParticipantsTable()"
                     class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50/40 text-xs sm:text-sm">
               <option value="">ทุกกลุ่มหลัก</option>
+            </select>
+            <select id="partClassRoleFilter" onchange="renderParticipantsTable()"
+                    class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-xs sm:text-sm">
+              <option value="">ทุกตำแหน่งรุ่น</option>
             </select>
             <select id="partPositionFilter" onchange="renderParticipantsTable()"
                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
@@ -1461,7 +1465,7 @@
               <option value="ไม่ระบุ">ไม่ระบุ</option>
             </select>
             <select id="partAgeGroupFilter" onchange="renderParticipantsTable()"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white col-span-2 sm:col-span-1">
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
               <option value="">ทุกกลุ่มอายุ</option>
               <option value="ต่ำกว่า 25 ปี">ต่ำกว่า 25 ปี</option>
               <option value="25-29 ปี">25-29 ปี</option>
@@ -3098,6 +3102,7 @@
               <div class="flex flex-wrap items-center gap-1.5">
                 <span id="tpMePid" class="skeleton-load px-2 py-0.5 rounded-md bg-blue-100 text-blue-900 font-mono text-xs font-bold">-</span>
                 <span id="tpMeTeamPill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold text-white">-</span>
+                <span id="tpMeClassRolePill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold border"></span>
                 <span id="tpMeFacePill" class="skeleton-load px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">-</span>
               </div>
               <div id="tpMeName" class="skeleton-load text-sm sm:text-lg font-bold text-slate-900 mt-1">-</div>
@@ -3519,6 +3524,21 @@
             </div>
           </div>
         </div>
+
+        <!-- คณะกรรมการรุ่น สตง.2570 (ดึงผ่าน Code.gs หลังยืนยันตัวตน — ไม่ฝังรายชื่อในหน้าเว็บ) -->
+        <div id="tpClassOfficersCard" class="hidden bg-white rounded-2xl shadow-xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">🏅 คณะกรรมการรุ่น สตง.2570</h3>
+              <span id="tpClassOfficersCount" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold shrink-0">0 คน</span>
+            </div>
+            <button id="btnTpOfficersToggle" type="button" onclick="toggleTraineeClassOfficersCard()" aria-expanded="true"
+                    class="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold shrink-0">
+              ซ่อน
+            </button>
+          </div>
+          <div id="tpClassOfficersBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -3780,6 +3800,18 @@
             <option value="หัวหน้ากลุ่ม">หัวหน้ากลุ่ม</option>
             <option value="รองหัวหน้า">รองหัวหน้า</option>
             <option value="เลขานุการ">เลขานุการ</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="fPartClassRole" class="block text-xs text-slate-600 mb-1">🏅 ตำแหน่งคณะกรรมการรุ่น สตง.2570</label>
+          <select id="fPartClassRole" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/30">
+            <option value="">-- ไม่มีตำแหน่งรุ่น --</option>
+            <option value="ประธานรุ่น">ประธานรุ่น</option>
+            <option value="รองประธานรุ่น">รองประธานรุ่น</option>
+            <option value="เลขานุการและกรรมการ">เลขานุการและกรรมการ</option>
+            <option value="ผู้ช่วยเลขานุการและกรรมการ">ผู้ช่วยเลขานุการและกรรมการ</option>
+            <option value="เหรัญญิกและกรรมการ">เหรัญญิกและกรรมการ</option>
+            <option value="กรรมการ">กรรมการ</option>
           </select>
         </div>
         <div>
@@ -4621,6 +4653,7 @@
       facesLoaded: false,
       facesLoading: null,
       participants: [],
+      classOfficers: [],
       sessions: [],
       evaluationBuilderData: { sessions: [], instructors: [], forms: [] },
       attendance: [],
@@ -5443,6 +5476,7 @@
       closeQrProjector();
       state.adminToken = '';
       state.currentStaff = null;
+      state.classOfficers = [];
       sessionStorage.removeItem(STORAGE_KEYS.ADMIN_TOKEN);
       sessionStorage.removeItem(STORAGE_KEYS.ADMIN_STAFF);
       resetWelfareState();
@@ -5536,6 +5570,7 @@
           return;
         }
         state.participants = res.participants || [];
+        state.classOfficers = res.classOfficers || [];
         rebuildFaceCache();
         state.sessions = res.sessions || [];
         state.attendance = res.attendance || [];
@@ -9512,6 +9547,33 @@
       }
 
       const curTeamGroup = document.getElementById('partTeamGroupFilter') ? document.getElementById('partTeamGroupFilter').value : '';
+      const crf = document.getElementById('partClassRoleFilter');
+      const curClassRole = crf ? crf.value : '';
+      if (crf) {
+        const roleOrder = ['ประธานรุ่น', 'รองประธานรุ่น', 'เลขานุการและกรรมการ', 'ผู้ช่วยเลขานุการและกรรมการ', 'เหรัญญิกและกรรมการ', 'กรรมการ'];
+        const roleCounts = {};
+        let officerTotal = 0;
+        let nonOfficerTotal = 0;
+        activeParticipants.forEach(function (p) {
+          const cr = String(p.ClassRole || '').trim();
+          if (cr) {
+            officerTotal++;
+            roleCounts[cr] = (roleCounts[cr] || 0) + 1;
+          } else {
+            nonOfficerTotal++;
+          }
+        });
+        const extraRoles = Object.keys(roleCounts).filter(function (r) { return roleOrder.indexOf(r) === -1; });
+        const allRoleChoices = roleOrder.concat(extraRoles);
+        crf.innerHTML = '<option value="">ทุกตำแหน่งรุ่น</option>' +
+          '<option value="__OFFICERS__">เฉพาะคณะกรรมการรุ่น (' + officerTotal + ')</option>' +
+          allRoleChoices.map(function (r) {
+            const cnt = roleCounts[r] || 0;
+            return '<option value="' + escHtml(r) + '">' + escHtml(r) + ' (' + cnt + ')</option>';
+          }).join('') +
+          '<option value="__NONE__">ไม่มีตำแหน่งรุ่น (' + nonOfficerTotal + ')</option>';
+        crf.value = curClassRole;
+      }
       const curGender = document.getElementById('partGenderFilter') ? document.getElementById('partGenderFilter').value : '';
       const curAgeGroup = document.getElementById('partAgeGroupFilter') ? document.getElementById('partAgeGroupFilter').value : '';
       const q = (document.getElementById('partSearchInput').value || '').trim().toLowerCase();
@@ -9525,6 +9587,10 @@
         const pTeamGid = String(p.TeamGroupID || '').trim().toUpperCase();
         if (curTeamGroup === '__NONE__' && pTeamGid !== '') return false;
         if (curTeamGroup && curTeamGroup !== '__NONE__' && pTeamGid !== curTeamGroup) return false;
+        const pClassRole = String(p.ClassRole || '').trim();
+        if (curClassRole === '__OFFICERS__' && !pClassRole) return false;
+        if (curClassRole === '__NONE__' && pClassRole !== '') return false;
+        if (curClassRole && curClassRole !== '__OFFICERS__' && curClassRole !== '__NONE__' && pClassRole !== curClassRole) return false;
         const pPos = String(p.Position || '').trim();
         if (curPos === '__EMPTY__' && pPos !== '') return false;
         if (curPos && curPos !== '__EMPTY__' && pPos !== curPos) return false;
@@ -9545,7 +9611,8 @@
             (normDob ? (' ' + normDob + ' ' + dobThaiShort + ' ' + dobThaiLong) : '');
           const tgObj = pTeamGid ? getTeamGroupById(pTeamGid) : null;
           const teamSearch = pTeamGid ? (' ' + pTeamGid + ' ' + (tgObj ? tgObj.GroupName : '') + ' ' + (p.TeamRole || '')) : '';
-          const haystack = (p.ParticipantID + ' ' + p.FullName + ' ' + p.Nickname + ' ' + p.Group + ' ' + p.Department + ' ' + pPos + ' ' + phoneRaw + ' ' + pGender + ' ' + pAgeGroup + ' ' + ageSearchText + ' ' + bdaySearchText + teamSearch).toLowerCase();
+          const classRoleSearch = pClassRole ? (' ' + pClassRole + ' กรรมการรุ่น') : '';
+          const haystack = (p.ParticipantID + ' ' + p.FullName + ' ' + p.Nickname + ' ' + p.Group + ' ' + p.Department + ' ' + pPos + ' ' + phoneRaw + ' ' + pGender + ' ' + pAgeGroup + ' ' + ageSearchText + ' ' + bdaySearchText + teamSearch + classRoleSearch).toLowerCase();
           const matchedText = haystack.includes(q);
           const matchedPhone = qDigits.length >= 3 && phoneDigits.includes(qDigits);
           if (!matchedText && !matchedPhone) return false;
@@ -9557,7 +9624,7 @@
       const countEl = document.getElementById('partSearchCount');
       const activeCount = activeParticipants.length;
       if (countEl) {
-        countEl.textContent = q || curGroup || curTeamGroup || curPos || curGender || curAgeGroup
+        countEl.textContent = q || curGroup || curTeamGroup || curClassRole || curPos || curGender || curAgeGroup
           ? ('พบ ' + filtered.length + ' จากทั้งหมด ' + activeCount + ' คน')
           : ('ผู้เข้าอบรมที่ใช้งานอยู่ทั้งหมด ' + activeCount + ' คน');
       }
@@ -9653,11 +9720,12 @@
           '</div></details>';
 
         const teamBadgeHtml = renderTeamGroupBadgeHtml(p.TeamGroupID, p.TeamRole, true);
+        const classRoleBadgeHtml = renderClassRoleBadgeHtml(p.ClassRole, true);
         const makeupPillHtml = renderParticipantMakeupPillHtml(p.ParticipantID, makeupByPid[p.ParticipantID]);
         return '<tr class="hover:bg-slate-50">' +
           '<td data-label="ลำดับ" class="card-index p-3 text-center font-mono text-slate-500" style="width:48px">' + (i + 1) + '</td>' +
           '<td data-label="รหัส" class="p-3 font-mono font-semibold">' + escHtml(p.ParticipantID) + (p.IsWalkIn ? ' <span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">Walk-in</span>' : '') + '</td>' +
-          '<td class="card-primary p-3 font-medium"><div>' + thumbImg + escHtml(p.FullName) + (p.Nickname ? ' <span class="text-slate-500">(' + escHtml(p.Nickname) + ')</span>' : '') + bdayNameBadge + '</div>' +
+          '<td class="card-primary p-3 font-medium"><div class="flex flex-wrap items-center gap-1"><span>' + thumbImg + escHtml(p.FullName) + (p.Nickname ? ' <span class="text-slate-500">(' + escHtml(p.Nickname) + ')</span>' : '') + '</span>' + classRoleBadgeHtml + bdayNameBadge + '</div>' +
           ((teamBadgeHtml || makeupPillHtml) ? '<div class="mt-1 flex flex-wrap items-center gap-1">' + teamBadgeHtml + makeupPillHtml + '</div>' : '') + '</td>' +
           '<td data-label="เพศ / อายุ" class="p-3 whitespace-nowrap">' + genderCell + '</td>' +
           '<td data-label="เบอร์โทร" class="p-3 whitespace-nowrap">' + phoneCell + '</td>' +
@@ -9813,6 +9881,8 @@
       if (tgEl) tgEl.value = existing ? String(existing.TeamGroupID || '').trim().toUpperCase() : '';
       const trEl = document.getElementById('fPartTeamRole');
       if (trEl) trEl.value = existing ? String(existing.TeamRole || '').trim() : '';
+      const crEl = document.getElementById('fPartClassRole');
+      if (crEl) crEl.value = existing ? String(existing.ClassRole || '').trim() : '';
       const gEl = document.getElementById('fPartGender');
       if (gEl) gEl.value = existing ? (existing.Gender || '') : '';
       const bdIso = existing ? normalizeBirthDateUi(existing.BirthDate) : '';
@@ -9885,6 +9955,7 @@
         Position: document.getElementById('fPartPosition') ? document.getElementById('fPartPosition').value.trim() : '',
         TeamGroupID: document.getElementById('fPartTeamGroupId') ? document.getElementById('fPartTeamGroupId').value.trim().toUpperCase() : '',
         TeamRole: document.getElementById('fPartTeamRole') ? document.getElementById('fPartTeamRole').value.trim() : '',
+        ClassRole: document.getElementById('fPartClassRole') ? document.getElementById('fPartClassRole').value.trim() : '',
         Gender: document.getElementById('fPartGender') ? document.getElementById('fPartGender').value : '',
         Age: parsedAge,
         AgeGroup: selectedAgeGroup,
@@ -14627,6 +14698,25 @@
       return '🙏+🎤 ขอบคุณวิทยากร & สรุปนำเสนอ 08:30 น.';
     }
 
+    function getClassRoleBadgeTheme(classRole) {
+      const role = String(classRole || '').trim();
+      if (role === 'ประธานรุ่น') return { bg: 'bg-amber-100', text: 'text-amber-950', border: 'border-amber-400', icon: '👑' };
+      if (role === 'รองประธานรุ่น') return { bg: 'bg-sky-100', text: 'text-sky-900', border: 'border-sky-300', icon: '⭐' };
+      if (role === 'เลขานุการและกรรมการ') return { bg: 'bg-indigo-100', text: 'text-indigo-900', border: 'border-indigo-300', icon: '📝' };
+      if (role === 'ผู้ช่วยเลขานุการและกรรมการ') return { bg: 'bg-violet-100', text: 'text-violet-900', border: 'border-violet-300', icon: '📋' };
+      if (role === 'เหรัญญิกและกรรมการ') return { bg: 'bg-emerald-100', text: 'text-emerald-900', border: 'border-emerald-300', icon: '💰' };
+      return { bg: 'bg-slate-100', text: 'text-slate-800', border: 'border-slate-300', icon: '🏅' };
+    }
+
+    function renderClassRoleBadgeHtml(classRole, compact) {
+      const clean = String(classRole || '').trim();
+      if (!clean) return '';
+      const t = getClassRoleBadgeTheme(clean);
+      const cls = compact ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]';
+      return '<span class="inline-flex items-center gap-1 rounded-full font-bold whitespace-nowrap border ' + cls + ' ' + t.bg + ' ' + t.text + ' ' + t.border + '">' +
+        '<span>' + t.icon + ' ' + escHtml(clean) + '</span></span>';
+    }
+
     function renderTeamGroupBadgeHtml(gid, role, compact) {
       const clean = String(gid || '').trim().toUpperCase();
       if (!clean) return '';
@@ -16216,6 +16306,20 @@
         }
       }
 
+      const classRolePill = document.getElementById('tpMeClassRolePill');
+      if (classRolePill) {
+        const myClassRole = String(me.ClassRole || '').trim();
+        if (myClassRole) {
+          const t = getClassRoleBadgeTheme(myClassRole);
+          classRolePill.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold border ' + t.bg + ' ' + t.text + ' ' + t.border;
+          classRolePill.textContent = t.icon + ' ' + myClassRole;
+          classRolePill.classList.remove('hidden');
+        } else {
+          classRolePill.textContent = '';
+          classRolePill.classList.add('hidden');
+        }
+      }
+
       const facePill = document.getElementById('tpMeFacePill');
       const enrollDesc = document.getElementById('tpEnrollSubDesc');
       if (facePill) {
@@ -16465,6 +16569,47 @@
             '</div>';
         }).join('');
       }
+
+      // คณะกรรมการรุ่น สตง.2570 (ดึงจาก Code.gs หลังยืนยันตัวตนเท่านั้น)
+      renderTraineeClassOfficersCard(data.classOfficers || [], me.ParticipantID || '');
+    }
+
+    function toggleTraineeClassOfficersCard() {
+      const box = document.getElementById('tpClassOfficersBox');
+      const btn = document.getElementById('btnTpOfficersToggle');
+      if (!box || !btn) return;
+      const isHidden = box.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+      btn.textContent = isHidden ? 'แสดง' : 'ซ่อน';
+    }
+
+    function renderTraineeClassOfficersCard(officers, myPid) {
+      const card = document.getElementById('tpClassOfficersCard');
+      const box = document.getElementById('tpClassOfficersBox');
+      const countEl = document.getElementById('tpClassOfficersCount');
+      if (!card || !box) return;
+      const list = Array.isArray(officers) ? officers : [];
+      if (list.length === 0) {
+        card.classList.add('hidden');
+        box.innerHTML = '';
+        if (countEl) countEl.textContent = '0 คน';
+        return;
+      }
+      card.classList.remove('hidden');
+      if (countEl) countEl.textContent = list.length + ' คน';
+      box.innerHTML = list.map(function (o, idx) {
+        const isMe = myPid && String(o.ParticipantID || '').trim() === String(myPid).trim();
+        const nickTxt = o.Nickname ? (' (' + o.Nickname + ')') : '';
+        const metaTxt = [o.Department, o.TeamGroupName].filter(Boolean).join(' • ') || '-';
+        return '<div class="p-3 rounded-xl border ' + (isMe ? 'bg-amber-50/80 border-amber-300' : 'bg-slate-50/80 border-slate-200') + ' space-y-1.5">' +
+          '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+            renderClassRoleBadgeHtml(o.ClassRole, true) +
+            (isMe ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">ฉัน</span>' : '<span class="text-[10px] font-mono text-slate-400">#' + (idx + 1) + '</span>') +
+          '</div>' +
+          '<div class="font-bold text-slate-900 leading-snug">' + escHtml((o.FullName || '-') + nickTxt) + '</div>' +
+          '<div class="text-[11px] text-slate-600 leading-snug">' + escHtml(metaTxt) + '</div>' +
+        '</div>';
+      }).join('');
     }
 
     function switchTraineePortalSection(sec) {
@@ -16933,6 +17078,12 @@
         localStorage.removeItem(STORAGE_KEYS.TRAINEE_ENROLL_TOKEN);
       } catch (_e) {}
       if (!silent) showToast('ออกจากระบบผู้เข้าอบรมแล้ว', 'info');
+      const crPill = document.getElementById('tpMeClassRolePill');
+      if (crPill) { crPill.textContent = ''; crPill.classList.add('hidden'); }
+      const officersCard = document.getElementById('tpClassOfficersCard');
+      if (officersCard) officersCard.classList.add('hidden');
+      const officersBox = document.getElementById('tpClassOfficersBox');
+      if (officersBox) officersBox.innerHTML = '';
       resetTraineeRoomCard();
       initTraineePortalView();
     }
