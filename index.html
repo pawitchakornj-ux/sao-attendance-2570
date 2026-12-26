@@ -342,7 +342,7 @@
       <div id="loginPanelTrainee" class="space-y-3">
         <button id="btnLoginTraineePortal" type="button" onclick="switchPublicView('trainee')"
                 class="w-full min-h-[52px] py-3 px-4 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
-          <span>🎓 เปิดศูนย์รวมผู้เข้าอบรม (5 เมนูในที่เดียว)</span>
+          <span>🎓 เปิดศูนย์รวมผู้เข้าอบรม (รวมทุกบริการในที่เดียว)</span>
         </button>
         <p class="text-[11px] text-slate-500 text-center">ดูชั่วโมงอบรม การลา กลุ่มหลัก เวรภารกิจ บัตร QR และลงทะเบียนใบหน้าของตัวเอง</p>
 
@@ -358,17 +358,18 @@
         </div>
 
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs leading-relaxed text-center">
-          📱 <b>เช็คชื่อเข้าห้องอบรม:</b> ใช้กล้องมือถือสแกน <b>QR เช็คชื่อ</b> บนจอหน้าห้องได้เลย (ไม่ต้องกรอกรหัสเจ้าหน้าที่)
+          📷 <b>เช็คชื่อเข้าห้องอบรม:</b> สแกนใบหน้าหรือแจ้งเจ้าหน้าที่ที่จุดลงทะเบียนหน้าห้อง (หรือสแกน QR สำรองเมื่อเจ้าหน้าที่เปิดใช้งาน ไม่ต้องกรอกรหัสเจ้าหน้าที่)
         </div>
       </div>
 
       <!-- Panel B: สำหรับเจ้าหน้าที่ (กรอก PIN 6 หลัก) -->
-      <form id="loginForm" class="hidden space-y-4">
+      <form id="loginForm" novalidate class="hidden space-y-4">
         <div>
           <label class="block text-sm font-medium text-slate-700 mb-1">รหัส PIN เจ้าหน้าที่ (6 หลัก)</label>
           <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" oninput="clearLoginError()"
                  placeholder="กรอก PIN 6 หลัก"
-                 class="w-full px-4 py-3 text-center text-2xl tracking-[0.4em] border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none" required />
+                 class="w-full px-4 py-3 text-center text-2xl tracking-[0.4em] border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+          <p id="pinInputError" role="alert" aria-live="assertive" class="hidden mt-1.5 text-xs font-semibold text-rose-600 text-center"></p>
           <p class="text-xs text-slate-400 mt-1.5 text-center">เฉพาะเจ้าหน้าที่โครงการ (ผิด 5 ครั้งบนอุปกรณ์เดิม ล็อก 15 นาที • ผิดรวม 20 ครั้งจากหลายอุปกรณ์ พัก 5 นาที)</p>
           <div id="loginErrorBox" role="alert" aria-live="assertive" tabindex="-1" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center"></div>
         </div>
@@ -416,12 +417,6 @@
                   class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition inline-flex items-center gap-1.5 whitespace-nowrap"
                   title="คัดลอกลิงก์หรือเปิด QR ศูนย์รวมผู้เข้าอบรมส่งเข้ากลุ่ม LINE">
             <span>🔗 <span class="sm:hidden">ลิงก์</span><span class="hidden sm:inline">ลิงก์ผู้เข้าอบรม</span></span>
-          </button>
-          <button id="syncQueueBtn" type="button" onclick="flushOfflineQueue(true)"
-                  class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition inline-flex items-center gap-1.5">
-            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-            <span>ซิงก์</span>
-            <span id="queueCountBadge" class="px-1.5 py-0.5 rounded-full bg-slate-950/20 text-[11px]">0</span>
           </button>
           <button type="button" onclick="toggleKioskMode()"
                   class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -492,9 +487,10 @@
               <span>ดูรายการค้าง</span>
               <span id="syncStatusQueueChip" class="px-1.5 rounded bg-amber-400/20 text-amber-200 font-bold">0</span>
             </button>
-            <button type="button" onclick="flushOfflineQueue(true)"
-                    class="compact-touch-exempt min-h-[30px] px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
-              ซิงก์เดี๋ยวนี้
+            <button id="syncQueueBtn" type="button" onclick="flushOfflineQueue(true)"
+                    class="compact-touch-exempt min-h-[30px] px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold inline-flex items-center gap-1.5">
+              <span>ซิงก์</span>
+              <span id="queueCountBadge" class="px-1.5 rounded bg-slate-950/15 text-[11px] font-bold">0</span>
             </button>
           </div>
         </div>
@@ -504,78 +500,46 @@
     <!-- Main Content Container -->
     <main class="max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 flex-1">
 
-      <!-- ===== TAB 1: จุดสแกนเช็คชื่อ (Hybrid + Fun Check-in) ===== -->
+      <!-- ===== TAB 1: จุดสแกนเช็คชื่อ (รวมงานวันนี้ + รอบที่เลือก + ยอด 107 คนในชุดเดียว) ===== -->
       <div id="tab-scan" class="tab-panel space-y-5">
-        <!-- v31 UX-5: งานวันนี้ (สรุปสั้น + ทางลัดงานประจำ) -->
-        <div id="todayWorkPanel" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 space-y-2.5">
+        <div id="todayWorkPanel" class="scan-session-bar bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
               <span class="px-2.5 py-0.5 rounded-full bg-blue-900 text-white text-[11px] font-bold shrink-0">📌 งานวันนี้</span>
               <span id="todayWorkSession" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">-</span>
               <span id="todayWorkRound" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold whitespace-nowrap">-</span>
             </div>
-            <div class="today-actions flex flex-wrap items-center gap-1.5">
+            <div class="today-actions flex flex-wrap items-center gap-1.5 shrink-0">
               <button type="button" onclick="toggleKioskCamera()"
-                      class="min-h-[40px] px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">📷 เปิด/ปิดกล้อง</button>
-              <button type="button" onclick="flushOfflineQueue(true)"
-                      class="min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">ซิงก์ข้อมูล</button>
-              <button type="button" onclick="openExecSummaryModal()"
-                      class="min-h-[40px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold whitespace-nowrap">สรุปส่งผู้บริหาร</button>
-              <button type="button" onclick="openIssueReportPanel()"
-                      class="min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold whitespace-nowrap">รายงานปัญหา</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-            <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
-              <div class="text-[11px] text-emerald-700">มาตรงเวลา</div>
-              <div id="todayWorkPresent" class="text-xl font-bold text-emerald-800">0</div>
-            </div>
-            <div class="p-2 rounded-xl bg-amber-50 border border-amber-200">
-              <div class="text-[11px] text-amber-700">มาสาย</div>
-              <div id="todayWorkLate" class="text-xl font-bold text-amber-800">0</div>
-            </div>
-            <div class="p-2 rounded-xl bg-rose-50 border border-rose-200">
-              <div class="text-[11px] text-rose-700">ยังไม่เช็คชื่อ</div>
-              <div id="todayWorkRemaining" class="text-xl font-bold text-rose-800">0</div>
-            </div>
-            <div class="p-2 rounded-xl bg-amber-50 border border-amber-300">
-              <div class="text-[11px] text-amber-800">รอซิงก์ขึ้นชีต</div>
-              <div id="todayWorkQueue" class="text-xl font-bold text-amber-900">0</div>
-            </div>
-          </div>
-          <div id="todayWorkNote" class="text-[11px] sm:text-xs text-slate-600"></div>
-        </div>
-
-        <!-- Session Bar & Actions -->
-        <div class="scan-session-bar bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-2.5">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div class="flex flex-col sm:flex-row gap-2 flex-1 min-w-0">
-              <select id="activeSessionSelect" onchange="onSessionChange()"
-                      class="flex-1 min-w-0 w-full truncate px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none"></select>
-              <select id="activeCheckInType" onchange="onCheckInTypeChange('activeCheckInType')"
-                      class="shrink-0 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none">
-                <option value="FULL_DAY" selected>เต็มวัน</option>
-                <option value="MORNING">รอบเช้า</option>
-                <option value="AFTERNOON">รอบบ่าย</option>
-              </select>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                      class="min-h-[38px] px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold whitespace-nowrap">📷 เปิด/ปิดกล้อง</button>
               <button type="button" onclick="openParticipantModal(null, true)"
-                      class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap">+ Walk-in</button>
+                      class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">+ Walk-in</button>
               <button type="button" onclick="openExecSummaryModal()"
-                      class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium whitespace-nowrap inline-flex items-center gap-1.5">
+                      class="min-h-[38px] px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h6"/></svg>
                 <span>สรุปส่งผู้บริหาร</span>
               </button>
               <button type="button" onclick="printA4SignSheet()"
-                      class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium whitespace-nowrap inline-flex items-center gap-1.5">
+                      class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5">
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                 <span>ใบเซ็นชื่อ A4</span>
               </button>
+              <button type="button" onclick="openIssueReportPanel()"
+                      class="min-h-[38px] px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold whitespace-nowrap">รายงานปัญหา</button>
             </div>
           </div>
 
-          <!-- Quick Late Cutoff Bar (แยกปุ่มปรับเวลามาสายออกจากปุ่มเช็คชื่อทุกคนชัดเจน ป้องกันกดพลาด) -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="activeSessionSelect" onchange="onSessionChange()"
+                    class="flex-1 min-w-0 w-full truncate px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none"></select>
+            <select id="activeCheckInType" onchange="onCheckInTypeChange('activeCheckInType')"
+                    class="shrink-0 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none">
+              <option value="FULL_DAY" selected>เต็มวัน</option>
+              <option value="MORNING">รอบเช้า</option>
+              <option value="AFTERNOON">รอบบ่าย</option>
+            </select>
+          </div>
+
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
             <div class="flex flex-wrap items-center gap-2 text-slate-600">
               <svg class="svg-ico text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -595,35 +559,37 @@
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- KPI Summary Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-            <div class="text-xs text-slate-500">ผู้เข้าอบรมทั้งหมด</div>
-            <div id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
-          </div>
-          <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 shadow-sm">
-            <div class="text-xs text-emerald-700">มาตรงเวลา</div>
-            <div id="kpiPresent" class="text-2xl font-bold text-emerald-800 mt-1">0</div>
-          </div>
-          <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 shadow-sm">
-            <div class="text-xs text-amber-700">มาสาย</div>
-            <div id="kpiLate" class="text-2xl font-bold text-amber-800 mt-1">0</div>
-          </div>
-          <button type="button" onclick="openAdvanceLeaveModal({ tab: 'list', sessionId: state.activeSessionId })"
-                  class="text-left bg-violet-50 hover:bg-violet-100 rounded-2xl p-4 border border-violet-200 shadow-sm transition cursor-pointer"
-                  title="คลิกเพื่อดูหรือจัดการรายการวันลาล่วงหน้า">
-            <div class="text-xs text-violet-700 flex items-center justify-between gap-1">
-              <span>ลาล่วงหน้า</span>
-              <span class="text-[10px] underline">ดูรายชื่อ</span>
+          <!-- KPI Summary Cards (ชุดเดียว ไม่ซ้ำซ้อน) -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 pt-1">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <div class="text-xs text-slate-500">ผู้เข้าอบรมทั้งหมด</div>
+              <div id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-0.5">0</div>
             </div>
-            <div id="kpiLeave" class="text-2xl font-bold text-violet-800 mt-1">0</div>
-          </button>
-          <div class="bg-rose-50 rounded-2xl p-4 border border-rose-200 shadow-sm">
-            <div class="text-xs text-rose-700">ยังไม่เช็คชื่อ</div>
-            <div id="kpiRemaining" class="text-2xl font-bold text-rose-800 mt-1">0</div>
+            <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200">
+              <div class="text-xs text-emerald-700">มาตรงเวลา</div>
+              <div id="kpiPresent" class="text-2xl font-bold text-emerald-800 mt-0.5">0</div>
+            </div>
+            <div class="bg-amber-50 rounded-xl p-3 border border-amber-200">
+              <div class="text-xs text-amber-700">มาสาย</div>
+              <div id="kpiLate" class="text-2xl font-bold text-amber-800 mt-0.5">0</div>
+            </div>
+            <button type="button" onclick="openAdvanceLeaveModal({ tab: 'list', sessionId: state.activeSessionId })"
+                    class="text-left bg-violet-50 hover:bg-violet-100 rounded-xl p-3 border border-violet-200 transition cursor-pointer"
+                    title="คลิกเพื่อดูหรือจัดการรายการวันลาล่วงหน้า">
+              <div class="text-xs text-violet-700 flex items-center justify-between gap-1">
+                <span>ลาล่วงหน้า</span>
+                <span class="text-[10px] underline">ดูรายชื่อ</span>
+              </div>
+              <div id="kpiLeave" class="text-2xl font-bold text-violet-800 mt-0.5">0</div>
+            </button>
+            <div class="bg-rose-50 rounded-xl p-3 border border-rose-200 col-span-2 sm:col-span-1">
+              <div class="text-xs text-rose-700">ยังไม่เช็คชื่อ</div>
+              <div id="kpiRemaining" class="text-2xl font-bold text-rose-800 mt-0.5">0</div>
+            </div>
           </div>
+
+          <div id="todayWorkNote" class="text-[11px] sm:text-xs text-slate-600"></div>
         </div>
 
         <!-- Birthday & Upcoming Birthday Alert Bar (v17) -->
@@ -3053,7 +3019,7 @@
       <div id="tpClosedNotice" class="hidden bg-white rounded-2xl shadow-xl p-6 text-center space-y-2">
         <div class="text-3xl">🔒</div>
         <div class="font-bold text-rose-800">ขณะนี้เจ้าหน้าที่ปิดการใช้งานหน้าศูนย์รวมผู้เข้าอบรมชั่วคราว</div>
-        <p class="text-xs text-slate-600">กรุณาติดต่อเจ้าหน้าที่โครงการ หรือสแกน QR เช็คชื่อบนจอหน้าห้องอบรมโดยตรง</p>
+        <p class="text-xs text-slate-600">กรุณาติดต่อเจ้าหน้าที่โครงการที่จุดลงทะเบียนหน้าห้องอบรมโดยตรง</p>
       </div>
 
       <!-- STEP 1: ยืนยันตัวตนครั้งเดียว (รหัส 5 หลัก + 4 ตัวท้ายเบอร์โทร) -->
@@ -3071,18 +3037,20 @@
           <div id="tpQuickNameSuggest" class="hidden space-y-1 max-h-36 overflow-y-auto pt-1"></div>
         </div>
 
-        <form id="tpLoginForm" onsubmit="submitTraineeLogin(event)" class="space-y-3.5 text-sm">
+        <form id="tpLoginForm" novalidate onsubmit="submitTraineeLogin(event)" class="space-y-3.5 text-sm">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผู้เข้าอบรม (5 หลัก)</label>
-            <input id="tpLoginPid" type="text" inputmode="numeric" autocomplete="off" required
+            <input id="tpLoginPid" type="text" inputmode="numeric" autocomplete="off" oninput="clearTraineeLoginFieldError('pid')"
                    placeholder="เช่น 69043"
                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base font-mono font-bold tracking-wider focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+            <p id="tpLoginPidError" role="alert" aria-live="assertive" class="hidden mt-1 text-xs font-semibold text-rose-600"></p>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">เลขท้ายเบอร์โทรศัพท์ 4 หลัก</label>
-            <input id="tpLoginPhone4" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required
+            <input id="tpLoginPhone4" type="password" inputmode="numeric" maxlength="4" autocomplete="off" oninput="clearTraineeLoginFieldError('phone4')"
                    placeholder="••••"
                    class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-center text-xl font-mono tracking-[0.4em] focus:ring-2 focus:ring-blue-600 focus:outline-none" />
+            <p id="tpLoginPhone4Error" role="alert" aria-live="assertive" class="hidden mt-1 text-xs font-semibold text-rose-600"></p>
             <p class="text-[11px] text-slate-400 mt-1">ระบบป้องกันการเดารหัส: กรอกผิดเกิน 5 ครั้งจะล็อกชั่วคราว 10 นาที</p>
           </div>
           <div id="tpLoginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
@@ -3558,7 +3526,7 @@
       <div class="flex items-start justify-between gap-2">
         <div>
           <h3 class="font-bold text-slate-900 text-base">🔗 ลิงก์สำหรับผู้เข้าอบรม (Trainee Portal)</h3>
-          <p class="text-xs text-slate-500 mt-0.5">กดเข้ามาแล้วเห็นเฉพาะ 5 เมนูผู้เข้าอบรม ไม่มีหน้ากรอก PIN เจ้าหน้าที่</p>
+          <p class="text-xs text-slate-500 mt-0.5">กดเข้ามาแล้วเห็นเฉพาะเมนูสำหรับผู้เข้าอบรม ไม่มีหน้ากรอก PIN เจ้าหน้าที่</p>
         </div>
         <button type="button" onclick="closeModal('modalTraineePortalShare')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
       </div>
@@ -5433,6 +5401,28 @@
         errBox.textContent = '';
         errBox.classList.add('hidden');
       }
+      const pinEl = document.getElementById('pinInput');
+      const pinErr = document.getElementById('pinInputError');
+      if (pinEl) {
+        pinEl.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+      }
+      if (pinErr) {
+        pinErr.textContent = '';
+        pinErr.classList.add('hidden');
+      }
+    }
+
+    function showPinFieldError(msg) {
+      const pinEl = document.getElementById('pinInput');
+      const pinErr = document.getElementById('pinInputError');
+      if (pinErr) {
+        pinErr.textContent = msg;
+        pinErr.classList.remove('hidden');
+      }
+      if (pinEl) {
+        pinEl.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+        try { pinEl.focus(); } catch (_e) {}
+      }
     }
 
     function showLoginError(msg) {
@@ -5449,6 +5439,14 @@
       e.preventDefault();
       clearLoginError();
       const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) {
+        showPinFieldError('กรุณากรอกรหัส PIN เจ้าหน้าที่ 6 หลัก');
+        return;
+      }
+      if (!/^\d{6}$/.test(pin)) {
+        showPinFieldError('กรุณากรอกรหัส PIN ให้ครบ 6 หลัก (ตัวเลขเท่านั้น)');
+        return;
+      }
       const btn = document.getElementById('loginBtn');
       btn.disabled = true;
       btn.textContent = 'กำลังตรวจสอบ PIN...';
@@ -5772,6 +5770,20 @@
       }
     }
 
+    function isStaffParticipantUi(p) {
+      if (!p) return false;
+      if (p.IsStaff === true || String(p.IsStaff || '').trim().toUpperCase() === 'TRUE') return true;
+      if (String(p.ParticipantID || '').trim() === '68009') return true;
+      if (String(p.Department || '').trim().toUpperCase() === 'STAFF') return true;
+      return false;
+    }
+
+    function getActiveTraineeParticipantsUi() {
+      return (state.participants || []).filter(function (p) {
+        return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE' && !isStaffParticipantUi(p);
+      });
+    }
+
     function getNormalizedFaceStatus(p) {
       const s = String(p.FaceStatus || '').trim().toUpperCase();
       if (s === 'APPROVED' || s === 'PENDING' || s === 'REJECTED' || s === 'NONE') return s;
@@ -5781,13 +5793,14 @@
     // ==================== Render All Views ====================
     function renderAll() {
       const activeParts = state.participants.filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
-      const approvedFaces = activeParts.filter(function (p) { return getNormalizedFaceStatus(p) === 'APPROVED'; }).length;
+      const activeTrainees = getActiveTraineeParticipantsUi();
+      const approvedFaces = activeTrainees.filter(function (p) { return getNormalizedFaceStatus(p) === 'APPROVED'; }).length;
       document.getElementById('tabPartCount').textContent = activeParts.length;
       document.getElementById('tabSessCount').textContent = state.sessions.length;
       const tabGrpEl = document.getElementById('tabGroupCount');
       if (tabGrpEl) tabGrpEl.textContent = (state.trainingGroups || []).length;
       const tabFaceEl = document.getElementById('tabFaceProgress');
-      if (tabFaceEl) tabFaceEl.textContent = approvedFaces + '/' + activeParts.length;
+      if (tabFaceEl) tabFaceEl.textContent = approvedFaces + '/' + activeTrainees.length;
 
       populateTeamGroupSelects();
       renderSessionSelector();
@@ -5923,40 +5936,44 @@
       if (state.qrInterval) fetchAndRenderQr();
     }
 
-    // ==================== v31 UX-5: แผง "งานวันนี้" ====================
-    function renderTodayPanel() {
+    // ==================== v31 UX-5: แผง "งานวันนี้" (รวมชุดเดียว + วันที่ไทย พ.ศ.) ====================
+    function renderTodayPanel(metricsOpt) {
       const elSession = document.getElementById('todayWorkSession');
       if (!elSession) return;
       const sess = getCurrentSession();
       const cType = getCurrentCheckInType();
-      const activeParts = state.participants.filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
-      const attMap = getAttendanceMapForCurrent();
-      const leaveMap = getLeaveMapForCurrent();
-      let present = 0, late = 0, leave = 0;
-      activeParts.forEach(function (p) {
-        const rec = attMap[p.ParticipantID];
-        if (rec && rec.Status === 'PRESENT') present++;
-        else if (rec && rec.Status === 'LATE') late++;
-        else if (leaveMap[p.ParticipantID]) leave++;
-      });
-      const remaining = Math.max(0, activeParts.length - present - late - leave);
+      let present = 0, late = 0, leave = 0, totalTrainees = 0;
+      if (metricsOpt && typeof metricsOpt.total === 'number') {
+        present = metricsOpt.present;
+        late = metricsOpt.late;
+        leave = metricsOpt.leave;
+        totalTrainees = metricsOpt.total;
+      } else {
+        const activeTrainees = getActiveTraineeParticipantsUi();
+        const attMap = getAttendanceMapForCurrent();
+        const leaveMap = getLeaveMapForCurrent();
+        totalTrainees = activeTrainees.length;
+        activeTrainees.forEach(function (p) {
+          const rec = attMap[p.ParticipantID];
+          if (rec && rec.Status === 'PRESENT') present++;
+          else if (rec && rec.Status === 'LATE') late++;
+          else if (leaveMap[p.ParticipantID]) leave++;
+        });
+      }
       const q = getOfflineQueue().length;
       const setTxt = function (id, v) { const n = document.getElementById(id); if (n) n.textContent = v; };
+      const thaiDateStr = sess ? (formatThaiShortDate(sess.Date) || String(sess.Date || '').trim()) : '';
 
       elSession.textContent = sess
-        ? (String(sess.Date || '').trim() + ' • ' + String(sess.Topic || sess.SessionID || '').trim())
+        ? (thaiDateStr + ' • ' + String(sess.Topic || sess.SessionID || '').trim())
         : 'ยังไม่ได้เลือกรอบอบรม';
-      setTxt('todayWorkRound', sess ? (getCheckInTypeLabel(cType) + ' (' + (present + late) + '/' + activeParts.length + ' คน)') : '-');
-      setTxt('todayWorkPresent', present);
-      setTxt('todayWorkLate', late);
-      setTxt('todayWorkRemaining', remaining);
-      setTxt('todayWorkQueue', q);
+      setTxt('todayWorkRound', sess ? (getCheckInTypeLabel(cType) + ' (' + (present + late) + '/' + totalTrainees + ' คน)') : '-');
 
       const note = document.getElementById('todayWorkNote');
       if (note) {
         const parts = [];
         if (!navigator.onLine) parts.push('ออฟไลน์อยู่: รายการใหม่จะถูกเก็บไว้ในเครื่องก่อน');
-        if (q > 0) parts.push('มี ' + q + ' รายการรอส่งขึ้นชีต (เปิด "ดูรายการค้าง" ที่แถบด้านบนได้ตลอดเวลา)');
+        if (q > 0) parts.push('รอซิงก์ขึ้นชีต ' + q + ' รายการ (กดปุ่ม "ซิงก์" ที่แถบสถานะด้านบนได้)');
         else parts.push('ข้อมูลในเครื่องตรงกับชีตแล้ว');
         if (leave > 0) parts.push('ลาล่วงหน้า ' + leave + ' คน');
         if (state.sessionDuplicateCount > 0) parts.push('สแกนซ้ำระหว่างเปิดหน้านี้ ' + state.sessionDuplicateCount + ' ครั้ง (คงเวลาเดิม ไม่บันทึกทับ)');
@@ -5967,26 +5984,26 @@
     }
 
     function renderKpiAndRecent() {
-      const activeParts = state.participants.filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
+      const activeTrainees = getActiveTraineeParticipantsUi();
       const attMap = getAttendanceMapForCurrent();
       const leaveMap = getLeaveMapForCurrent();
       let present = 0, late = 0, leave = 0;
 
-      activeParts.forEach(function (p) {
+      activeTrainees.forEach(function (p) {
         const rec = attMap[p.ParticipantID];
         if (rec && rec.Status === 'PRESENT') present++;
         else if (rec && rec.Status === 'LATE') late++;
         else if (leaveMap[p.ParticipantID]) leave++;
       });
 
-      document.getElementById('kpiTotal').textContent = activeParts.length;
+      document.getElementById('kpiTotal').textContent = activeTrainees.length;
       document.getElementById('kpiPresent').textContent = present;
       document.getElementById('kpiLate').textContent = late;
       const kpiLeaveEl = document.getElementById('kpiLeave');
       if (kpiLeaveEl) kpiLeaveEl.textContent = leave;
-      document.getElementById('kpiRemaining').textContent = Math.max(0, activeParts.length - present - late - leave);
+      document.getElementById('kpiRemaining').textContent = Math.max(0, activeTrainees.length - present - late - leave);
       renderCurrentLateCutoffBadge();
-      renderTodayPanel();
+      renderTodayPanel({ total: activeTrainees.length, present: present, late: late, leave: leave });
 
       const partById = {};
       state.participants.forEach(function (p) { partById[p.ParticipantID] = p; });
@@ -6201,8 +6218,7 @@
       }
 
       const groups = Array.from(new Set(
-        state.participants
-          .filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; })
+        getActiveTraineeParticipantsUi()
           .map(function (p) { return String(p.Group || '').trim(); })
           .filter(Boolean)
       ));
@@ -6232,8 +6248,7 @@
       const groupFilter = document.getElementById('fBulkGroupFilter') ? document.getElementById('fBulkGroupFilter').value : '';
       const attMap = getAttendanceMapForCurrent();
 
-      const targets = state.participants.filter(function (p) {
-        if (String(p.Status || 'ACTIVE').toUpperCase() !== 'ACTIVE') return false;
+      const targets = getActiveTraineeParticipantsUi().filter(function (p) {
         if (groupFilter && String(p.Group || '').trim() !== groupFilter) return false;
         return true;
       });
@@ -11149,7 +11164,7 @@
     // ==================== Reports, Print A4 & Export ====================
     function openExecSummaryModal() {
       const sess = getCurrentSession();
-      const activeParts = state.participants.filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
+      const activeParts = getActiveTraineeParticipantsUi();
       const attMap = getAttendanceMapForCurrent();
       const leaveMap = getLeaveMapForCurrent();
       let present = 0, late = 0;
@@ -11170,10 +11185,11 @@
       const pct = activeParts.length ? Math.round((checked / activeParts.length) * 1000) / 10 : 0;
       const cType = getCurrentCheckInType();
       const cTypeLabel = getCheckInTypeLabel(cType, false);
+      const sessDateThai = sess ? (formatThaiShortDate(sess.Date) || sess.Date) : '';
       const txtParts = [
         '📊 รายงานยอดลงทะเบียนอบรม',
         (state.config.PROJECT_NAME || 'โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570'),
-        'รอบ: ' + (sess ? sess.SessionID + ' (' + sess.Date + ') ' + sess.Topic : '-'),
+        'รอบ: ' + (sess ? sess.SessionID + ' (' + sessDateThai + ') ' + sess.Topic : '-'),
         'ช่วงเช็คชื่อ: ' + cTypeLabel,
         'สถานที่: ' + (sess ? sess.Location : '-'),
         '--------------------------------',
@@ -11201,7 +11217,7 @@
       const sess = getCurrentSession();
       const attMap = getAttendanceMapForCurrent();
       const leaveMap = getLeaveMapForCurrent();
-      const activeParts = state.participants.filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
+      const activeParts = getActiveTraineeParticipantsUi();
       const rowsHtml = activeParts.map(function (p, i) {
         const rec = attMap[p.ParticipantID];
         const leaveRec = (!rec || (rec.Status !== 'PRESENT' && rec.Status !== 'LATE')) ? leaveMap[p.ParticipantID] : null;
@@ -11325,7 +11341,7 @@
     }
 
     function renderFaceEnrollTab() {
-      const activeParts = state.participants.filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
+      const activeParts = getActiveTraineeParticipantsUi();
       let approved = 0, pending = 0, remaining = 0;
       const byGroup = {};
       const pendingList = [];
@@ -16223,12 +16239,41 @@
       box.classList.remove('hidden');
     }
 
+    function clearTraineeLoginFieldError(field) {
+      const inputId = field === 'pid' ? 'tpLoginPid' : 'tpLoginPhone4';
+      const errId = field === 'pid' ? 'tpLoginPidError' : 'tpLoginPhone4Error';
+      const inp = document.getElementById(inputId);
+      const errEl = document.getElementById(errId);
+      if (inp) inp.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      const errBox = document.getElementById('tpLoginError');
+      if (errBox) errBox.classList.add('hidden');
+    }
+
+    function showTraineeLoginFieldError(field, msg) {
+      const inputId = field === 'pid' ? 'tpLoginPid' : 'tpLoginPhone4';
+      const errId = field === 'pid' ? 'tpLoginPidError' : 'tpLoginPhone4Error';
+      const inp = document.getElementById(inputId);
+      const errEl = document.getElementById(errId);
+      if (inp) inp.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+    }
+
     function pickTraineeLoginHelper(pid, fullName) {
       const pidEl = document.getElementById('tpLoginPid');
       const box = document.getElementById('tpQuickNameSuggest');
       const qEl = document.getElementById('tpQuickNameSearch');
       const phEl = document.getElementById('tpLoginPhone4');
-      if (pidEl) pidEl.value = pid;
+      if (pidEl) {
+        pidEl.value = pid;
+        clearTraineeLoginFieldError('pid');
+      }
       if (qEl) qEl.value = fullName;
       if (box) box.classList.add('hidden');
       if (phEl) phEl.focus();
@@ -16236,13 +16281,28 @@
 
     async function submitTraineeLogin(ev) {
       if (ev) ev.preventDefault();
+      clearTraineeLoginFieldError('pid');
+      clearTraineeLoginFieldError('phone4');
       const pid = (document.getElementById('tpLoginPid').value || '').trim();
       const phoneLast4 = (document.getElementById('tpLoginPhone4').value || '').trim();
       const errBox = document.getElementById('tpLoginError');
       const btn = document.getElementById('btnTpLoginSubmit');
       if (errBox) errBox.classList.add('hidden');
-      if (!pid || !phoneLast4) {
-        if (errBox) { errBox.textContent = 'กรุณากรอกรหัสผู้เข้าอบรม 5 หลัก และเลขท้ายเบอร์โทร 4 หลัก'; errBox.classList.remove('hidden'); }
+      let firstInvalid = '';
+      if (!pid) {
+        showTraineeLoginFieldError('pid', 'กรุณากรอกรหัสผู้เข้าอบรม (5 หลัก)');
+        if (!firstInvalid) firstInvalid = 'tpLoginPid';
+      }
+      if (!phoneLast4) {
+        showTraineeLoginFieldError('phone4', 'กรุณากรอกเลขท้ายเบอร์โทรศัพท์ 4 หลัก');
+        if (!firstInvalid) firstInvalid = 'tpLoginPhone4';
+      } else if (phoneLast4.length < 4) {
+        showTraineeLoginFieldError('phone4', 'กรุณากรอกเลขท้ายเบอร์โทรศัพท์ให้ครบ 4 หลัก');
+        if (!firstInvalid) firstInvalid = 'tpLoginPhone4';
+      }
+      if (firstInvalid) {
+        const target = document.getElementById(firstInvalid);
+        if (target) try { target.focus(); } catch (_e) {}
         return;
       }
       if (btn) { btn.disabled = true; btn.textContent = 'กำลังยืนยันตัวตน...'; }
