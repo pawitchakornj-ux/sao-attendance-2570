@@ -460,7 +460,7 @@
             <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="people">
               <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="participants" onclick="openAdminTab('participants')">4. รายชื่อผู้เข้าอบรม (<span id="tabPartCount">0</span>)</button>
               <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="groups" onclick="openAdminTab('groups')">8. กลุ่ม &amp; เวรภารกิจ (<span id="tabGroupCount">0</span>)</button>
-              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="enroll" onclick="openAdminTab('enroll')">3. ลงทะเบียนใบหน้า (<span id="tabFaceProgress">0/0</span>)</button>
+              <button id="tabBtnEnroll" class="tab-btn hidden px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="enroll" onclick="openAdminTab('enroll')">3. ลงทะเบียนใบหน้า (<span id="tabFaceProgress">0/0</span>) <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
             </div>
             <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="training">
               <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="sessions" onclick="openAdminTab('sessions')">5. ตารางอบรม (<span id="tabSessCount">0</span>)</button>
@@ -468,7 +468,7 @@
               <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="gamification" onclick="openAdminTab('gamification')">10. 🏆 คะแนน &amp; ผลสอบ</button>
             </div>
             <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="welfare">
-              <button id="tabBtnWelfare" class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="welfare" onclick="openAdminTab('welfare')">11. ดูแลผู้เข้าอบรม <span class="ml-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">เจ้าหน้าที่</span></button>
+              <button id="tabBtnWelfare" class="tab-btn hidden px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="welfare" onclick="openAdminTab('welfare')">11. ดูแลผู้เข้าอบรม <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
             </div>
             <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="settings">
               <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="settings" onclick="openAdminTab('settings')">7. ตั้งค่า &amp; สำรองข้อมูล</button>
@@ -2612,7 +2612,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
               <h2 class="font-bold text-slate-900 text-base sm:text-lg">ดูแลผู้เข้าอบรม (อาหารและสุขภาพ)</h2>
-              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ข้อมูลเฉพาะเจ้าหน้าที่ ใช้เพื่อการดูแลระหว่างการอบรมเท่านั้น ไม่แสดงในหน้าผู้เข้าอบรม</p>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ข้อมูลเฉพาะผู้ดูแลระบบ (ADMIN) ใช้เพื่อการดูแลระหว่างการอบรมเท่านั้น ไม่แสดงในหน้าผู้เข้าอบรม และบันทึกประวัติการเปิดดูทุกครั้ง</p>
               <p id="welfareUpdatedAt" class="text-[11px] text-slate-400 mt-0.5"></p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -5604,6 +5604,10 @@
         const isAdminRole = Boolean(state.currentStaff && String(state.currentStaff.Role || '').trim().toUpperCase() === 'ADMIN');
         const officialsTabBtn = document.getElementById('tabBtnOfficials');
         if (officialsTabBtn) officialsTabBtn.classList.toggle('hidden', !isAdminRole);
+        const welfareTabBtn = document.getElementById('tabBtnWelfare');
+        if (welfareTabBtn) welfareTabBtn.classList.toggle('hidden', !isAdminRole);
+        const enrollTabBtn = document.getElementById('tabBtnEnroll');
+        if (enrollTabBtn) enrollTabBtn.classList.toggle('hidden', !isAdminRole);
         const syncBadge = document.getElementById('lastSyncBadge');
         if (syncBadge) syncBadge.textContent = 'ซิงก์ล่าสุด ' + getLocalIsoNow().slice(11, 19);
         onFunModeToggle();
@@ -5653,7 +5657,7 @@
 
     function isAdminGroupAllowed(groupId) {
       const role = state.currentStaff ? String(state.currentStaff.Role || '').trim().toUpperCase() : 'ADMIN';
-      if (groupId === 'welfare') return role === 'ADMIN' || role === 'STAFF';
+      if (groupId === 'welfare') return role === 'ADMIN';
       return true;
     }
 
@@ -5704,8 +5708,15 @@
       }
       if (tabName === 'welfare') {
         const roleNow = state.currentStaff ? String(state.currentStaff.Role || '').trim().toUpperCase() : 'ADMIN';
-        if (roleNow !== 'ADMIN' && roleNow !== 'STAFF') {
-          showToast('ไม่มีสิทธิ์เข้าถึงข้อมูลดูแลผู้เข้าอบรม (เฉพาะเจ้าหน้าที่เท่านั้น)', 'warn');
+        if (roleNow !== 'ADMIN') {
+          showToast('ไม่มีสิทธิ์เข้าถึงข้อมูลดูแลผู้เข้าอบรม (เฉพาะผู้ดูแลระบบ ADMIN เท่านั้น)', 'warn');
+          return;
+        }
+      }
+      if (tabName === 'enroll') {
+        const roleNow = state.currentStaff ? String(state.currentStaff.Role || '').trim().toUpperCase() : 'ADMIN';
+        if (roleNow !== 'ADMIN') {
+          showToast('ไม่มีสิทธิ์เข้าถึงข้อมูลใบหน้า (เฉพาะผู้ดูแลระบบ ADMIN เท่านั้น)', 'warn');
           return;
         }
       }
@@ -5728,7 +5739,7 @@
       if (tabName === 'qr') syncQrTabInfo();
       if (tabName === 'sessions') loadEvaluationBuilderData(false);
       if (tabName === 'enroll') renderFaceEnrollTab();
-      if (tabName === 'scan' || tabName === 'enroll') {
+      if ((tabName === 'scan' || tabName === 'enroll') && isCurrentUserAdminUi()) {
         ensureFacesLoaded().then(function (ok) {
           if (!ok) return;
           const stillActive = document.querySelector('.tab-btn.active');
@@ -8263,6 +8274,10 @@
       const livePill = document.getElementById('kioskLiveInfoPill');
       const manualFloatBtn = document.getElementById('kioskManualScanFloatBtn');
       try {
+        if (!isCurrentUserAdminUi()) {
+          showToast('การสแกนข้อมูลใบหน้าจำกัดเฉพาะผู้ดูแลระบบ (ADMIN) เท่านั้น (บัญชี STAFF ใช้เช็คชื่อด่วนหรือ QR ได้)', 'warn');
+          return;
+        }
         const facesOk = await ensureFacesLoaded();
         if (!facesOk) return;
         state.kioskStream = await openCameraStreamWithFallback('face', state.faceFacingMode || 'user', 1280, 720);
@@ -11015,7 +11030,9 @@
 
       const auditBody = document.getElementById('auditLogTableBody');
       if (state.auditLogs.length === 0) {
-        auditBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">ยังไม่มีประวัติการแก้ไข</td></tr>';
+        auditBody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">' +
+          (isAdmin ? 'ยังไม่มีประวัติการแก้ไข' : 'เฉพาะผู้ดูแลระบบ (ADMIN) เท่านั้นที่ดูประวัติการแก้ไขระบบได้') +
+          '</td></tr>';
       } else {
         auditBody.innerHTML = state.auditLogs.map(function (l) {
           return '<tr>' +
