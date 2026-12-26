@@ -461,6 +461,7 @@
               <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="sessions" onclick="openAdminTab('sessions')">5. ตารางอบรม (<span id="tabSessCount">0</span>)</button>
               <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="summary" onclick="openAdminTab('summary')">6. สรุปชั่วโมง &amp; วุฒิบัตร</button>
               <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="gamification" onclick="openAdminTab('gamification')">10. 🏆 คะแนน &amp; ผลสอบ</button>
+              <button class="tab-btn px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="submissionCheck" onclick="openAdminTab('submissionCheck')">12. 📋 เทียบรายชื่อส่งงาน</button>
             </div>
             <div class="tab-group-panel hidden flex-wrap items-center gap-1.5" data-tabgroup="welfare">
               <button id="tabBtnWelfare" class="tab-btn hidden px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition hover:bg-slate-100" data-tab="welfare" onclick="openAdminTab('welfare')">11. ดูแลผู้เข้าอบรม <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ADMIN</span></button>
@@ -2668,6 +2669,112 @@
         <!-- Sub: ภาพรวม -->
         <div id="welfareSubOverview" class="hidden space-y-3">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3" id="welfareOverviewGrid"></div>
+        </div>
+      </div>
+
+      <!-- ===== TAB 12: เทียบรายชื่อส่งงาน (วางรายชื่อจาก Google Sheets แล้วคัดลอกคนยังไม่ส่ง) ===== -->
+      <div id="tab-submissionCheck" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">📋 เทียบรายชื่อส่งงาน (เฉพาะหน้าเว็บ ไม่แก้ข้อมูลในชีต)</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ก๊อบคอลัมน์รายชื่อจาก Google Sheets (เช่น ผลจาก Google Form) มาวางเพื่อเทียบกับผู้เข้าอบรมตัวจริงทั้งหมด <span id="subCheckTotalTraineesBadge" class="font-bold text-slate-700">107</span> คน และคัดลอกรายชื่อคนที่ยังไม่ส่งได้ทันที</p>
+            </div>
+            <button type="button" onclick="clearSubmissionCheck()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">🧹 ล้างข้อมูล</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- ซ้าย: ช่องวางรายชื่อ -->
+            <div class="lg:col-span-5 space-y-3">
+              <div>
+                <label for="subCheckTaskTitle" class="block text-xs font-bold text-slate-700 mb-1">ชื่องาน / หัวข้อ (ไม่บังคับ — ใช้เป็นหัวข้อตอนคัดลอกส่ง LINE)</label>
+                <input id="subCheckTaskTitle" type="text" placeholder="เช่น ส่งใบประกาศฯ EL02 จริยธรรม หรือ แบบประเมินรอบเช้า"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="subCheckPasteInput" class="block text-xs font-bold text-slate-700">วางรายชื่อที่ก๊อบมาจาก Google Sheets (Ctrl+V)</label>
+                  <span id="subCheckRawLineHint" class="text-[11px] text-slate-400">0 แถว</span>
+                </div>
+                <textarea id="subCheckPasteInput" rows="12" oninput="runSubmissionCheck()"
+                          placeholder="วางคอลัมน์รายชื่อจาก Google Sheets ได้เลย เช่น&#10;เลือกชื่อของตนเอง&#10;69017 นางสาวจินดา จันทรเมฆินทร์&#10;69029 นางสาวพัชรี จิตสำราญ&#10;69095 นายคณวัฒน์ อนันต์สิทธิพร&#10;&#10;(รองรับทั้งแบบ รหัส+ชื่อ, รหัส 5 หลักอย่างเดียว, หรือชื่อ-นามสกุลอย่างเดียว)"
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono leading-relaxed focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                <p class="text-[11px] text-slate-500 mt-1">ระบบตัดแถวหัวตาราง (เช่น "เลือกชื่อของตนเอง") และตัดรายชื่อซ้ำให้อัตโนมัติ</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="runSubmissionCheck()" class="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold shadow-sm">🔍 เทียบรายชื่อ</button>
+              </div>
+            </div>
+
+            <!-- ขวา: สรุปผล + คัดลอก + ตารางผลลัพธ์ 3 กลุ่ม -->
+            <div class="lg:col-span-7 space-y-3">
+              <!-- KPI 4 ช่อง -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] text-slate-500">เป้าหมายในรุ่น</div>
+                  <div id="subCheckKpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5">0</div>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                  <div class="text-[11px] text-rose-700 font-semibold">ยังไม่ส่ง / ไม่พบ</div>
+                  <div id="subCheckKpiMissing" class="text-xl font-extrabold text-rose-800 mt-0.5">0</div>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-[11px] text-emerald-700 font-semibold">ส่งแล้ว / พบชื่อ</div>
+                  <div id="subCheckKpiMatched" class="text-xl font-extrabold text-emerald-800 mt-0.5">0</div>
+                  <div id="subCheckKpiDupSub" class="text-[10px] text-emerald-700 mt-0.5"></div>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                  <div class="text-[11px] text-amber-700 font-semibold">อ่านไม่ออก / นอกรุ่น</div>
+                  <div id="subCheckKpiUnmatched" class="text-xl font-extrabold text-amber-800 mt-0.5">0</div>
+                </div>
+              </div>
+
+              <!-- กล่องตั้งค่า + ปุ่มคัดลอกส่ง LINE -->
+              <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-700">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+                    <input id="subCheckCopyByGroup" type="checkbox" checked class="w-4 h-4 accent-rose-600" />
+                    <span>จัดเรียงตามกลุ่ม 1–10</span>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+                    <input id="subCheckCopyWithId" type="checkbox" checked class="w-4 h-4 accent-rose-600" />
+                    <span>ใส่รหัส 5 หลักนำหน้า</span>
+                  </label>
+                </div>
+                <button id="btnSubCheckCopyMissing" type="button" onclick="copySubmissionMissingList()"
+                        class="min-h-[42px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <span>📋 คัดลอกรายชื่อคนที่ยังไม่ส่ง (<span id="subCheckCopyCount">0</span>)</span>
+                </button>
+              </div>
+
+              <!-- ตัวกรอง + แท็บผลลัพธ์ 3 กลุ่ม -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button id="btnSubCheckTabMissing" type="button" onclick="switchSubmissionCheckSubTab('missing')"
+                          class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition">❌ ยังไม่ส่ง (<span id="subCheckTabMissingCnt">0</span>)</button>
+                  <button id="btnSubCheckTabMatched" type="button" onclick="switchSubmissionCheckSubTab('matched')"
+                          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">✅ ส่งแล้ว (<span id="subCheckTabMatchedCnt">0</span>)</button>
+                  <button id="btnSubCheckTabUnmatched" type="button" onclick="switchSubmissionCheckSubTab('unmatched')"
+                          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">⚠️ อ่านไม่ออก (<span id="subCheckTabUnmatchedCnt">0</span>)</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 flex-1 justify-end min-w-[220px]">
+                  <select id="subCheckGroupFilter" onchange="renderSubmissionCheckResults()"
+                          class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                    <option value="">ทุกกลุ่มหลัก (1–10)</option>
+                  </select>
+                  <input id="subCheckResultSearch" type="text" oninput="renderSubmissionCheckResults()" placeholder="ค้นหาในผลลัพธ์..."
+                         class="w-full sm:w-44 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                </div>
+              </div>
+
+              <!-- รายการผลลัพธ์ -->
+              <div id="subCheckResultBox" class="rounded-2xl border border-slate-200 bg-white overflow-hidden max-h-[480px] overflow-y-auto">
+                <div class="p-6 text-center text-xs sm:text-sm text-slate-400">วางรายชื่อทางซ้ายเพื่อเริ่มเทียบกับผู้เข้าอบรมทั้งรุ่น</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </main>
@@ -5620,7 +5727,7 @@
     const ADMIN_TAB_GROUPS = [
       { id: 'checkin', tabs: ['scan', 'qr'] },
       { id: 'people', tabs: ['participants', 'groups', 'enroll'] },
-      { id: 'training', tabs: ['sessions', 'summary', 'gamification'] },
+      { id: 'training', tabs: ['sessions', 'summary', 'gamification', 'submissionCheck'] },
       { id: 'welfare', tabs: ['welfare'] },
       { id: 'settings', tabs: ['settings', 'officials'] }
     ];
@@ -5728,6 +5835,7 @@
       if (tabName === 'groups') renderGroupsTab();
       if (tabName === 'officials' && !state.officialsLoaded) loadSaoOfficials(1);
       if (tabName === 'gamification') loadGamificationAdmin(false);
+      if (tabName === 'submissionCheck') runSubmissionCheck();
       if (tabName === 'welfare') {
         renderWelfareTab();
         if (!welfareState.loaded && !welfareState.loading) loadWelfareData(false);
@@ -14776,6 +14884,7 @@
       };
       fillFilterSel('partTeamGroupFilter', 'ทุกกลุ่มหลัก');
       fillFilterSel('summaryTeamGroupFilter', 'ทุกกลุ่มหลัก');
+      fillFilterSel('subCheckGroupFilter', 'ทุกกลุ่มหลัก (1–10)');
 
       const fillGroupPickSel = function (id, placeholder, includeClassRep) {
         const el = document.getElementById(id);
@@ -18619,6 +18728,419 @@
       } finally {
         if (btnEl) btnEl.disabled = false;
       }
+    }
+
+    // ==================== 12. เทียบรายชื่อส่งงาน (หน้าเว็บอย่างเดียว ไม่แก้ชีต) ====================
+    const submissionCheckState = {
+      subTab: 'missing',
+      missing: [],
+      matched: [],
+      unmatched: [],
+      duplicateTotal: 0,
+      totalTargets: 0,
+      rawNonEmptyCount: 0
+    };
+
+    const SUB_CHECK_HEADERS = {
+      'เลือกชื่อของตนเอง': true,
+      'เลือกชื่อ': true,
+      'ชื่อ-นามสกุล': true,
+      'ชื่อ - นามสกุล': true,
+      'ชื่อ-สกุล': true,
+      'ชื่อสกุล': true,
+      'รายชื่อ': true,
+      'ผู้เข้าอบรม': true,
+      'ชื่อผู้เข้าอบรม': true,
+      'รหัส': true,
+      'รหัสผู้เข้าอบรม': true,
+      'รหัสประจำตัว': true,
+      'ลำดับ': true,
+      'ประทับเวลา': true,
+      'timestamp': true,
+      'fullname': true,
+      'full name': true,
+      'name': true,
+      'participantid': true,
+      'participant': true,
+      'ชื่อ': true
+    };
+
+    function cleanSubmissionRawText(str) {
+      return String(str || '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stripThaiNamePrefix(str) {
+      return cleanSubmissionRawText(str)
+        .replace(/^(?:ว่าที่\s*ร\.ต\.|ว่าที่ร้อยตรี|นางสาว|น\.ส\.|นาง|นาย|ดร\.|พ\.ต\.|ร\.อ\.|ร\.ท\.|ร\.ต\.|จ\.ส\.อ\.|ส\.อ\.)\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function isSubmissionHeaderLine(cleaned) {
+      if (!cleaned) return true;
+      const lower = cleaned.toLowerCase();
+      if (SUB_CHECK_HEADERS[lower]) return true;
+      const cells = cleaned.split('\t').map(function (c) { return cleanSubmissionRawText(c).toLowerCase(); }).filter(Boolean);
+      if (cells.length > 1 && cells.every(function (c) { return SUB_CHECK_HEADERS[c]; })) return true;
+      return false;
+    }
+
+    function buildSubmissionTraineeLookups() {
+      const targets = getActiveTraineeParticipantsUi().slice().sort(function (a, b) {
+        return String(a.ParticipantID || '').localeCompare(String(b.ParticipantID || ''));
+      });
+      const idMap = {};
+      const fullNameMap = {};
+      const bareNameMap = {};
+      const bareCounts = {};
+
+      targets.forEach(function (p) {
+        const pid = String(p.ParticipantID || '').trim();
+        if (pid) idMap[pid] = p;
+        const fullNorm = cleanSubmissionRawText(p.FullName).toLowerCase();
+        if (fullNorm) fullNameMap[fullNorm] = p;
+        const bare = stripThaiNamePrefix(p.FullName);
+        if (bare) bareCounts[bare] = (bareCounts[bare] || 0) + 1;
+      });
+      targets.forEach(function (p) {
+        const bare = stripThaiNamePrefix(p.FullName);
+        if (bare && bareCounts[bare] === 1) bareNameMap[bare] = p;
+      });
+      return { targets: targets, idMap: idMap, fullNameMap: fullNameMap, bareNameMap: bareNameMap };
+    }
+
+    function matchSubmissionLineToTrainee(rawLine, lookups) {
+      const cells = String(rawLine || '').split('\t').map(cleanSubmissionRawText).filter(Boolean);
+      const candidates = cells.length > 1 ? cells.concat([cells.join(' ')]) : [cleanSubmissionRawText(rawLine)];
+
+      for (let i = 0; i < candidates.length; i++) {
+        const idMatches = candidates[i].match(/\b(\d{5})\b/g);
+        if (idMatches) {
+          for (let j = 0; j < idMatches.length; j++) {
+            if (lookups.idMap[idMatches[j]]) {
+              return { participant: lookups.idMap[idMatches[j]], via: 'รหัส 5 หลัก' };
+            }
+          }
+        }
+      }
+
+      for (let i = 0; i < candidates.length; i++) {
+        const textNoId = cleanSubmissionRawText(candidates[i].replace(/\b\d{5}\b/g, ' '));
+        if (!textNoId || /^\d+$/.test(textNoId)) continue;
+        const fullKey = textNoId.toLowerCase();
+        if (lookups.fullNameMap[fullKey]) {
+          return { participant: lookups.fullNameMap[fullKey], via: 'ชื่อ-สกุล' };
+        }
+        const bareKey = stripThaiNamePrefix(textNoId);
+        if (bareKey && lookups.bareNameMap[bareKey]) {
+          return { participant: lookups.bareNameMap[bareKey], via: 'ชื่อ-สกุล' };
+        }
+      }
+
+      const joined = cleanSubmissionRawText(rawLine);
+      const anyFive = joined.match(/\b(\d{5})\b/);
+      let reason = 'ไม่พบชื่อในรายชื่อผู้เข้าอบรม';
+      if (anyFive && anyFive[1] === '68009') reason = 'รหัสเจ้าหน้าที่ (ไม่นับในยอดผู้เข้าอบรม)';
+      else if (anyFive) reason = 'ไม่พบรหัส ' + anyFive[1] + ' ในรุ่น 2570';
+      return { participant: null, reason: reason };
+    }
+
+    function getSubmissionGroupOrderMap() {
+      const orderMap = {};
+      getSortedTrainingGroups().forEach(function (g, idx) {
+        orderMap[String(g.GroupID || '').trim().toUpperCase()] = idx;
+      });
+      return orderMap;
+    }
+
+    function sortTraineesByGroupAndId(list) {
+      const orderMap = getSubmissionGroupOrderMap();
+      return list.slice().sort(function (a, b) {
+        const ga = String(a.TeamGroupID || '').trim().toUpperCase();
+        const gb = String(b.TeamGroupID || '').trim().toUpperCase();
+        const oa = Object.prototype.hasOwnProperty.call(orderMap, ga) ? orderMap[ga] : 999;
+        const ob = Object.prototype.hasOwnProperty.call(orderMap, gb) ? orderMap[gb] : 999;
+        if (oa !== ob) return oa - ob;
+        return String(a.ParticipantID || '').localeCompare(String(b.ParticipantID || ''));
+      });
+    }
+
+    function runSubmissionCheck() {
+      const inputEl = document.getElementById('subCheckPasteInput');
+      const rawText = inputEl ? inputEl.value : '';
+      const rawLines = rawText.split(/\r?\n/);
+      const nonEmptyLines = rawLines.map(function (ln, idx) {
+        return { lineNo: idx + 1, raw: ln, cleaned: cleanSubmissionRawText(ln) };
+      }).filter(function (item) {
+        return item.cleaned !== '';
+      });
+
+      const hintEl = document.getElementById('subCheckRawLineHint');
+      if (hintEl) hintEl.textContent = nonEmptyLines.length + ' แถว';
+
+      const lookups = buildSubmissionTraineeLookups();
+      const matchedMap = {};
+      const unmatched = [];
+      let duplicateTotal = 0;
+
+      nonEmptyLines.forEach(function (item) {
+        if (isSubmissionHeaderLine(item.cleaned)) return;
+        const hit = matchSubmissionLineToTrainee(item.raw, lookups);
+        if (hit.participant) {
+          const pid = String(hit.participant.ParticipantID || '').trim();
+          if (!matchedMap[pid]) {
+            matchedMap[pid] = {
+              participant: hit.participant,
+              count: 1,
+              firstLineNo: item.lineNo,
+              via: hit.via
+            };
+          } else {
+            matchedMap[pid].count += 1;
+            duplicateTotal += 1;
+          }
+        } else {
+          unmatched.push({ lineNo: item.lineNo, text: item.cleaned, reason: hit.reason });
+        }
+      });
+
+      const missing = [];
+      const matched = [];
+      lookups.targets.forEach(function (p) {
+        const pid = String(p.ParticipantID || '').trim();
+        if (matchedMap[pid]) matched.push(matchedMap[pid]);
+        else missing.push(p);
+      });
+
+      submissionCheckState.missing = sortTraineesByGroupAndId(missing);
+      submissionCheckState.matched = matched.slice().sort(function (a, b) {
+        if (b.count !== a.count) return b.count - a.count;
+        return String(a.participant.ParticipantID || '').localeCompare(String(b.participant.ParticipantID || ''));
+      });
+      submissionCheckState.unmatched = unmatched;
+      submissionCheckState.duplicateTotal = duplicateTotal;
+      submissionCheckState.totalTargets = lookups.targets.length;
+      submissionCheckState.rawNonEmptyCount = nonEmptyLines.length;
+
+      const totalBadge = document.getElementById('subCheckTotalTraineesBadge');
+      if (totalBadge) totalBadge.textContent = String(lookups.targets.length);
+      document.getElementById('subCheckKpiTotal').textContent = String(lookups.targets.length);
+      document.getElementById('subCheckKpiMissing').textContent = String(submissionCheckState.missing.length);
+      document.getElementById('subCheckKpiMatched').textContent = String(submissionCheckState.matched.length);
+      document.getElementById('subCheckKpiUnmatched').textContent = String(submissionCheckState.unmatched.length);
+      const dupSub = document.getElementById('subCheckKpiDupSub');
+      if (dupSub) dupSub.textContent = duplicateTotal > 0 ? ('พบส่งซ้ำ +' + duplicateTotal + ' แถว') : '';
+
+      document.getElementById('subCheckTabMissingCnt').textContent = String(submissionCheckState.missing.length);
+      document.getElementById('subCheckTabMatchedCnt').textContent = String(submissionCheckState.matched.length);
+      document.getElementById('subCheckTabUnmatchedCnt').textContent = String(submissionCheckState.unmatched.length);
+
+      renderSubmissionCheckResults();
+    }
+
+    function switchSubmissionCheckSubTab(subTab) {
+      submissionCheckState.subTab = (subTab === 'matched' || subTab === 'unmatched') ? subTab : 'missing';
+      const tabs = [
+        { id: 'btnSubCheckTabMissing', key: 'missing', activeCls: 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition' },
+        { id: 'btnSubCheckTabMatched', key: 'matched', activeCls: 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition' },
+        { id: 'btnSubCheckTabUnmatched', key: 'unmatched', activeCls: 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white transition' }
+      ];
+      tabs.forEach(function (t) {
+        const el = document.getElementById(t.id);
+        if (!el) return;
+        el.className = submissionCheckState.subTab === t.key
+          ? t.activeCls
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+      });
+      renderSubmissionCheckResults();
+    }
+
+    function getFilteredSubmissionMissingList() {
+      const grpEl = document.getElementById('subCheckGroupFilter');
+      const grpFilter = grpEl ? String(grpEl.value || '').trim().toUpperCase() : '';
+      return submissionCheckState.missing.filter(function (p) {
+        const gid = String(p.TeamGroupID || '').trim().toUpperCase();
+        if (grpFilter === '__NONE__' && gid !== '') return false;
+        if (grpFilter && grpFilter !== '__NONE__' && gid !== grpFilter) return false;
+        return true;
+      });
+    }
+
+    function renderSubmissionCheckResults() {
+      const box = document.getElementById('subCheckResultBox');
+      if (!box) return;
+      const grpEl = document.getElementById('subCheckGroupFilter');
+      const qEl = document.getElementById('subCheckResultSearch');
+      const grpFilter = grpEl ? String(grpEl.value || '').trim().toUpperCase() : '';
+      const q = qEl ? String(qEl.value || '').trim().toLowerCase() : '';
+
+      const copyCntEl = document.getElementById('subCheckCopyCount');
+      const copyList = getFilteredSubmissionMissingList();
+      if (copyCntEl) copyCntEl.textContent = String(copyList.length);
+
+      const matchesFilter = function (p) {
+        const gid = String(p.TeamGroupID || '').trim().toUpperCase();
+        if (grpFilter === '__NONE__' && gid !== '') return false;
+        if (grpFilter && grpFilter !== '__NONE__' && gid !== grpFilter) return false;
+        if (!q) return true;
+        const gObj = gid ? getTeamGroupById(gid) : null;
+        const hay = [p.ParticipantID, p.FullName, p.Nickname, p.Department, gObj ? gObj.GroupName : ''].join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      };
+
+      if (submissionCheckState.subTab === 'missing') {
+        const rows = submissionCheckState.missing.filter(matchesFilter);
+        if (submissionCheckState.totalTargets === 0) {
+          box.innerHTML = '<div class="p-6 text-center text-xs sm:text-sm text-slate-400">ยังไม่มีข้อมูลผู้เข้าอบรมในระบบ</div>';
+          return;
+        }
+        if (rows.length === 0) {
+          box.innerHTML = '<div class="p-6 text-center text-xs sm:text-sm text-emerald-700 font-semibold">🎉 ไม่พบรายชื่อค้างส่งตามเงื่อนไขที่เลือก</div>';
+          return;
+        }
+        box.innerHTML = '<div class="divide-y divide-slate-100">' + rows.map(function (p, idx) {
+          const teamBadge = renderTeamGroupBadgeHtml(p.TeamGroupID, p.TeamRole, true);
+          return '<div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-rose-50/40">' +
+            '<div class="min-w-0 flex items-center gap-2.5">' +
+              '<span class="w-6 text-right text-[11px] text-slate-400 font-mono shrink-0">' + (idx + 1) + '.</span>' +
+              '<div class="min-w-0">' +
+                '<div class="text-xs sm:text-sm font-semibold text-slate-900"><span class="font-mono text-rose-700 mr-1.5">' + escHtml(p.ParticipantID || '-') + '</span>' + escHtml(p.FullName || '-') + (p.Nickname ? ' <span class="text-slate-500 font-normal">(' + escHtml(p.Nickname) + ')</span>' : '') + '</div>' +
+                '<div class="text-[11px] text-slate-500 truncate">' + escHtml(p.Department || '-') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="shrink-0">' + (teamBadge || '<span class="text-[10px] text-slate-400">ยังไม่สังกัดกลุ่ม</span>') + '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+        return;
+      }
+
+      if (submissionCheckState.subTab === 'matched') {
+        const rows = submissionCheckState.matched.filter(function (m) { return matchesFilter(m.participant); });
+        if (rows.length === 0) {
+          box.innerHTML = '<div class="p-6 text-center text-xs sm:text-sm text-slate-400">ยังไม่มีรายชื่อที่ตรงกับข้อมูลที่วาง</div>';
+          return;
+        }
+        box.innerHTML = '<div class="divide-y divide-slate-100">' + rows.map(function (m, idx) {
+          const p = m.participant;
+          const teamBadge = renderTeamGroupBadgeHtml(p.TeamGroupID, p.TeamRole, true);
+          const dupBadge = m.count > 1
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold">ส่งซ้ำ ' + m.count + ' ครั้ง</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ พบแล้ว</span>';
+          return '<div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-emerald-50/40">' +
+            '<div class="min-w-0 flex items-center gap-2.5">' +
+              '<span class="w-6 text-right text-[11px] text-slate-400 font-mono shrink-0">' + (idx + 1) + '.</span>' +
+              '<div class="min-w-0">' +
+                '<div class="text-xs sm:text-sm font-semibold text-slate-900"><span class="font-mono text-emerald-700 mr-1.5">' + escHtml(p.ParticipantID || '-') + '</span>' + escHtml(p.FullName || '-') + '</div>' +
+                '<div class="text-[11px] text-slate-500">แถวที่ ' + m.firstLineNo + ' • เทียบจาก' + escHtml(m.via) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' + teamBadge + dupBadge + '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+        return;
+      }
+
+      const unmRows = submissionCheckState.unmatched.filter(function (u) {
+        if (!q) return true;
+        return (u.text + ' ' + u.reason).toLowerCase().indexOf(q) >= 0;
+      });
+      if (unmRows.length === 0) {
+        box.innerHTML = '<div class="p-6 text-center text-xs sm:text-sm text-slate-400">ไม่มีรายการที่อ่านไม่ออกหรือไม่พบในรุ่น</div>';
+        return;
+      }
+      box.innerHTML = '<div class="divide-y divide-slate-100">' + unmRows.map(function (u) {
+        return '<div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-amber-50/30">' +
+          '<div class="min-w-0">' +
+            '<div class="text-xs sm:text-sm font-semibold text-slate-900 break-all">' + escHtml(u.text) + '</div>' +
+            '<div class="text-[11px] text-amber-800">แถวที่ ' + u.lineNo + ' • ' + escHtml(u.reason) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+
+    function copySubmissionMissingList() {
+      const missing = getFilteredSubmissionMissingList();
+      if (!missing.length) {
+        showToast('ไม่มีรายชื่อคนที่ยังไม่ส่งตามตัวกรองที่เลือก', 'info');
+        return;
+      }
+      const taskTitleEl = document.getElementById('subCheckTaskTitle');
+      const taskTitle = taskTitleEl ? cleanSubmissionRawText(taskTitleEl.value) : '';
+      const byGroup = Boolean(document.getElementById('subCheckCopyByGroup') && document.getElementById('subCheckCopyByGroup').checked);
+      const withId = Boolean(document.getElementById('subCheckCopyWithId') && document.getElementById('subCheckCopyWithId').checked);
+      const grpEl = document.getElementById('subCheckGroupFilter');
+      const grpVal = grpEl ? String(grpEl.value || '').trim().toUpperCase() : '';
+      const grpFilterLabel = grpVal && grpVal !== '__NONE__' ? ((getTeamGroupById(grpVal) || {}).GroupName || grpVal) : (grpVal === '__NONE__' ? 'ยังไม่สังกัดกลุ่ม' : '');
+
+      const formatPerson = function (p) {
+        const pid = String(p.ParticipantID || '').trim();
+        const name = String(p.FullName || '').trim();
+        return withId ? (pid + ' ' + name) : name;
+      };
+
+      const lines = [
+        taskTitle ? ('📣 แจ้งติดตามการส่งงาน: ' + taskTitle) : '📣 รายชื่อผู้เข้าอบรมที่ยังไม่พบการส่งงาน',
+        grpFilterLabel ? ('กลุ่มที่กรอง: ' + grpFilterLabel + ' • คงเหลือ ' + missing.length + ' ท่าน') : ('คงเหลือทั้งหมด ' + missing.length + ' ท่าน (จาก ' + submissionCheckState.totalTargets + ' ท่าน)'),
+        '--------------------------------'
+      ];
+
+      if (byGroup) {
+        const orderMap = getSubmissionGroupOrderMap();
+        const grouped = {};
+        missing.forEach(function (p) {
+          const gid = String(p.TeamGroupID || '').trim().toUpperCase();
+          const key = gid || '__NONE__';
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push(formatPerson(p));
+        });
+        Object.keys(grouped).sort(function (a, b) {
+          const oa = Object.prototype.hasOwnProperty.call(orderMap, a) ? orderMap[a] : 999;
+          const ob = Object.prototype.hasOwnProperty.call(orderMap, b) ? orderMap[b] : 999;
+          return oa - ob;
+        }).forEach(function (key) {
+          const gName = key === '__NONE__' ? 'ยังไม่สังกัดกลุ่ม' : ((getTeamGroupById(key) || {}).GroupName || key);
+          lines.push('\n📌 ' + gName + ' (' + grouped[key].length + ' ท่าน):');
+          grouped[key].forEach(function (item, idx) {
+            lines.push((idx + 1) + '. ' + item);
+          });
+        });
+      } else {
+        missing.slice().sort(function (a, b) {
+          return String(a.ParticipantID || '').localeCompare(String(b.ParticipantID || ''));
+        }).forEach(function (p, idx) {
+          lines.push((idx + 1) + '. ' + formatPerson(p));
+        });
+      }
+
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(function () { showToast('คัดลอกรายชื่อคนที่ยังไม่ส่ง (' + missing.length + ' ท่าน) พร้อมส่ง LINE แล้ว', 'success'); })
+          .catch(function () {
+            document.getElementById('execSummaryText').value = text;
+            document.getElementById('modalExecSummary').classList.remove('hidden');
+          });
+      } else {
+        document.getElementById('execSummaryText').value = text;
+        document.getElementById('modalExecSummary').classList.remove('hidden');
+      }
+    }
+
+    function clearSubmissionCheck() {
+      const pasteEl = document.getElementById('subCheckPasteInput');
+      const titleEl = document.getElementById('subCheckTaskTitle');
+      const searchEl = document.getElementById('subCheckResultSearch');
+      const grpEl = document.getElementById('subCheckGroupFilter');
+      if (pasteEl) pasteEl.value = '';
+      if (titleEl) titleEl.value = '';
+      if (searchEl) searchEl.value = '';
+      if (grpEl) grpEl.value = '';
+      switchSubmissionCheckSubTab('missing');
+      runSubmissionCheck();
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
