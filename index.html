@@ -2775,6 +2775,10 @@
                     <input id="subCheckCopyWithId" type="checkbox" checked class="w-4 h-4 accent-rose-600" />
                     <span>ใส่รหัส 5 หลักนำหน้า</span>
                   </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+                    <input id="subCheckCopyWithDept" type="checkbox" class="w-4 h-4 accent-rose-600" />
+                    <span>ใส่สังกัด</span>
+                  </label>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <button id="btnSubCheckCopyDuplicates" type="button" onclick="copySubmissionDuplicatesList()"
@@ -19110,6 +19114,16 @@
       return filterSubmissionByGroup(submissionCheckState.duplicates, function (m) { return m.participant; });
     }
 
+    function renderSubmissionPhoneSuffixHtml(phone) {
+      const raw = String(phone || '').trim();
+      if (!raw) return '';
+      const digits = raw.replace(/[^0-9+]/g, '');
+      if (digits) {
+        return ' <span class="text-slate-300 font-normal">•</span> <a href="tel:' + escHtml(digits) + '" class="text-[11px] sm:text-xs font-normal text-sky-700 hover:underline whitespace-nowrap" title="แตะเพื่อโทร">' + escHtml(raw) + '</a>';
+      }
+      return ' <span class="text-slate-300 font-normal">•</span> <span class="text-[11px] sm:text-xs font-normal text-slate-500 whitespace-nowrap">' + escHtml(raw) + '</span>';
+    }
+
     function renderSubmissionMatchedOrDupRow(m, idx, isDupView) {
       const p = m.participant;
       const teamBadge = renderTeamGroupBadgeHtml(p.TeamGroupID, p.TeamRole, true);
@@ -19121,11 +19135,12 @@
         : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ พบแล้ว</span>';
       const hoverCls = isDupView ? 'bg-orange-50/30 hover:bg-orange-50/70' : 'hover:bg-emerald-50/40';
       const idColor = isDupView ? 'text-orange-700' : 'text-emerald-700';
+      const phoneHtml = renderSubmissionPhoneSuffixHtml(p.Phone);
       return '<div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ' + hoverCls + '">' +
         '<div class="min-w-0 flex items-center gap-2.5">' +
           '<span class="w-6 text-right text-[11px] text-slate-400 font-mono shrink-0">' + (idx + 1) + '.</span>' +
           '<div class="min-w-0">' +
-            '<div class="text-xs sm:text-sm font-semibold text-slate-900"><span class="font-mono ' + idColor + ' mr-1.5">' + escHtml(p.ParticipantID || '-') + '</span>' + escHtml(p.FullName || '-') + (p.Nickname ? ' <span class="text-slate-500 font-normal">(' + escHtml(p.Nickname) + ')</span>' : '') + '</div>' +
+            '<div class="text-xs sm:text-sm font-semibold text-slate-900"><span class="font-mono ' + idColor + ' mr-1.5">' + escHtml(p.ParticipantID || '-') + '</span>' + escHtml(p.FullName || '-') + (p.Nickname ? ' <span class="text-slate-500 font-normal">(' + escHtml(p.Nickname) + ')</span>' : '') + phoneHtml + '</div>' +
             '<div class="text-[11px] text-slate-500">' + escHtml(rowsLabel) + ' • เทียบจาก' + escHtml(m.via) + '</div>' +
           '</div>' +
         '</div>' +
@@ -19155,7 +19170,7 @@
         if (grpFilter && grpFilter !== '__NONE__' && gid !== grpFilter) return false;
         if (!q) return true;
         const gObj = gid ? getTeamGroupById(gid) : null;
-        const hay = [p.ParticipantID, p.FullName, p.Nickname, p.Department, gObj ? gObj.GroupName : ''].join(' ').toLowerCase();
+        const hay = [p.ParticipantID, p.FullName, p.Nickname, p.Phone, p.Department, gObj ? gObj.GroupName : ''].join(' ').toLowerCase();
         return hay.indexOf(q) >= 0;
       };
 
@@ -19171,11 +19186,12 @@
         }
         box.innerHTML = '<div class="divide-y divide-slate-100">' + rows.map(function (p, idx) {
           const teamBadge = renderTeamGroupBadgeHtml(p.TeamGroupID, p.TeamRole, true);
+          const phoneHtml = renderSubmissionPhoneSuffixHtml(p.Phone);
           return '<div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 hover:bg-rose-50/40">' +
             '<div class="min-w-0 flex items-center gap-2.5">' +
               '<span class="w-6 text-right text-[11px] text-slate-400 font-mono shrink-0">' + (idx + 1) + '.</span>' +
               '<div class="min-w-0">' +
-                '<div class="text-xs sm:text-sm font-semibold text-slate-900"><span class="font-mono text-rose-700 mr-1.5">' + escHtml(p.ParticipantID || '-') + '</span>' + escHtml(p.FullName || '-') + (p.Nickname ? ' <span class="text-slate-500 font-normal">(' + escHtml(p.Nickname) + ')</span>' : '') + '</div>' +
+                '<div class="text-xs sm:text-sm font-semibold text-slate-900"><span class="font-mono text-rose-700 mr-1.5">' + escHtml(p.ParticipantID || '-') + '</span>' + escHtml(p.FullName || '-') + (p.Nickname ? ' <span class="text-slate-500 font-normal">(' + escHtml(p.Nickname) + ')</span>' : '') + phoneHtml + '</div>' +
                 '<div class="text-[11px] text-slate-500 truncate">' + escHtml(p.Department || '-') + '</div>' +
               '</div>' +
             '</div>' +
@@ -19232,6 +19248,7 @@
       const taskTitle = taskTitleEl ? cleanSubmissionRawText(taskTitleEl.value) : '';
       const byGroup = Boolean(document.getElementById('subCheckCopyByGroup') && document.getElementById('subCheckCopyByGroup').checked);
       const withId = Boolean(document.getElementById('subCheckCopyWithId') && document.getElementById('subCheckCopyWithId').checked);
+      const withDept = Boolean(document.getElementById('subCheckCopyWithDept') && document.getElementById('subCheckCopyWithDept').checked);
       const grpEl = document.getElementById('subCheckGroupFilter');
       const grpVal = grpEl ? String(grpEl.value || '').trim().toUpperCase() : '';
       const grpFilterLabel = grpVal && grpVal !== '__NONE__' ? ((getTeamGroupById(grpVal) || {}).GroupName || grpVal) : (grpVal === '__NONE__' ? 'ยังไม่สังกัดกลุ่ม' : '');
@@ -19240,7 +19257,9 @@
         const p = opts.getParticipant(item);
         const pid = String(p.ParticipantID || '').trim();
         const name = String(p.FullName || '').trim();
-        const base = withId ? (pid + ' ' + name) : name;
+        const dept = String(p.Department || '').trim();
+        let base = withId ? (pid + ' ' + name) : name;
+        if (withDept && dept) base += ' - ' + dept;
         const suffix = opts.getSuffix ? opts.getSuffix(item) : '';
         return suffix ? (base + ' ' + suffix) : base;
       };
