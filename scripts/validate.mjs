@@ -1,7 +1,9 @@
-const fs = require('fs');
-const vm = require('vm');
-const path = require('path');
+import fs from 'fs';
+import vm from 'vm';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const htmlPath = path.join(root, 'index.html');
 const cssPath = path.join(root, 'styles.css');
