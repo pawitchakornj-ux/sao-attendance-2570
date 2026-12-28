@@ -3505,27 +3505,19 @@
               <ul id="tpTravelNotesList" class="space-y-1.5 text-xs text-slate-800 leading-relaxed"></ul>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <a id="tpTravelPdfOpenTab" href="https://drive.google.com/file/d/1tk--QxUiBIwfo71o8t8NQu6SLi9y34-1/view" target="_blank" rel="noopener"
+                 class="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                <span>📖 เปิดดูคู่มือ (9 หน้า) ↗</span>
+              </a>
               <a id="tpTravelPdfDownload" href="https://drive.google.com/uc?export=download&id=1tk--QxUiBIwfo71o8t8NQu6SLi9y34-1" target="_blank" rel="noopener"
                  class="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
-                <span>📄 ดาวน์โหลดคู่มือ (PDF)</span>
+                <span>📄 ดาวน์โหลด (PDF)</span>
               </a>
               <a id="tpTravelFullGuideLink" href="https://drive.google.com/file/d/1pWHRO_uw6w_hBerXv7_Hi_JNaDvQHEhh/view?usp=drive_link" target="_blank" rel="noopener"
                  class="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
                 <span>📘 คู่มือฉบับเต็มจาก สงค. ↗</span>
               </a>
-            </div>
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="font-bold text-slate-900 text-xs sm:text-sm">📖 เปิดดูคู่มือภาพประกอบทั้ง 9 หน้า</div>
-                <a id="tpTravelPdfOpenTab" href="https://drive.google.com/file/d/1tk--QxUiBIwfo71o8t8NQu6SLi9y34-1/view" target="_blank" rel="noopener"
-                   class="text-[11px] font-semibold text-blue-700 hover:underline">เปิดเต็มจอ ↗</a>
-              </div>
-              <p class="text-[11px] text-slate-500">หากภาพไม่ขึ้น กด 'เปิดเต็มจอ ↗' หรือ 'ดาวน์โหลดคู่มือ (PDF)' ด้านบนได้เลย</p>
-              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-                <iframe id="tpTravelPdfFrame" title="คู่มือการเบิกค่ายานพาหนะเดินทาง" class="w-full h-[460px] sm:h-[540px] border-0" loading="lazy" allow="autoplay"></iframe>
-              </div>
             </div>
 
             <div class="space-y-2">
@@ -17384,7 +17376,6 @@
         const bannerEl = document.getElementById('tpTravelNoticeBanner');
         const notesEl = document.getElementById('tpTravelNotesList');
         const stepsEl = document.getElementById('tpTravelStepsList');
-        const frameEl = document.getElementById('tpTravelPdfFrame');
         const pdfDl = document.getElementById('tpTravelPdfDownload');
         const fullGuideEl = document.getElementById('tpTravelFullGuideLink');
         const pdfOpen = document.getElementById('tpTravelPdfOpenTab');
@@ -17405,7 +17396,6 @@
               '</div>';
           }).join('');
         }
-        if (frameEl && res.pdfPreviewUrl) frameEl.src = res.pdfPreviewUrl;
         if (pdfDl && res.pdfDownloadUrl) pdfDl.href = res.pdfDownloadUrl;
         if (fullGuideEl && res.fullGuideUrl) {
           fullGuideEl.href = res.fullGuideUrl;
