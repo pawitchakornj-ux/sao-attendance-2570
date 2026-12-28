@@ -2130,6 +2130,18 @@
 
         <!-- SUB-PANEL 1: จัดกลุ่มและสมาชิก -->
         <div id="groupsSubMembers" class="space-y-4">
+          <!-- กล่องสรุปคณะกรรมการรุ่นทั้ง 10 คน (หัวหน้ากลุ่ม 1–10) -->
+          <div id="groupsCommitteeSummaryBox" class="bg-white rounded-2xl shadow-sm border border-amber-200 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-bold text-slate-900 text-sm">🏅 คณะกรรมการรุ่นทั้ง 10 คน (หัวหน้ากลุ่ม 1–10)</h3>
+                <span id="groupsCommitteeCountBadge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold">0 คน</span>
+              </div>
+              <span class="text-[11px] text-slate-500">ดึงจากตำแหน่งคณะกรรมการรุ่นในระบบโดยอัตโนมัติ</span>
+            </div>
+            <div id="groupsCommitteeSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2"></div>
+          </div>
+
           <!-- Action Toolbar -->
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2.5">
             <div class="flex flex-wrap items-center gap-2">
@@ -15302,10 +15314,91 @@
           : 'เกณฑ์แนะนำ: สมาชิกกลุ่มละ <b>10–12 คน</b> (ระบบแจ้งเตือนอัตโนมัติหากน้อยกว่า 10 หรือเกิน 12 คน)';
       }
 
+      renderGroupsCommitteeSummary();
       renderGroupAssignMemberPicker();
       renderTrainingGroupsGrid();
       renderDutyFairnessGrid();
       renderGroupDutiesTable();
+    }
+
+    function getClassRoleSortRank(classRole) {
+      const r = String(classRole || '').trim();
+      if (r === 'ประธานรุ่น') return 1;
+      if (r === 'รองประธานรุ่น') return 2;
+      if (r === 'เลขานุการและกรรมการ') return 3;
+      if (r === 'ผู้ช่วยเลขานุการและกรรมการ') return 4;
+      if (r === 'เหรัญญิกและกรรมการ') return 5;
+      if (r) return 6;
+      return 99;
+    }
+
+    function getSortedMembersForGroup(g, activeParts) {
+      const gid = String(g.GroupID || '').trim().toUpperCase();
+      return (activeParts || []).filter(function (p) {
+        return String(p.TeamGroupID || '').trim().toUpperCase() === gid;
+      }).sort(function (a, b) {
+        const rank = function (p) {
+          const hasClassRole = String(p.ClassRole || '').trim() !== '';
+          if (p.TeamRole === 'ประธานกลุ่ม' || (g.LeaderID && p.ParticipantID === g.LeaderID)) return 0;
+          if (p.TeamRole === 'หัวหน้ากลุ่ม' || hasClassRole) return 1;
+          if (p.TeamRole === 'รองหัวหน้า') return 2;
+          if (p.TeamRole === 'เลขานุการ') return 3;
+          return 4;
+        };
+        const rc = rank(a) - rank(b);
+        if (rc !== 0) return rc;
+        return String(a.FullName || '').localeCompare(String(b.FullName || ''), 'th');
+      });
+    }
+
+    function formatGroupMemberRoleSuffix(m) {
+      const tRole = m.TeamRole === 'ประธานกลุ่ม'
+        ? 'ประธาน'
+        : (m.TeamRole && m.TeamRole !== 'สมาชิก' ? String(m.TeamRole).trim() : '');
+      const cRole = String(m.ClassRole || '').trim();
+      const parts = [];
+      if (tRole) parts.push(tRole);
+      if (cRole && cRole !== tRole) parts.push(cRole);
+      return parts.length ? (' (' + parts.join(' • ') + ')') : '';
+    }
+
+    function renderGroupsCommitteeSummary() {
+      const grid = document.getElementById('groupsCommitteeSummaryGrid');
+      const badge = document.getElementById('groupsCommitteeCountBadge');
+      const box = document.getElementById('groupsCommitteeSummaryBox');
+      if (!grid) return;
+      const officers = (state.participants || []).filter(function (p) {
+        return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE' && String(p.ClassRole || '').trim() !== '';
+      }).sort(function (a, b) {
+        const ra = getClassRoleSortRank(a.ClassRole);
+        const rb = getClassRoleSortRank(b.ClassRole);
+        if (ra !== rb) return ra - rb;
+        return String(a.TeamGroupID || 'ZZZ').localeCompare(String(b.TeamGroupID || 'ZZZ'));
+      });
+      if (badge) badge.textContent = officers.length + ' คน';
+      if (box) box.classList.toggle('hidden', officers.length === 0);
+      if (officers.length === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+      grid.innerHTML = officers.map(function (o) {
+        const gObj = o.TeamGroupID ? getTeamGroupById(o.TeamGroupID) : null;
+        const gColor = gObj ? (gObj.ColorHex || '#2563EB') : '#64748B';
+        const gLabel = gObj ? gObj.GroupName : (o.TeamGroupID || 'ยังไม่สังกัดกลุ่ม');
+        return '<div class="rounded-xl border border-amber-200 bg-amber-50/30 p-2.5 space-y-1">' +
+          '<div class="flex flex-wrap items-center justify-between gap-1">' +
+            renderClassRoleBadgeHtml(o.ClassRole, true) +
+          '</div>' +
+          '<div class="text-xs font-bold text-slate-900 truncate" title="' + escHtml(o.FullName || '') + '">' +
+            escHtml(o.FullName || '-') + (o.Nickname ? ' <span class="text-slate-500 font-normal">(' + escHtml(o.Nickname) + ')</span>' : '') +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 text-[10px] font-semibold truncate" style="color:' + escHtml(gColor) + '">' +
+            '<span class="w-2 h-2 rounded-full shrink-0" style="background:' + escHtml(gColor) + '"></span>' +
+            '<span class="truncate">' + escHtml(gLabel) + '</span>' +
+          '</div>' +
+          '<div class="text-[10px] text-slate-500 truncate">' + escHtml(o.Department || o.Group || '-') + '</div>' +
+        '</div>';
+      }).join('');
     }
 
     async function toggleGroupsLockFromUi() {
@@ -15559,20 +15652,7 @@
 
       grid.innerHTML = groups.map(function (g) {
         const gid = String(g.GroupID).toUpperCase();
-        const members = activeParts.filter(function (p) {
-          return String(p.TeamGroupID || '').trim().toUpperCase() === gid;
-        }).sort(function (a, b) {
-          const rank = function (p) {
-            if (p.TeamRole === 'ประธานกลุ่ม' || (g.LeaderID && p.ParticipantID === g.LeaderID)) return 0;
-            if (p.TeamRole === 'หัวหน้ากลุ่ม') return 1;
-            if (p.TeamRole === 'รองหัวหน้า') return 2;
-            if (p.TeamRole === 'เลขานุการ') return 3;
-            return 4;
-          };
-          const rc = rank(a) - rank(b);
-          if (rc !== 0) return rc;
-          return String(a.FullName || '').localeCompare(String(b.FullName || ''), 'th');
-        });
+        const members = getSortedMembersForGroup(g, activeParts);
 
         const cnt = members.length;
         const sizeBadge = (cnt >= 10 && cnt <= 12)
@@ -15588,13 +15668,18 @@
         const memberRowsHtml = members.length === 0
           ? '<tr><td colspan="4" class="p-4 text-center text-xs text-slate-400">ยังไม่มีสมาชิกในกลุ่มนี้</td></tr>'
           : members.map(function (m, idx) {
-              const isPres = isGroupLeaderRoleUi(m.TeamRole) || (g.LeaderID && m.ParticipantID === g.LeaderID);
+              const hasClassRole = String(m.ClassRole || '').trim() !== '';
+              const isPres = isGroupLeaderRoleUi(m.TeamRole) || (g.LeaderID && m.ParticipantID === g.LeaderID) || hasClassRole;
               const roleLabel = m.TeamRole === 'ประธานกลุ่ม' ? '(ประธาน)' : (m.TeamRole && m.TeamRole !== 'สมาชิก' ? '(' + m.TeamRole + ')' : '');
+              const classRoleBadge = renderClassRoleBadgeHtml(m.ClassRole, true);
               const canEditRow = !locked || isAdmin;
               return '<tr class="hover:bg-slate-50 ' + (isPres ? 'bg-amber-50/50' : '') + '">' +
                 '<td class="py-1.5 px-2 text-center text-[11px] text-slate-500 font-mono">' + (idx + 1) + '</td>' +
                 '<td class="py-1.5 px-2 text-xs">' +
-                  '<div class="font-semibold text-slate-800">' + escHtml(m.FullName) + (roleLabel ? ' <span class="text-indigo-700 font-bold">' + escHtml(roleLabel) + '</span>' : '') + '</div>' +
+                  '<div class="font-semibold text-slate-800 flex flex-wrap items-center gap-1">' +
+                    '<span>' + escHtml(m.FullName) + (roleLabel ? ' <span class="text-indigo-700 font-bold">' + escHtml(roleLabel) + '</span>' : '') + '</span>' +
+                    classRoleBadge +
+                  '</div>' +
                   '<div class="text-[10px] text-slate-500">' + escHtml((m.Nickname ? m.Nickname + ' • ' : '') + (m.Position || '-')) + '</div>' +
                 '</td>' +
                 '<td class="py-1.5 px-2 text-[10px] text-slate-600">' + escHtml(m.Department || m.Group || '-') + '</td>' +
@@ -16119,12 +16204,11 @@
       const proj = state.config.PROJECT_NAME || 'โครงการพัฒนาข้าราชการใหม่ พ.ศ. 2570 (สพต. สตง.)';
       const lines = ['📋 รายชื่อกลุ่มหลักตลอดโครงการ', proj, ''];
       groups.forEach(function (g) {
-        const gid = String(g.GroupID).toUpperCase();
-        const members = activeParts.filter(function (p) { return String(p.TeamGroupID || '').toUpperCase() === gid; });
+        const members = getSortedMembersForGroup(g, activeParts);
         lines.push('━━━━━━━━━━━━━━━');
         lines.push('⭐ ' + g.GroupName + ' (' + members.length + ' คน)' + (g.Motto ? ' — "' + g.Motto + '"' : ''));
         members.forEach(function (m, i) {
-          const roleSuffix = m.TeamRole === 'ประธานกลุ่ม' ? ' (ประธาน)' : (m.TeamRole && m.TeamRole !== 'สมาชิก' ? ' (' + m.TeamRole + ')' : '');
+          const roleSuffix = formatGroupMemberRoleSuffix(m);
           lines.push((i + 1) + '. ' + m.FullName + roleSuffix + (m.Nickname ? ' [' + m.Nickname + ']' : '') + (m.Department ? ' • ' + m.Department : ''));
         });
         lines.push('');
@@ -16146,10 +16230,9 @@
       if (dynStyle) dynStyle.textContent = '@media print { @page { size: A4 portrait; margin: 10mm; } }';
 
       const blocksHtml = groups.map(function (g) {
-        const gid = String(g.GroupID).toUpperCase();
-        const members = activeParts.filter(function (p) { return String(p.TeamGroupID || '').toUpperCase() === gid; });
+        const members = getSortedMembersForGroup(g, activeParts);
         const rowsHtml = members.map(function (m, idx) {
-          const roleTag = m.TeamRole === 'ประธานกลุ่ม' ? ' (ประธาน)' : (m.TeamRole && m.TeamRole !== 'สมาชิก' ? ' (' + m.TeamRole + ')' : '');
+          const roleTag = formatGroupMemberRoleSuffix(m);
           return '<tr>' +
             '<td style="border:1px solid #cbd5e1;padding:4px;text-align:center;width:32px;">' + (idx + 1) + '</td>' +
             '<td style="border:1px solid #cbd5e1;padding:4px;font-weight:' + (roleTag ? '700' : '400') + ';">' + escHtml(m.FullName + roleTag) + '</td>' +
@@ -16186,13 +16269,12 @@
       const activeParts = (state.participants || []).filter(function (p) { return String(p.Status || 'ACTIVE').toUpperCase() === 'ACTIVE'; });
       const rows = [];
       groups.forEach(function (g) {
-        const gid = String(g.GroupID).toUpperCase();
-        const members = activeParts.filter(function (p) { return String(p.TeamGroupID || '').toUpperCase() === gid; });
+        const members = getSortedMembersForGroup(g, activeParts);
         members.forEach(function (m, idx) {
-          rows.push([g.GroupID, g.GroupName, idx + 1, m.ParticipantID, m.FullName, m.Nickname || '', m.TeamRole || 'สมาชิก', m.Position || '', m.Department || '', m.Group || '']);
+          rows.push([g.GroupID, g.GroupName, idx + 1, m.ParticipantID, m.FullName, m.Nickname || '', m.TeamRole || 'สมาชิก', m.ClassRole || '', m.Position || '', m.Department || '', m.Group || '']);
         });
       });
-      const csv = toCsv(['รหัสกลุ่ม', 'ชื่อกลุ่มหลัก', 'ลำดับ', 'รหัสผู้เข้าอบรม', 'ชื่อ-สกุล', 'ชื่อเล่น', 'บทบาท', 'ตำแหน่ง', 'สังกัด', 'ส่วนกลาง/ภูมิภาค'], rows);
+      const csv = toCsv(['รหัสกลุ่ม', 'ชื่อกลุ่มหลัก', 'ลำดับ', 'รหัสผู้เข้าอบรม', 'ชื่อ-สกุล', 'ชื่อเล่น', 'บทบาท', 'ตำแหน่งคณะกรรมการรุ่น', 'ตำแหน่ง', 'สังกัด', 'ส่วนกลาง/ภูมิภาค'], rows);
       downloadFile('sao-2570-groups-members.csv', csv, 'text/csv;charset=utf-8;');
     }
 
