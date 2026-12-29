@@ -1808,6 +1808,24 @@
                   <div class="text-xs text-blue-800/80">เว้นว่างไว้ = ซ่อนปุ่มบนหน้าผู้เข้าอบรม • เมื่อสร้าง Form เสร็จให้วางลิงก์แล้วกดบันทึก ปุ่มส่งใบประกาศจะโผล่ในเมนู 6 ทันที</div>
                 </div>
               </div>
+
+              <!-- เครื่องคิดเลขคำนวณยอดเบิก Grab / Bolt + สวิตช์เปิดให้ผู้เข้าอบรม (เมนู 5) -->
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2.5">
+                  <label for="cfgTravelCalcEnabled" class="flex-1 min-w-[220px] flex items-start justify-between gap-3 cursor-pointer">
+                    <div>
+                      <div class="text-sm font-bold text-emerald-950 flex flex-wrap items-center gap-1.5">
+                        <span>🧮 เปิดแสดงเครื่องคิดเลขคำนวณยอดเบิก Grab / Bolt ให้ผู้เข้าอบรม (เมนู 5)</span>
+                        <span id="cfgTravelCalcBadge" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold">ซ่อนจากผู้อบรม</span>
+                      </div>
+                      <div id="cfgTravelCalcHint" class="text-xs text-emerald-800 mt-0.5">แอดมินทดลองกรอกสลิปด้านล่างได้ตลอดเวลาแม้ปิดสวิตช์ • เมื่อพร้อมใช้งานให้ติ๊กถูกแล้วกดบันทึก ฟีเจอร์จะแสดงบนเมนู 5 ของผู้เข้าอบรมทันที</div>
+                    </div>
+                    <input id="cfgTravelCalcEnabled" type="checkbox" onchange="updateTravelCalcAdminBadgeUi(true)" class="w-5 h-5 accent-emerald-600 shrink-0 mt-0.5" />
+                  </label>
+                  <button id="btnSaveTravelCalcSwitch" type="button" onclick="saveTravelCalcSwitchQuick()" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold whitespace-nowrap">บันทึกสวิตช์นี้</button>
+                </div>
+                <div id="adminTravelCalcBox" class="pt-2.5 border-t border-emerald-200"></div>
+              </div>
             </div>
 
             <!-- หมวด 3: การเช็คชื่อหน้างาน & QR Code -->
@@ -3518,6 +3536,11 @@
                  class="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
                 <span>📘 คู่มือฉบับเต็มจาก สงค. ↗</span>
               </a>
+            </div>
+
+            <!-- เครื่องคิดเลขคำนวณยอดเบิก Grab / Bolt (แสดงเฉพาะเมื่อแอดมินเปิดสวิตช์ TRAVEL_CALC_ENABLED = TRUE) -->
+            <div id="tpTravelCalcWrap" class="hidden">
+              <div id="tpTravelCalcBox"></div>
             </div>
 
             <div class="space-y-2">
@@ -11238,6 +11261,21 @@
         elCertUrlEl.value = String(state.config.ELEARNING_CERT_FORM_URL || '').trim();
         elCertUrlEl.disabled = !isAdmin;
       }
+      const trvCalcChk = document.getElementById('cfgTravelCalcEnabled');
+      if (trvCalcChk) {
+        trvCalcChk.checked = String(state.config.TRAVEL_CALC_ENABLED || 'FALSE').trim().toUpperCase() === 'TRUE';
+        trvCalcChk.disabled = !isAdmin;
+      }
+      const trvCalcBtn = document.getElementById('btnSaveTravelCalcSwitch');
+      if (trvCalcBtn) trvCalcBtn.classList.toggle('hidden', !isAdmin);
+      const trvCalcHint = document.getElementById('cfgTravelCalcHint');
+      if (trvCalcHint) {
+        trvCalcHint.textContent = isAdmin
+          ? 'แอดมินทดลองกรอกสลิปด้านล่างได้ตลอดเวลาแม้ปิดสวิตช์ • เมื่อพร้อมใช้งานให้ติ๊กถูกแล้วกดบันทึก ฟีเจอร์จะแสดงบนเมนู 5 ของผู้เข้าอบรมทันที'
+          : 'บัญชี STAFF ทดลองคำนวณได้ แต่เฉพาะผู้ดูแลระบบ (ADMIN) เท่านั้นที่สามารถเปิด-ปิดการแสดงผลบนหน้าผู้เข้าอบรมได้';
+      }
+      if (typeof updateTravelCalcAdminBadgeUi === 'function') updateTravelCalcAdminBadgeUi(false);
+      if (typeof mountTravelClaimCalculator === 'function') mountTravelClaimCalculator('adminTravelCalcBox', 'adminTc', 'admin');
       const gamiEn = document.getElementById('cfgGamificationEnabled');
       if (gamiEn) { gamiEn.checked = String(state.config.GAMIFICATION_ENABLED || 'TRUE').toUpperCase() !== 'FALSE'; gamiEn.disabled = !isAdmin; }
       const showEx = document.getElementById('cfgShowExamScores');
@@ -11322,6 +11360,7 @@
         PERSONAL_QR_ENABLED: document.getElementById('cfgPersonalQrEnabled') && document.getElementById('cfgPersonalQrEnabled').checked ? 'TRUE' : 'FALSE',
         TRAINEE_PORTAL_ENABLED: document.getElementById('cfgTraineePortalEnabled') && !document.getElementById('cfgTraineePortalEnabled').checked ? 'FALSE' : 'TRUE',
         ELEARNING_CERT_FORM_URL: (document.getElementById('cfgELearningCertFormUrl') ? document.getElementById('cfgELearningCertFormUrl').value : '').trim(),
+        TRAVEL_CALC_ENABLED: document.getElementById('cfgTravelCalcEnabled') && document.getElementById('cfgTravelCalcEnabled').checked ? 'TRUE' : 'FALSE',
         GAMIFICATION_ENABLED: document.getElementById('cfgGamificationEnabled') && !document.getElementById('cfgGamificationEnabled').checked ? 'FALSE' : 'TRUE',
         SHOW_EXAM_SCORES_TO_TRAINEE: document.getElementById('cfgShowExamScores') && !document.getElementById('cfgShowExamScores').checked ? 'FALSE' : 'TRUE',
         POINTS_ON_TIME: String(Math.max(0, Math.min(100, Math.round(Number((document.getElementById('cfgPointsOnTime') ? document.getElementById('cfgPointsOnTime').value : 10) || 0))))),
@@ -17364,13 +17403,375 @@
       }
     }
 
+    // ==================== Travel Claim Proportional Calculator (Grab / Bolt — Shared Admin & Trainee) ====================
+    function calcTravelClaimProportional(fareRaw, appFeeRaw, discountRaw, tollRaw, tollIncludedInDiscount) {
+      const fIn = Number(fareRaw);
+      const aIn = Number(appFeeRaw);
+      const dIn = Number(discountRaw);
+      const tIn = Number(tollRaw);
+      const hasNegative = (Number.isFinite(fIn) && fIn < 0) ||
+        (Number.isFinite(aIn) && aIn < 0) ||
+        (Number.isFinite(dIn) && dIn < 0) ||
+        (Number.isFinite(tIn) && tIn < 0);
+
+      const fare = Number.isFinite(fIn) && fIn > 0 ? fIn : 0;
+      const appFee = Number.isFinite(aIn) && aIn > 0 ? aIn : 0;
+      const discount = Number.isFinite(dIn) && dIn > 0 ? dIn : 0;
+      const toll = Number.isFinite(tIn) && tIn > 0 ? tIn : 0;
+      const includeToll = Boolean(tollIncludedInDiscount) && toll > 0;
+
+      const nonClaimableInBase = appFee + (includeToll ? toll : 0);
+      const baseTotal = fare + nonClaimableInBase;
+      const grossAll = fare + appFee + toll;
+      const netPaidApprox = Math.max(0, grossAll - discount);
+
+      if (fare <= 0 || baseTotal <= 0) {
+        return {
+          hasInput: fare > 0 || appFee > 0 || discount > 0 || toll > 0,
+          hasNegative: hasNegative,
+          fare: fare,
+          appFee: appFee,
+          discount: discount,
+          toll: toll,
+          includeToll: includeToll,
+          nonClaimableInBase: nonClaimableInBase,
+          baseTotal: baseTotal,
+          grossAll: grossAll,
+          netPaidApprox: netPaidApprox,
+          fareRatio: 0,
+          farePercent: 0,
+          feePercent: 0,
+          allocatedDiscount: 0,
+          allocatedDiscountRounded: 0,
+          claimableRounded: 0,
+          claimableFloor: 0,
+          discountExceeded: discount > 0 && baseTotal > 0 && discount >= baseTotal
+        };
+      }
+
+      const fareRatio = fare / baseTotal;
+      const farePercent = fareRatio * 100;
+      const feePercent = (1 - fareRatio) * 100;
+      const allocatedDiscount = discount * fareRatio;
+      const rawClaimable = Math.max(0, fare - allocatedDiscount);
+      const claimableRounded = Math.min(fare, Math.max(0, Math.round((rawClaimable + Number.EPSILON) * 100) / 100));
+      const allocatedDiscountRounded = Math.min(fare, Math.max(0, Math.round((allocatedDiscount + Number.EPSILON) * 100) / 100));
+      const claimableFloor = Math.floor(claimableRounded);
+
+      return {
+        hasInput: true,
+        hasNegative: hasNegative,
+        fare: fare,
+        appFee: appFee,
+        discount: discount,
+        toll: toll,
+        includeToll: includeToll,
+        nonClaimableInBase: nonClaimableInBase,
+        baseTotal: baseTotal,
+        grossAll: grossAll,
+        netPaidApprox: netPaidApprox,
+        fareRatio: fareRatio,
+        farePercent: farePercent,
+        feePercent: feePercent,
+        allocatedDiscount: allocatedDiscount,
+        allocatedDiscountRounded: allocatedDiscountRounded,
+        claimableRounded: claimableRounded,
+        claimableFloor: claimableFloor,
+        discountExceeded: discount >= baseTotal
+      };
+    }
+
+    function fmtTravelBaht_(val) {
+      return Number(val || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateTravelCalcAdminBadgeUi(isUnsaved) {
+      const chk = document.getElementById('cfgTravelCalcEnabled');
+      const badge = document.getElementById('cfgTravelCalcBadge');
+      if (!chk || !badge) return;
+      const on = Boolean(chk.checked);
+      const savedOn = String((state.config && state.config.TRAVEL_CALC_ENABLED) || 'FALSE').trim().toUpperCase() === 'TRUE';
+      const dirty = Boolean(isUnsaved) && (on !== savedOn);
+      if (on) {
+        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold';
+        badge.textContent = dirty ? 'เปิดใช้งาน (ยังไม่บันทึก)' : 'เปิดใช้งานอยู่';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold';
+        badge.textContent = dirty ? 'ซ่อนจากผู้อบรม (ยังไม่บันทึก)' : 'ซ่อนจากผู้อบรม';
+      }
+    }
+
+    async function saveTravelCalcSwitchQuick() {
+      const chk = document.getElementById('cfgTravelCalcEnabled');
+      if (!chk) return;
+      const val = chk.checked ? 'TRUE' : 'FALSE';
+      const btn = document.getElementById('btnSaveTravelCalcSwitch');
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
+      try {
+        const res = await callGas('saveConfigAndStaff', authPayload({
+          config: { TRAVEL_CALC_ENABLED: val },
+          reason: val === 'TRUE' ? 'เปิดแสดงเครื่องคิดเลขเบิก Grab/Bolt ให้ผู้เข้าอบรม (เมนู 5)' : 'ซ่อนเครื่องคิดเลขเบิก Grab/Bolt จากผู้เข้าอบรม (เมนู 5)'
+        }));
+        if (res && res.ok) {
+          if (!state.config) state.config = {};
+          state.config.TRAVEL_CALC_ENABLED = val;
+          updateTravelCalcAdminBadgeUi(false);
+          showToast(val === 'TRUE' ? 'เปิดแสดงเครื่องคิดเลขให้ผู้เข้าอบรม (เมนู 5) แล้ว' : 'ซ่อนเครื่องคิดเลขจากหน้าผู้เข้าอบรมแล้ว', 'success');
+        } else {
+          showToast((res && res.error) || 'บันทึกไม่สำเร็จ', 'error');
+        }
+      } catch (err) {
+        showToast(err.message || 'บันทึกไม่สำเร็จ', 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText || 'บันทึกสวิตช์นี้'; }
+      }
+    }
+
+    function mountTravelClaimCalculator(containerId, prefix, mode) {
+      const host = document.getElementById(containerId);
+      if (!host) return;
+      if (host.dataset.mounted === '1') {
+        recalcTravelClaimUi(prefix);
+        return;
+      }
+      host.dataset.mounted = '1';
+      const isAdminMode = mode === 'admin';
+      const wrapCls = isAdminMode
+        ? 'bg-white rounded-xl border border-emerald-200 p-3.5 sm:p-4 space-y-3'
+        : 'bg-emerald-50 rounded-xl border border-emerald-200 p-3.5 sm:p-4 space-y-3';
+      const titleText = isAdminMode
+        ? '🧪 ทดลองเครื่องคิดเลขคำนวณยอดเบิก Grab / Bolt (สูตรหักส่วนลดตามสัดส่วน)'
+        : '🧮 เครื่องคิดเลขช่วยคำนวณยอดเบิก Grab / Bolt (หักส่วนลดตามสัดส่วน)';
+      const subText = isAdminMode
+        ? 'ใช้ชุดสูตรเดียวกับหน้าผู้เข้าอบรม • ทดสอบเทียบสลิปจริงได้ทันทีโดยไม่บันทึกข้อมูลลง Google Sheets'
+        : 'กรอกตัวเลขตามสลิปเพื่อช่วยคำนวณยอดเบิกตามสัดส่วน • คำนวณสดบนหน้าจอ ไม่บันทึกข้อมูลสลิปลงระบบ';
+
+      host.innerHTML =
+        '<div class="' + wrapCls + '">' +
+          '<div class="flex flex-wrap items-start justify-between gap-2">' +
+            '<div>' +
+              '<div class="font-bold text-slate-900 text-xs sm:text-sm">' + titleText + '</div>' +
+              '<div class="text-[11px] text-slate-600 mt-0.5">' + subText + '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              '<button type="button" onclick="fillTravelCalcSample(\'' + prefix + '\')" class="px-2.5 py-1.5 rounded-lg bg-blue-100 hover:bg-slate-200 text-blue-900 text-[11px] font-bold transition">🧪 ลองใส่ตัวอย่างสลิป</button>' +
+              '<button type="button" onclick="resetTravelCalcUi(\'' + prefix + '\')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">🧹 ล้างค่า</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">' +
+            '<div>' +
+              '<label for="' + prefix + 'Fare" class="block font-semibold text-slate-800 mb-1">1. ค่าโดยสาร (บาท) <span class="text-rose-700">*</span></label>' +
+              '<input id="' + prefix + 'Fare" type="number" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 244" oninput="recalcTravelClaimUi(\'' + prefix + '\')" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />' +
+              '<div class="text-[11px] text-slate-500 mt-0.5">เฉพาะค่าโดยสาร (รวมจุดแวะ/ค่าบริการขนส่งถ้ามี)</div>' +
+            '</div>' +
+            '<div>' +
+              '<label for="' + prefix + 'AppFee" class="block font-semibold text-slate-800 mb-1">2. ค่าธรรมเนียมแอปฯ / อื่นๆ ที่เบิกไม่ได้ (บาท)</label>' +
+              '<input id="' + prefix + 'AppFee" type="number" min="0" step="0.01" inputmode="decimal" value="0" placeholder="0" oninput="recalcTravelClaimUi(\'' + prefix + '\')" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />' +
+              '<div class="text-[11px] text-slate-500 mt-0.5">เช่น ค่าธรรมเนียมแพลตฟอร์ม, ค่าจอง, ทิป (รวมทุกก้อน)</div>' +
+            '</div>' +
+            '<div>' +
+              '<label for="' + prefix + 'Discount" class="block font-semibold text-slate-800 mb-1">3. ส่วนลดรวมทั้งหมดในบิล (บาท)</label>' +
+              '<input id="' + prefix + 'Discount" type="number" min="0" step="0.01" inputmode="decimal" value="0" placeholder="0" oninput="recalcTravelClaimUi(\'' + prefix + '\')" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />' +
+              '<div class="text-[11px] text-slate-500 mt-0.5">ส่วนลดทั้งบิล (หากมีหลายก้อนให้บวกรวมกัน)</div>' +
+            '</div>' +
+            '<div>' +
+              '<label for="' + prefix + 'Toll" class="block font-semibold text-slate-800 mb-1">4. ค่าทางด่วน (บาท • ไม่บังคับ)</label>' +
+              '<input id="' + prefix + 'Toll" type="number" min="0" step="0.01" inputmode="decimal" value="0" placeholder="0" oninput="recalcTravelClaimUi(\'' + prefix + '\')" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400" />' +
+              '<div class="text-[11px] text-slate-500 mt-0.5">ระบบตัดออกไม่นำมาเบิกให้อัตโนมัติ (รถรับจ้างเบิกค่าทางด่วนไม่ได้)</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div id="' + prefix + 'TollOptBox" class="hidden p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-1.5 text-xs">' +
+            '<div class="font-bold text-amber-950">🛣️ ตัวเลือกกรณีมีค่าทางด่วน (ไม่เบิกค่าทางด่วน)</div>' +
+            '<label class="flex items-start gap-2 cursor-pointer text-amber-900">' +
+              '<input type="radio" name="' + prefix + 'TollMode" value="exclude" checked onchange="recalcTravelClaimUi(\'' + prefix + '\')" class="mt-0.5 accent-blue-700" />' +
+              '<span><b>ส่วนลดไม่รวมค่าทางด่วน (ค่าเริ่มต้น)</b> — ตัดค่าทางด่วนออกจากฐานคำนวณสัดส่วน (พบบ่อยสุดใน Grab/Bolt)</span>' +
+            '</label>' +
+            '<label class="flex items-start gap-2 cursor-pointer text-amber-900">' +
+              '<input type="radio" name="' + prefix + 'TollMode" value="include" onchange="recalcTravelClaimUi(\'' + prefix + '\')" class="mt-0.5 accent-blue-700" />' +
+              '<span><b>ส่วนลดคิดรวมค่าทางด่วนด้วย</b> — นำค่าทางด่วนไปรวมในก้อนที่เบิกไม่ได้เพื่อคำนวณสัดส่วน</span>' +
+            '</label>' +
+          '</div>' +
+
+          '<div id="' + prefix + 'WarnBox" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium"></div>' +
+
+          '<div id="' + prefix + 'ResultBox" class="p-3.5 rounded-xl bg-white border border-emerald-200 shadow-sm space-y-2.5">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<div class="text-[11px] font-semibold text-emerald-800">ยอดเบิกได้สูงสุด (2 ตำแหน่ง)</div>' +
+                '<div id="' + prefix + 'OutClaimable" class="text-2xl font-bold text-emerald-950 font-mono">0.00 บาท</div>' +
+              '</div>' +
+              '<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-right">' +
+                '<div class="text-[11px] text-slate-500">ปัดลงจำนวนเต็ม (ประสงค์เบิก)</div>' +
+                '<div id="' + prefix + 'OutFloor" class="text-sm font-bold text-slate-900 font-mono">0 บาท</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">' +
+              '<div class="p-2 rounded-lg bg-slate-50 flex items-center justify-between gap-2"><span class="text-slate-600">ยอดฐานคำนวณสัดส่วน</span><span id="' + prefix + 'OutBase" class="font-bold text-slate-900 font-mono">0.00 บาท</span></div>' +
+              '<div class="p-2 rounded-lg bg-slate-50 flex items-center justify-between gap-2"><span class="text-slate-600">สัดส่วนค่าโดยสาร (เบิกได้)</span><span id="' + prefix + 'OutPct" class="font-bold text-blue-900 font-mono">0.00%</span></div>' +
+              '<div class="p-2 rounded-lg bg-slate-50 flex items-center justify-between gap-2"><span class="text-slate-600">ส่วนลดที่นำมาหัก (ตามสัดส่วน)</span><span id="' + prefix + 'OutAllocDisc" class="font-bold text-rose-700 font-mono">-0.00 บาท</span></div>' +
+              '<div class="p-2 rounded-lg bg-slate-50 flex items-center justify-between gap-2"><span class="text-slate-600">ยอดจ่ายสุทธิโดยประมาณ</span><span id="' + prefix + 'OutNetPaid" class="font-bold text-slate-800 font-mono">0.00 บาท</span></div>' +
+            '</div>' +
+
+            '<div class="flex flex-wrap items-center justify-between gap-2 pt-1">' +
+              '<div id="' + prefix + 'FormulaLine" class="text-[11px] text-slate-600 font-mono">กรอกค่าโดยสารเพื่อเริ่มคำนวณ หรือกด "ลองใส่ตัวอย่างสลิป"</div>' +
+              '<button type="button" onclick="copyTravelCalcSummary(\'' + prefix + '\')" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold whitespace-nowrap transition">📋 คัดลอกข้อความวิธีคิด</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="text-[11px] text-slate-600 leading-relaxed">' +
+            'ℹ️ คำนวณด้วยสัดส่วนเต็มไม่ปัดเศษ % ระหว่างทางเพื่อลดเลขคลาดเคลื่อน • ห้ามเบิกเกินยอดคำนวณจริง (ประสงค์ปัดลงเป็นจำนวนเต็มได้) หากสลิปมีเงื่อนไขพิเศษหรือคูปองลดเฉพาะรายการ โปรดตรวจสอบเพิ่มเติมกับกลุ่มการเงิน สงค. โทร 1222' +
+          '</div>' +
+        '</div>';
+
+      recalcTravelClaimUi(prefix);
+    }
+
+    function readTravelCalcInputs_(prefix) {
+      const fareEl = document.getElementById(prefix + 'Fare');
+      const appFeeEl = document.getElementById(prefix + 'AppFee');
+      const discEl = document.getElementById(prefix + 'Discount');
+      const tollEl = document.getElementById(prefix + 'Toll');
+      const modeEl = document.querySelector('input[name="' + prefix + 'TollMode"]:checked');
+      const tollIncluded = Boolean(modeEl && modeEl.value === 'include');
+      return calcTravelClaimProportional(
+        fareEl ? fareEl.value : 0,
+        appFeeEl ? appFeeEl.value : 0,
+        discEl ? discEl.value : 0,
+        tollEl ? tollEl.value : 0,
+        tollIncluded
+      );
+    }
+
+    function recalcTravelClaimUi(prefix) {
+      const r = readTravelCalcInputs_(prefix);
+      const tollOptBox = document.getElementById(prefix + 'TollOptBox');
+      if (tollOptBox) tollOptBox.classList.toggle('hidden', r.toll <= 0);
+
+      const warnBox = document.getElementById(prefix + 'WarnBox');
+      if (warnBox) {
+        const warns = [];
+        if (r.hasNegative) warns.push('ไม่รองรับตัวเลขติดลบ ระบบปรับเป็น 0 อัตโนมัติ');
+        if (r.discountExceeded) warns.push('ส่วนลดมากกว่าหรือเท่ากับยอดฐานคำนวณ ยอดขอเบิกสุทธิจึงเท่ากับ 0.00 บาท');
+        if (warns.length > 0) {
+          warnBox.textContent = '⚠️ ' + warns.join(' • ');
+          warnBox.classList.remove('hidden');
+        } else {
+          warnBox.classList.add('hidden');
+        }
+      }
+
+      const outClaim = document.getElementById(prefix + 'OutClaimable');
+      const outFloor = document.getElementById(prefix + 'OutFloor');
+      const outBase = document.getElementById(prefix + 'OutBase');
+      const outPct = document.getElementById(prefix + 'OutPct');
+      const outDisc = document.getElementById(prefix + 'OutAllocDisc');
+      const outNet = document.getElementById(prefix + 'OutNetPaid');
+      const formulaEl = document.getElementById(prefix + 'FormulaLine');
+
+      if (outClaim) outClaim.textContent = fmtTravelBaht_(r.claimableRounded) + ' บาท';
+      if (outFloor) outFloor.textContent = Number(r.claimableFloor || 0).toLocaleString('th-TH') + ' บาท';
+      if (outBase) outBase.textContent = fmtTravelBaht_(r.baseTotal) + ' บาท';
+      if (outPct) outPct.textContent = r.fare > 0 ? (r.farePercent.toFixed(2) + '% (เบิกไม่ได้ ' + r.feePercent.toFixed(2) + '%)') : '0.00%';
+      if (outDisc) outDisc.textContent = '-' + fmtTravelBaht_(r.allocatedDiscountRounded) + ' บาท';
+      if (outNet) outNet.textContent = fmtTravelBaht_(r.netPaidApprox) + ' บาท';
+      if (formulaEl) {
+        if (r.fare <= 0) {
+          formulaEl.textContent = 'กรอกค่าโดยสารเพื่อเริ่มคำนวณ หรือกด "ลองใส่ตัวอย่างสลิป"';
+        } else {
+          formulaEl.textContent = 'วิธีคิด: ' + fmtTravelBaht_(r.fare) + ' - (' + fmtTravelBaht_(r.discount) + ' × ' + r.farePercent.toFixed(2) + '%) = ' + fmtTravelBaht_(r.claimableRounded) + ' บาท';
+        }
+      }
+    }
+
+    function fillTravelCalcSample(prefix) {
+      const fareEl = document.getElementById(prefix + 'Fare');
+      const appFeeEl = document.getElementById(prefix + 'AppFee');
+      const discEl = document.getElementById(prefix + 'Discount');
+      const tollEl = document.getElementById(prefix + 'Toll');
+      const exRadio = document.querySelector('input[name="' + prefix + 'TollMode"][value="exclude"]');
+      if (fareEl) fareEl.value = '244';
+      if (appFeeEl) appFeeEl.value = '20';
+      if (discEl) discEl.value = '10';
+      if (tollEl) tollEl.value = '0';
+      if (exRadio) exRadio.checked = true;
+      recalcTravelClaimUi(prefix);
+    }
+
+    function resetTravelCalcUi(prefix) {
+      const fareEl = document.getElementById(prefix + 'Fare');
+      const appFeeEl = document.getElementById(prefix + 'AppFee');
+      const discEl = document.getElementById(prefix + 'Discount');
+      const tollEl = document.getElementById(prefix + 'Toll');
+      const exRadio = document.querySelector('input[name="' + prefix + 'TollMode"][value="exclude"]');
+      if (fareEl) fareEl.value = '';
+      if (appFeeEl) appFeeEl.value = '0';
+      if (discEl) discEl.value = '0';
+      if (tollEl) tollEl.value = '0';
+      if (exRadio) exRadio.checked = true;
+      recalcTravelClaimUi(prefix);
+    }
+
+    function copyTravelCalcSummary(prefix) {
+      const r = readTravelCalcInputs_(prefix);
+      if (r.fare <= 0) {
+        showToast('กรุณากรอกค่าโดยสารก่อนคัดลอกวิธีคิด', 'error');
+        return;
+      }
+      const parts = [
+        'คำนวณเบิกค่าพาหนะ (Grab/Bolt) ตามสัดส่วน:',
+        'ค่าโดยสาร ' + fmtTravelBaht_(r.fare) + ' บาท',
+        'ค่าธรรมเนียมเบิกไม่ได้ ' + fmtTravelBaht_(r.appFee) + ' บาท'
+      ];
+      if (r.toll > 0) {
+        parts.push('ค่าทางด่วน ' + fmtTravelBaht_(r.toll) + ' บาท (เบิกไม่ได้ • ' + (r.includeToll ? 'รวมในฐานสัดส่วนส่วนลด' : 'ไม่รวมในฐานสัดส่วนส่วนลด') + ')');
+      }
+      parts.push('ฐานคำนวณ ' + fmtTravelBaht_(r.baseTotal) + ' บาท (สัดส่วนค่าโดยสาร ' + r.farePercent.toFixed(2) + '%)');
+      if (r.discount > 0) {
+        parts.push('ส่วนลดรวม ' + fmtTravelBaht_(r.discount) + ' บาท หักตามสัดส่วน ' + fmtTravelBaht_(r.allocatedDiscountRounded) + ' บาท');
+      }
+      parts.push('→ ยอดเบิกได้ ' + fmtTravelBaht_(r.claimableRounded) + ' บาท (หรือประสงค์เบิกจำนวนเต็ม ' + Number(r.claimableFloor).toLocaleString('th-TH') + ' บาท)');
+      const text = parts.join(' | ');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast('คัดลอกข้อความวิธีคิดแล้ว นำไปวางในหมายเหตุ e-Office ได้เลย', 'success');
+        }).catch(function () {
+          fallbackCopyTravelText_(text);
+        });
+      } else {
+        fallbackCopyTravelText_(text);
+      }
+    }
+
+    function fallbackCopyTravelText_(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('คัดลอกข้อความวิธีคิดแล้ว นำไปวางในหมายเหตุ e-Office ได้เลย', 'success');
+      } catch (_err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาจดยอดจากหน้าจอ', 'error');
+      }
+    }
+
     // ==================== Travel Claim Guide (Trainee Portal Menu 5 — v21) ====================
     async function loadTravelClaimGuide() {
-      if (state.travelClaimGuideLoaded) return;
+      const stale = !state.travelClaimGuideLoadedAt || (Date.now() - state.travelClaimGuideLoadedAt > 30000);
+      if (state.travelClaimGuideLoaded && !stale) return;
       try {
         const res = await callGasWithRetry('getTravelClaimGuide', { traineeToken: state.traineeToken || '' }, { maxRetries: 2 });
         if (!res || !res.ok) return;
         state.travelClaimGuideLoaded = true;
+        state.travelClaimGuideLoadedAt = Date.now();
         const titleEl = document.getElementById('tpTravelTitle');
         const subEl = document.getElementById('tpTravelSubtitle');
         const bannerEl = document.getElementById('tpTravelNoticeBanner');
@@ -17379,6 +17780,7 @@
         const pdfDl = document.getElementById('tpTravelPdfDownload');
         const fullGuideEl = document.getElementById('tpTravelFullGuideLink');
         const pdfOpen = document.getElementById('tpTravelPdfOpenTab');
+        const calcWrap = document.getElementById('tpTravelCalcWrap');
 
         if (titleEl && res.title) titleEl.textContent = '🚕 ' + res.title;
         if (subEl && res.subtitle) subEl.textContent = res.subtitle;
@@ -17402,6 +17804,12 @@
           if (res.fullGuideLabel) fullGuideEl.innerHTML = '<span>📘 ' + escHtml(res.fullGuideLabel) + ' ↗</span>';
         }
         if (pdfOpen && res.pdfViewUrl) pdfOpen.href = res.pdfViewUrl;
+
+        const calcOn = Boolean(res.travelCalcEnabled);
+        if (calcWrap) {
+          calcWrap.classList.toggle('hidden', !calcOn);
+          if (calcOn) mountTravelClaimCalculator('tpTravelCalcBox', 'tpTc', 'trainee');
+        }
       } catch (_e) {}
     }
 
